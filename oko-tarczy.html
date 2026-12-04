@@ -3339,7 +3339,7 @@ const KEY = FRIENDS ? 'okotarczy-z:' : 'okotarczy:';
 /* Moving to the new address (2026.12.04b): the app leaves GitHub Pages for Cloudflare Pages, so the repository can be private.
    Storage belongs to the address, so the old page hands its data to the new one (moveOut / moveIn below). */
 const OLD_ORIGIN = 'https://ventrescaa-svg.github.io';
-const NEW_HOME = '';   // the Cloudflare address with a trailing slash, e.g. 'https://oko-tarczy.pages.dev/', once the project exists
+const NEW_HOME = 'https://oko-tarczy.pages.dev/';   // the Cloudflare Pages address (trailing slash)
 const MOVE = { out: !!NEW_HOME && location.origin === OLD_ORIGIN, in: false };
 const store = {
   get(k, d) { try { const v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -5497,7 +5497,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.04b';
+const APP_VERSION = '2026.12.04c';
 $('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;

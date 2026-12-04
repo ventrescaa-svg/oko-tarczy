@@ -3,7 +3,7 @@
 
     python3 narzedzia/wydaj_znajomym.py
 
-Robi z oko-tarczy.html plik znajomi.html (adres https://ventrescaa-svg.github.io/oko-tarczy/znajomi.html)
+Robi z oko-tarczy.html plik znajomi.html (adres https://oko-tarczy.pages.dev/znajomi)
 i z model/grot.onnx plik model/znajomi.onnx. W kopii zmienia tylko trzy rzeczy:
   const EDITION = '';            ->  const EDITION = 'znajomi';
   'model/grot.onnx?v=N'          ->  'model/znajomi.onnx?v=N'
