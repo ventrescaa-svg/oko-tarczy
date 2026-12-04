@@ -363,6 +363,8 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .set-h{display:flex;align-items:center;gap:8px;margin:0 0 4px!important;font:700 .9rem/1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--cream)}
 .set-h::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--green-deep)}
 .set-group>.toggle+.toggle{border-top:1px solid var(--line)}
+#gh-box{display:contents}
+#gh-box>.toggle+.toggle{border-top:1px solid var(--line)}
 .set-group .field{padding:6px 0}
 /* Cricket marks */
 .cr{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px;font:700 1.3rem/1 var(--display);text-align:center;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;background:rgba(6,9,7,.4)}
@@ -894,8 +896,9 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <p class="set-h">Nauka AI</p>
       <label class="toggle"><span>Zbieraj rzuty do nauki AI</span><input type="checkbox" id="opt-collect" checked></label>
       <p class="ds-count">Zebrane: <b id="ds-n" class="num">0 rzutów</b> <span id="ds-detail" class="hint"></span></p>
-      <p class="hint">Każdy rzut zapisuje się na telefonie jako mały wycinek obrazu z wynikiem. Źle policzone rzuty popraw stuknięciem w grot na zdjęciu, bo to najlepsza nauka. Po około 300 rzutach wyeksportuj plik i wyślij go w rozmowie.</p>
+      <p class="hint" id="ds-hint">Każdy rzut zapisuje się na telefonie jako mały wycinek obrazu z wynikiem. Źle policzone rzuty popraw stuknięciem w grot na zdjęciu, bo to najlepsza nauka. Po około 300 rzutach wyeksportuj plik i wyślij go w rozmowie.</p>
       <div class="btn-row"><button id="ds-export" class="btn">Eksportuj (ZIP)</button><button id="ds-clear" class="btn warn">Usuń dane</button></div>
+      <div id="gh-box">
       <label class="toggle"><span>Wysyłaj rzuty na GitHub (co 15 rzutów)</span><input type="checkbox" id="gh-on"></label>
       <label class="toggle"><span>Wysyłaj też przez dane komórkowe (ok. 1–2 MB na paczkę)</span><input type="checkbox" id="gh-cell"></label>
       <label for="gh-token">Token GitHub (zostaje tylko w tym telefonie)</label>
@@ -904,6 +907,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <input type="text" id="gh-repo" autocomplete="off" spellcheck="false">
       <div class="btn-row"><button id="gh-test" class="btn" type="button">Sprawdź połączenie</button><button id="gh-now" class="btn" type="button">Wyślij teraz</button></div>
       <p class="hint" id="gh-info"></p>
+      </div>
       </div>
     <button id="set-close" class="btn primary">Gotowe</button>
   </div>
@@ -3320,11 +3324,17 @@ input[type=range]{accent-color:var(--cream);width:100%}
 const C = window.DartCore;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
+/* Version for friends (2026.12.04a): narzedzia/wydaj_znajomym.py copies this file to znajomi.html and changes only
+   this line (and the model file name), so friends get a fixed, tested version while this file keeps changing.
+   Friends' copy: own storage (calibration, games, settings), no throws collected by default, no GitHub upload. */
+const EDITION = '';
+const FRIENDS = EDITION === 'znajomi';
+const KEY = FRIENDS ? 'okotarczy-z:' : 'okotarczy:';
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('okotarczy:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  get(k, d) { try { const v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   // A failed write (full storage) used to vanish silently: now it goes to the log and, once per session, on screen.
   set(k, v) {
-    try { localStorage.setItem('okotarczy:' + k, JSON.stringify(v)); }
+    try { localStorage.setItem(KEY + k, JSON.stringify(v)); }
     catch (e) {
       try { logNote('!! zapis „' + k + '” nie udał się: ' + String(e && e.name || e)); } catch (e2) {}
       if (!store.warned) { store.warned = true; setTimeout(() => { try { toast('Nie udało się zapisać (' + k + '). Pamięć przeglądarki może być pełna.', 6000); } catch (e3) {} }, 0); }
@@ -3337,7 +3347,7 @@ const S = {
   pts: null, cal: null, sel: 0,
   proc: null, det: null, frameData: null, resetPending: false, rebasePending: false,
   mode: 'intro', manual: false, camHidden: false,
-  settings: Object.assign({ thr: 60, shadows: true, autoNext: true, voice: true, coVoice: true, mask: false, lock: false, diag: false, view: 'board', collect: true, track: true, hiTip: true, gpu: true, lean: true, eco: true, ai: 'on' }, store.get('settings', {})),
+  settings: Object.assign({ thr: 60, shadows: true, autoNext: true, voice: true, coVoice: true, mask: false, lock: false, diag: false, view: 'board', collect: !FRIENDS, track: true, hiTip: true, gpu: true, lean: true, eco: true, ai: 'on' }, store.get('settings', {})),
   offset: { mm: 0, samples: [] },
   point: Object.assign({ mm: 14, samples: [], max: 25 }, store.get('point', {})),   // max = measured point (25 mm), barrel 40 mm
   game: null, status: 'idle', blockedShown: false, lastProc: 0, maskImg: null, maskCanvas: null
@@ -3865,7 +3875,7 @@ function enterGame() {
    ends in the main menu and only "Nowa gra" / "Kontynuuj grę" start counting. The camera stays on
    in the menu (no new calibration needed), but no frame is processed there. */
 function renderHome() {
-  $('#home-ver').textContent = 'wersja ' + APP_VERSION;
+  $('#home-ver').textContent = (FRIENDS ? 'wersja dla znajomych · ' : 'wersja ') + APP_VERSION;
   if (!$('#home-board').firstChild) {
     // Picture made by Piotr (KlingAI, 2026-10-30); the drawn eye stays as a fallback when the file does not load.
     const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = 'grafika/oko.jpg';
@@ -3968,7 +3978,7 @@ function gridShot(tag, info) {
 }
 function logHead() {
   const st = S.track && S.track.getSettings ? S.track.getSettings() : {};
-  return ['Oko Tarczy ' + APP_VERSION + '  ' + new Date().toLocaleString('pl-PL'), navigator.userAgent,
+  return ['Oko Tarczy ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '') + '  ' + new Date().toLocaleString('pl-PL'), navigator.userAgent,
     'Kamera: ' + S.vw + '×' + S.vh + ' ' + (st.frameRate || '?') + ' kl/s, 4K ' + (S.settings.cam4k ? 'tak' : 'nie') + ', latarka ' + (S.settings.torch ? 'tak' : 'nie') + ', śledzenie ' + (S.settings.track ? 'tak' : 'nie') + ', karta graficzna ' + (G.ok ? 'tak' : (S.settings.gpu === false ? 'wyłączona' : G.failed ? 'błąd' : 'nie')) + ', lektor ' + (elCfg().on ? 'ElevenLabs' + (elActive() ? '' : ' (przerwa)') + ' z pamięci ' + EL.hit + ', pobrane ' + EL.got : 'telefon') + ', model AI ' + (S.settings.ai || 'on') + (AI.sess ? ' ' + AI.backend + (AI.n ? ' ' + Math.round(AI.ms / AI.n) + ' ms' : '') : AI.err ? ' błąd' : '') + ', siatka do drutów ' + (S.settings.snap === false ? 'wył.' : (S.snaps || 0) + '×') + (S.proc ? ', przetwarzanie ' + S.proc.pw + '×' + S.proc.ph : ''),
     'Każda linia: średnio/najdłużej w ms, ile razy na sekundę.', ''];
 }
@@ -5475,14 +5485,18 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.11.07b';
-$('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION;
+const APP_VERSION = '2026.12.04a';
+$('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
+if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
+  $('#gh-box').hidden = true;
+  $('#ds-hint').textContent = 'Domyślnie wyłączone. Chcesz pomóc w nauce AI? Włącz, a źle policzone rzuty poprawiaj stuknięciem w grot. Po około 300 rzutach wyeksportuj plik (ZIP) i wyślij go autorowi aplikacji. Zdjęcia zostają w telefonie, dopóki sam ich nie wyślesz.';
+}
 const DS = {
   p: null,
   open() {
     if (!this.p) this.p = new Promise((res, rej) => {
       if (!window.indexedDB) { rej(new Error('brak IndexedDB')); return; }
-      const r = indexedDB.open('okotarczy', 1);
+      const r = indexedDB.open(FRIENDS ? 'okotarczy-z' : 'okotarczy', 1);
       r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('samples')) r.result.createObjectStore('samples', { keyPath: 'id' }); };
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
@@ -5673,7 +5687,7 @@ async function packDataset(recs, cals, part, withLog) {
   let files = [], meta = [], cmeta = [], size = 0;
   const flush = () => {
     if (!files.length) return;
-    const manifest = { app: APP_VERSION, exported: new Date().toISOString(), ua: navigator.userAgent, device: deviceTag(), count: meta.length,
+    const manifest = { app: APP_VERSION, edition: EDITION || 'piotr', exported: new Date().toISOString(), ua: navigator.userAgent, device: deviceTag(), count: meta.length,
       part: parts.length + 1, total: recs.length, cals: cmeta,
       note: 'crop px = (proc px - crop.x0/y0) * crop.k; proc px = (video px - proc.x/y) * proc.s; board mm -> proc px via proc.Hp', samples: meta };
     files.unshift({ name: 'manifest.json', data: new TextEncoder().encode(JSON.stringify(manifest)) });
@@ -5726,7 +5740,7 @@ async function exportDataset() {
     recs.sort((a, b) => a.ts - b.ts); cals.sort((a, b) => a.ts - b.ts);
     // parts of about 25 MB: a chat upload takes at most 30 MB
     const parts = await packDataset(recs, cals, 25 * 1024 * 1024, true);
-    const stem = 'oko-tarczy-dane-' + stamp(new Date());
+    const stem = 'oko-tarczy-dane-' + (FRIENDS ? 'znajomi-' + deviceTag() + '-' : '') + stamp(new Date());
     for (let k = 0; k < parts.length; k++) {
       if (k) await new Promise(r => setTimeout(r, 1200)); // one download at a time, or the browser drops some
       download(parts[k].blob, stem + (parts.length > 1 ? '-cz' + (k + 1) + 'z' + parts.length : '') + '.zip');
@@ -5775,6 +5789,7 @@ async function ghTest() {
 }
 async function ghSync(force) {
   const c = ghCfg();
+  if (FRIENDS) return;   // friends have no token for the data repository; they can export a file instead
   if (GH.busy || !c.token || !(c.on || force) || (!force && !c.cell && !ghWifi())) return;
   // automatic sending: nothing to do yet, or failed less than 2 minutes ago (no network: it used to retry after every throw)
   if (!force && (S.dsUnsent < GH_BATCH || Date.now() - (GH.failAt || 0) < 120000)) return;

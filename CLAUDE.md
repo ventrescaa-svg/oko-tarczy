@@ -1,4 +1,4 @@
-# Oko Tarczy – kontekst projektu (stan na 2026-11-07)
+# Oko Tarczy – kontekst projektu (stan na 2026-12-04)
 
 Aplikacja do automatycznego liczenia punktów w darta (501/301/701, Cricket, tryby treningowe) kamerą telefonu, w stylu Dartsmind.
 Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej tarczy i zgłasza wyniki.
@@ -13,6 +13,7 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
   https://ventrescaa-svg.github.io/oko-tarczy/oko-tarczy.html (ok. 1–2 min). Użytkownik oczekuje,
   że gotowa poprawka zostanie od razu wypchnięta. Pracuj w jednym czacie naraz (dwa czaty nadpisywały sobie zmiany).
 - `narzedzia/`: test na prawdziwych rzutach (opis niżej).
+- Wersja dla znajomych: `znajomi.html` (https://ventrescaa-svg.github.io/oko-tarczy/znajomi.html), zamrożona kopia. Zmieniaj tylko `oko-tarczy.html`; kopię odświeża `python3 narzedzia/wydaj_znajomym.py`, i to tylko na prośbę Piotra (sekcja niżej).
 
 ## Sprzęt i ustawienie użytkownika
 - Galaxy S26, przeglądarka (Chrome/Brave), telefon pionowo na statywie z PRAWEJ strony tarczy,
@@ -157,6 +158,14 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
   - „Cofnij” po „Dalej” zdejmuje od razu pudła dopisane na koniec tury (`bounce`, teraz zapisywane w `gameForStore`, więc działa też po odświeżeniu), czyli wraca tura taka, jak była;
   - „Kontynuuj grę” po odświeżeniu gry ręcznej wraca do liczenia ręcznego (`setManual`, `localStorage` `manual`), a nie do kamery.
 - Zostawione (do decyzji): systemowe „Wstecz” przy otwartym oknie wychodzi ze strony (brak `history.pushState`); telefon poziomo 640×360: napisy lotek w polach tury ucięte (sprawdzone tylko z zastępczą czcionką, Barlow zablokowany w kontenerze).
+
+## Wersja dla znajomych (2026.12.04a)
+- Piotr (2026-12-04): „możemy zrobić wersję dla znajomych?”. Przyjęte: znajomi grają u siebie, na swoim telefonie i tarczy. Osobny, stały adres `znajomi.html`, żeby zmiany testowane przez Piotra nie psuły im gry.
+- `narzedzia/wydaj_znajomym.py` kopiuje `oko-tarczy.html` do `znajomi.html` i `model/grot.onnx` do `model/znajomi.onnx`; w kopii zmienia tylko `const EDITION = ''` na `'znajomi'` i ścieżkę modelu (`diff` pokazuje 2 linie). Uruchamiać tylko, gdy Piotr chce dać znajomym nową wersję.
+- `FRIENDS` (= `EDITION === 'znajomi'`): własny magazyn (`localStorage` z przedrostkiem `okotarczy-z:`, IndexedDB `okotarczy-z`), więc kalibracja, gry, statystyki i ustawienia są osobno od wersji Piotra, także na jednym telefonie.
+  „Zbieraj rzuty do nauki AI” domyślnie wyłączone (rzut z całym zdjęciem to ok. 375 kB, a znajomi nie mają tokenu), część GitHub ukryta (`#gh-box`, `ghSync` nic nie robi), opis mówi: włącz, popraw stuknięciem, po ok. 300 rzutach eksport ZIP do autora. Eksport ma w nazwie `znajomi-<device>` i `manifest.edition`.
+  Napisy: „wersja dla znajomych · …” w menu głównym, „(znajomi)” w Menu gry i w nagłówku dziennika. Model AI i reszta jak u Piotra.
+- Sprawdzone w Playwright: obie wersje bez błędów, gra ręczna zapisuje się pod swoimi kluczami, w wersji Piotra układ Nauka AI bez zmian. Model AI nie był uczony na innych tarczach ani lotkach (np. srebrny grot), więc u znajomych może się mylić częściej.
 
 ## Menu główne (2026.10.30b)
 - Piotr: po „Gotowe, gramy” aplikacja od razu liczyła, czy grał, czy nie. Nowy ekran `scr-home` (`renderHome`): Kontynuuj grę (gdy gra ma rzuty i nie jest skończona), Nowa gra, Statystyki, Kalibracja kamery, Ustawienia wykrywania, Licz ręcznie, Instrukcja.
