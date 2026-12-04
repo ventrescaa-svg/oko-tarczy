@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060907">
+<link rel="manifest" href="znajomi.webmanifest">
+<link rel="icon" href="grafika/ikona-192.png">
+<link rel="apple-touch-icon" href="grafika/ikona-192.png">
 <title>Oko Tarczy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -154,6 +157,8 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .note{font-size:.92rem;color:var(--muted);margin:0}
 .alert{border:1px solid var(--amber);color:var(--fg);background:rgba(242,180,65,.08);border-radius:var(--r-sm);padding:12px 14px;font-size:.95rem}
 .alert b{color:var(--amber)}
+.move .btn-row{margin-top:10px}
+.move a{color:var(--amber);word-break:break-all}
 
 /* ---------- Stage screen ---------- */
 #scr-stage{height:100%;display:flex;flex-direction:column;padding-block:env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);background:var(--bg)}
@@ -573,6 +578,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
     <div class="home-main">
       <p class="home-cam" id="home-cam" data-s="off"><i></i><span id="home-cam-t">Kamera wyłączona</span></p>
 
+      <div id="home-move" class="alert move" hidden><b>Oko Tarczy ma nowy adres.</b> <span id="home-move-t"></span><div class="btn-row"><button id="home-move-go" class="btn primary" type="button">Przenieś dane i otwórz</button></div></div>
       <button id="home-continue" class="resume" hidden><b>Kontynuuj grę</b><small id="home-continue-t"></small><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></span></button>
 
       <p class="h-lab">Zagraj</p>
@@ -3330,10 +3336,16 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 const EDITION = 'znajomi';
 const FRIENDS = EDITION === 'znajomi';
 const KEY = FRIENDS ? 'okotarczy-z:' : 'okotarczy:';
+/* Moving to the new address (2026.12.04b): the app leaves GitHub Pages for Cloudflare Pages, so the repository can be private.
+   Storage belongs to the address, so the old page hands its data to the new one (moveOut / moveIn below). */
+const OLD_ORIGIN = 'https://ventrescaa-svg.github.io';
+const NEW_HOME = '';   // the Cloudflare address with a trailing slash, e.g. 'https://oko-tarczy.pages.dev/', once the project exists
+const MOVE = { out: !!NEW_HOME && location.origin === OLD_ORIGIN, in: false };
 const store = {
   get(k, d) { try { const v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   // A failed write (full storage) used to vanish silently: now it goes to the log and, once per session, on screen.
   set(k, v) {
+    if (MOVE.in) return;   // moved data just written: nothing of this page may overwrite it before the reload
     try { localStorage.setItem(KEY + k, JSON.stringify(v)); }
     catch (e) {
       try { logNote('!! zapis „' + k + '” nie udał się: ' + String(e && e.name || e)); } catch (e2) {}
@@ -3875,7 +3887,7 @@ function enterGame() {
    ends in the main menu and only "Nowa gra" / "Kontynuuj grę" start counting. The camera stays on
    in the menu (no new calibration needed), but no frame is processed there. */
 function renderHome() {
-  $('#home-ver').textContent = (FRIENDS ? 'wersja dla znajomych · ' : 'wersja ') + APP_VERSION;
+  $('#home-ver').textContent = (FRIENDS ? 'wersja dla znajomych · ' : 'wersja ') + APP_VERSION + ' · © 2026 Oko Tarczy, wszelkie prawa zastrzeżone';
   if (!$('#home-board').firstChild) {
     // Picture made by Piotr (KlingAI, 2026-10-30); the drawn eye stays as a fallback when the file does not load.
     const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = 'grafika/oko.jpg';
@@ -5485,7 +5497,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.04a';
+const APP_VERSION = '2026.12.04b';
 $('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -5521,6 +5533,57 @@ const DS = {
 };
 S.dsCount = 0; S.dsUnsent = 0;   // unsent throws: ghSync reads the whole database only when there are enough
 DS.all().then(a => { const t = a.filter(r => r.kind !== 'cal'); S.dsCount = t.length; S.dsUnsent = t.filter(r => !r.up).length; syncAiPill(); }).catch(() => {});
+/* Moving the data to the new address. The old page opens the new one (window.open keeps the opener), the new page
+   says it is ready, the old one sends every okotarczy* localStorage key (both editions: calibration, games, history,
+   heat map, settings, tokens) and the Nauka AI samples not sent yet (blobs travel as they are), only between these
+   two exact origins; the new page writes them and starts again. Sent samples stay behind: they are on GitHub already. */
+function moveTarget() { return NEW_HOME + (FRIENDS ? 'znajomi' : ''); }
+function moveInfo(t) { $('#home-move-t').innerHTML = t; }
+function moveOut() {
+  const to = new URL(NEW_HOME).origin, link = '<a href="' + moveTarget() + '">' + moveTarget().replace('https://', '') + '</a>';
+  const w = window.open(moveTarget() + '#przenies', '_blank');
+  if (!w) { moveInfo('Przeglądarka nie otworzyła nowej karty. Spróbuj jeszcze raz.'); return; }
+  moveInfo('Przenoszę…');
+  const data = (async () => {
+    const ls = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^okotarczy/.test(k)) ls[k] = localStorage.getItem(k); }
+    let samples = [];
+    try { samples = (await DS.all()).filter(r => !r.up); } catch (e) {}
+    return { oko: 'dane', ls, samples, app: APP_VERSION };
+  })();
+  const t0 = setTimeout(() => moveInfo('Nowa strona nie odpowiedziała. Spróbuj jeszcze raz albo otwórz ' + link + '.'), 30000);
+  const onMsg = (e) => {
+    if (e.origin !== to || e.source !== w || !e.data) return;
+    if (e.data.oko === 'gotowy') data.then(d => w.postMessage(d, to));
+    else if (e.data.oko === 'zapisane') {
+      clearTimeout(t0); window.removeEventListener('message', onMsg);
+      store.set('moved', Date.now());
+      moveInfo('Dane przeniesione (' + e.data.n + ' wpisów, ' + rzut(e.data.m) + ' do nauki AI). Od teraz otwieraj ' + link + '.');
+      logNote('!! dane przeniesione na ' + to + ': ' + e.data.n + ' wpisów, ' + e.data.m + ' rzutów');
+    }
+  };
+  window.addEventListener('message', onMsg);
+}
+if (MOVE.out) {
+  $('#home-move').hidden = false;
+  moveInfo(store.get('moved', 0) ? 'Dane są już przeniesione. Otwieraj <a href="' + moveTarget() + '">' + moveTarget().replace('https://', '') + '</a>.'
+    : 'Przenieś tam kalibrację, gry, statystyki i ustawienia jednym stuknięciem. Ten adres niedługo przestanie działać.');
+  $('#home-move-go').addEventListener('click', moveOut);
+}
+if (location.hash === '#przenies' && window.opener && location.origin !== OLD_ORIGIN) {
+  const onMsg = async (e) => {
+    if (e.origin !== OLD_ORIGIN || e.source !== window.opener || !e.data || e.data.oko !== 'dane') return;
+    window.removeEventListener('message', onMsg);
+    MOVE.in = true;
+    let n = 0, m = 0;
+    for (const k in e.data.ls) if (/^okotarczy/.test(k)) { try { localStorage.setItem(k, e.data.ls[k]); n++; } catch (x) {} }
+    for (const r of e.data.samples || []) { try { await DS.put(r); m++; } catch (x) {} }
+    try { window.opener.postMessage({ oko: 'zapisane', n, m }, OLD_ORIGIN); } catch (x) {}
+    location.replace(location.pathname + location.search);   // start again with the moved data
+  };
+  window.addEventListener('message', onMsg);
+  window.opener.postMessage({ oko: 'gotowy' }, OLD_ORIGIN);
+}
 
 function procSnap() { const P = S.proc; return P ? { x: P.x, y: P.y, s: P.s, w: P.pw, h: P.ph, Hp: P.Hp.slice() } : null; }
 function keepMeta(o) { return o ? { snap: o.snap, debug: o.debug, det0: o.det0, proc0: o.proc0, cal0: o.cal0, sid: o.sid, sLabel: o.sLabel, crop0: o.crop0, ai: o.ai, aiTip: o.aiTip } : {}; }

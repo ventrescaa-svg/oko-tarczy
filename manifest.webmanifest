@@ -1,0 +1,16 @@
+{
+  "id": "oko-tarczy",
+  "name": "Oko Tarczy",
+  "short_name": "Oko Tarczy",
+  "description": "Licznik do darta, który patrzy na tarczę aparatem telefonu.",
+  "lang": "pl",
+  "start_url": "oko-tarczy.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#060907",
+  "theme_color": "#060907",
+  "icons": [
+    { "src": "grafika/ikona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "grafika/ikona-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
