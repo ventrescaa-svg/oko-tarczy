@@ -461,7 +461,12 @@ input[type=range]{accent-color:var(--cream);width:100%}
 }
 /* Tablica wyników na drugim urządzeniu (2026.11.01b) */
 .menu .btn[data-act="board"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='13' rx='2'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3C/svg%3E")}
-.tb-qr{display:grid;place-items:center;padding:12px;border-radius:var(--r-sm);background:#fff;width:max-content;margin:8px auto 4px}
+#scr-stage.camtel .board-panel,#scr-stage.camtel .game-bottom,#scr-stage.camtel #btn-voice,#scr-stage.camtel #btn-menu,#scr-stage.camtel #hud-round,#scr-stage.camtel #hud-ai{display:none!important}
+#scr-stage:not(.camtel) .cam2-panel{display:none}
+.cam2-panel{padding:14px max(16px,var(--gutter-r)) calc(14px + env(safe-area-inset-bottom)) max(16px,var(--gutter-l));background:var(--felt);border-top:1px solid var(--line-2);display:grid;gap:8px;align-content:start}
+.cam2-panel h3{margin:0;font:700 1.5rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.05em}
+.cam2-last{font:700 2.4rem/1 var(--display);color:var(--cream)}
+.tb-qr{display:grid;place-items:center;padding:12px;border-radius:var(--r-sm);background:#fff;color:#111;text-align:center;width:max-content;max-width:min(100%,260px);margin:8px auto 4px}
 .tb-qr img,.tb-qr svg{display:block;width:220px;height:220px;image-rendering:pixelated}
 .tb-code{font:700 2.2rem/1 var(--display);letter-spacing:.18em;text-align:center;color:var(--cream)}
 #tb-in{text-transform:uppercase;letter-spacing:.2em;font:700 1.4rem/1 var(--display);text-align:center}
@@ -595,7 +600,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
         <button id="home-stats" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statystyki<small>Średnie, historia</small></span></button>
         <button id="home-calib" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Kalibracja<small>Siatka, zoom</small></span></button>
         <button id="home-settings" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Ustawienia<small>Głos, AI, bateria</small></span></button>
-        <button id="home-tb" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Tablica wyników<small>Wynik na tablecie</small></span></button>
+        <button id="home-tb" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Drugi telefon<small>Tablica albo druga kamera</small></span></button>
         <button id="home-intro" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Ustawienie<small>Gdzie postawić telefon</small></span></button>
       </div>
 
@@ -656,6 +661,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
     <div class="hud game-only">
       <span id="hud-round" class="pill num">501 · Runda 1</span>
       <span id="hud-ai" class="pill ai" hidden></span>
+      <span id="hud-cam2" class="pill ai" hidden>2 kamery</span>
       <span class="spacer"></span>
       <button id="btn-view" class="icon glass" aria-pressed="true" aria-label="Powiększ tarczę" title="Powiększ tarczę / cały obraz">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path id="view-ic" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -685,6 +691,14 @@ input[type=range]{accent-color:var(--cream);width:100%}
       </div>
     </div>
     <div id="others" class="others"></div>
+  </div>
+
+  <div class="cam2-panel game-only" id="cam2-panel">
+    <h3>Druga kamera</h3>
+    <span id="cam2-conn" class="tb-conn" data-s="wait" role="status">Łączę…</span>
+    <div class="cam2-last num" id="cam2-last">–</div>
+    <p class="hint">Ten telefon patrzy na tarczę z drugiej strony i podpowiada telefonowi, który liczy. Zostaw stronę na ekranie i nie ruszaj telefonem.</p>
+    <div class="btn-row"><button id="cam2-cal" class="btn">Kalibruj</button><button id="cam2-exit" class="btn ghost">Zakończ</button></div>
   </div>
 
   <div id="pad-inline" class="pad-inline game-only" hidden></div>
@@ -727,6 +741,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <div class="fixwrap" id="fix-wrap"><canvas id="fix-cv" width="480" height="480"></canvas></div>
       <button id="fix-wide" class="btn ghost" type="button">Pokaż całą tarczę</button>
     </div>
+    <button id="fix-cam" class="btn ghost" type="button" hidden>Zdjęcie z drugiej kamery</button>
     <div class="fixres"><span class="hint">Wynik</span><b id="fix-val">–</b></div>
     <div class="btn-row" id="fix-actions">
       <button id="fix-save" class="btn primary">Zapisz</button>
@@ -747,7 +762,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <button class="btn" data-act="stats">Statystyki</button>
       <button class="btn" data-act="calib">Kalibracja kamery</button>
       <button class="btn" data-act="settings">Ustawienia wykrywania</button>
-      <button class="btn" data-act="board">Tablica wyników na tablecie</button>
+      <button class="btn" data-act="board">Drugi telefon: tablica lub kamera</button>
       <button class="btn" data-act="cam">Ukryj obraz z kamery</button>
       <button class="btn" data-act="full">Pełny ekran</button>
       <button class="btn" data-act="intro">Instrukcja ustawienia</button>
@@ -788,24 +803,25 @@ input[type=range]{accent-color:var(--cream);width:100%}
 
 <div id="sh-tb" class="backdrop" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tb-title">
-    <h3 id="tb-title">Tablica wyników</h3>
-    <p class="hint">Duży wynik na tablecie, laptopie albo telewizorze z przeglądarką. Telefon dalej liczy, a drugie urządzenie pokazuje wynik i pozwala poprawić lotkę na zdjęciu. Oba muszą mieć internet: wynik idzie zaszyfrowany przez darmowe publiczne serwery.</p>
+    <h3 id="tb-title">Drugi telefon</h3>
+    <p class="hint">Drugie urządzenie może być tablicą z dużym wynikiem albo drugą kamerą, która widzi lotkę zasłoniętą przez inną. Oba muszą mieć internet: dane idą zaszyfrowane przez darmowe publiczne serwery.</p>
     <div class="set-group">
       <p class="set-h">Ten telefon liczy</p>
-      <label class="toggle"><span>Udostępniaj wynik tablicy</span><input type="checkbox" id="tb-share"></label>
+      <label class="toggle"><span>Połącz z drugim urządzeniem</span><input type="checkbox" id="tb-share"></label>
       <div id="tb-host" hidden>
+        <div class="seg" id="tb-kind"><button type="button" data-v="tablica" aria-pressed="true">Tablica</button><button type="button" data-v="kamera" aria-pressed="false">Druga kamera</button></div>
         <div class="tb-qr" id="tb-qr"></div>
         <p class="tb-code num" id="tb-code"></p>
         <p class="hint" id="tb-info"></p>
-        <p class="hint">Na tablecie zeskanuj kod QR aparatem albo otwórz Oko Tarczy, „Tablica wyników” i wpisz kod.</p>
+        <p class="hint" id="tb-how"></p>
         <label class="toggle"><span>Pozwól poprawiać rzuty z tablicy</span><input type="checkbox" id="tb-fix"></label>
-        <button id="tb-newcode" class="btn ghost">Nowy kod (odłącza tablice)</button>
+        <button id="tb-newcode" class="btn ghost">Nowy kod (odłącza urządzenia)</button>
       </div>
     </div>
     <div class="set-group">
-      <p class="set-h">To urządzenie ma być tablicą</p>
-      <div class="field"><label for="tb-in">Kod z telefonu</label><input type="text" id="tb-in" maxlength="6" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="ABC234"></div>
-      <button id="tb-go" class="btn primary">Pokaż tablicę</button>
+      <p class="set-h">To urządzenie jest drugie</p>
+      <div class="field"><label for="tb-in">Kod z telefonu, który liczy</label><input type="text" id="tb-in" maxlength="6" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="ABC234"></div>
+      <div class="btn-row"><button id="tb-go" class="btn primary">Pokaż tablicę</button><button id="tb-gocam" class="btn">Bądź drugą kamerą</button></div>
     </div>
     <div class="btn-row"><button id="tb-close" class="btn">Zamknij</button></div>
   </div>
@@ -3368,7 +3384,7 @@ const S = {
   game: null, status: 'idle', blockedShown: false, lastProc: 0, maskImg: null, maskCanvas: null
 };
 // Counting by hand or with the camera; remembered, so „Kontynuuj grę” after a reload goes on the same way (test 2026-11-07).
-function setManual(on) { S.manual = !!on; store.set('manual', S.manual); }
+function setManual(on) { S.manual = !!on; if (!TB.cam) store.set('manual', S.manual); }
 
 /* ---------------- Game state ---------------- */
 function loadGame() {
@@ -3386,10 +3402,10 @@ function gameForStore() {
     turns: S.game.turns.map(t => Object.assign({}, t, { darts: t.darts.map(strip) }))
   });
 }
-function saveGame() { store.set('game', gameForStore()); }
+function saveGame() { if (!TB.cam) store.set('game', gameForStore()); }
 S.game = loadGame();
 // Scoreboard link (tablet); here because renderGame/setStatus/speak use it (code further down, 'Tablica wyników').
-const TB = { viewer: false, code: '', line: null, run: 0, tm: 0, tabs: new Map(), on: false, heard: 0, since: 0, last: '', sentAt: 0, wait: 0, err: '', logged: false, from: '', num: 0, pic: null, order: '', g: null, st: null, lock: null };
+const TB = { viewer: false, cam: false, code: '', line: null, run: 0, tm: 0, tabs: new Map(), on: false, heard: 0, since: 0, last: '', sentAt: 0, wait: 0, err: '', logged: false, from: '', num: 0, pic: null, order: '', g: null, st: null, lock: null };
 
 /* ---------------- Speech ---------------- */
 let voices = [];
@@ -3423,6 +3439,7 @@ function numPl(n) {
 const sayNums = (t) => String(t).replace(/\d+/g, (x) => numPl(+x));
 // speak('') after a tap unlocks speech on Android, so the empty text still goes to the phone's voice.
 function speak(text) {
+  if (TB.cam) return;   // the second camera is silent
   if (text) tbSay(text);   // the scoreboard on another device may speak too
   if (!S.settings.voice) return;
   const t = sayNums(text || '');
@@ -3597,7 +3614,7 @@ function showScreen(which) {
   st.classList.toggle('camhidden', S.camHidden && which === 'game' && !S.manual);
   $('#pad-inline').hidden = !(which === 'game' && S.manual);
   $('#btn-key').hidden = S.manual;
-  if (which === 'cal') { updateReadout(); $('#cal-done').textContent = S.afterCal === 'home' ? 'Gotowe' : 'Gotowe, gramy'; }
+  if (which === 'cal') { updateReadout(); $('#cal-done').textContent = S.afterCal === 'home' || TB.cam ? 'Gotowe' : 'Gotowe, gramy'; }
   requestAnimationFrame(sizeOverlay);
   tbPush();
 }
@@ -3871,7 +3888,7 @@ $('#cal-done').addEventListener('click', () => {
   if (!S.cal) { toast('Popraw punkty, zanim zaczniesz.'); return; }
   savePoints();
   setupProc();
-  if (S.afterCal === 'home') { S.afterCal = null; showScreen('home'); } else enterGame();
+  if (S.afterCal === 'home' && !TB.cam) { S.afterCal = null; showScreen('home'); } else enterGame();
 });
 // Into play with the camera (from calibration or from the main menu): the empty board is learnt again.
 function enterGame() {
@@ -4510,6 +4527,7 @@ function handleEvent(e) {
     hideStageMsg();
     S.snapWant = performance.now();
     if (e.byPlaces) logNote('lotki wyjęte (miejsca lotek jak przed turą, reszta zmian ' + e.rest + ' px)');
+    if (TB.cam) { camOut(e); setStatus('ready'); return; }
     if (S.game.winner != null) { setStatus('win'); return; }
     if (S.settings.autoNext && S.game.cur.darts.length) nextTurn(false);
     setStatus('ready');
@@ -4691,12 +4709,18 @@ function onDart(e) {
   if (e.det.nose && e.det.pxPerMm) { d.nose = toVideo(e.det.nose); d.ppmV = e.det.pxPerMm / S.proc.s; }
   d.det0 = { label: sc.label, num: sc.num, mult: sc.mult, tip: tipV.slice(), raw: rawV.slice(), board: e.board.slice(), unsure };
   d.proc0 = procSnap(); d.cal0 = S.cal;
-  const v = C.addDart(S.game, d);
+  d.rid = tbNewCode(); d.vq = { by: e.det.tipBy, hid: !!e.det.hidden, occ: !!e.det.tipNearOcc };
+  if (TB.cam) { camDart(d, e); return; }
+  // The second camera may have been first (this one saw the dart late): the same dart, not another one.
+  const late = camLate(d.board);
+  if (late >= 0) { d.rid = S.game.cur.darts[late].rid; d.say = { done: true }; }
+  const v = late >= 0 ? C.setDart(S.game, late, d) : C.addDart(S.game, d);
   if (!v) return;
-  const later = aiWillRun(e), q = aiForDart(d, e);
+  const two = camOn() ? camMain(d) : null, later = aiWillRun(e) || !!two;
+  const q = aiForDart(d, e).then(() => two && two.fin());
   hideStageMsg();
-  const k = S.game.cur.darts.length;
-  if (!later) speak(dartLine(d, v, k));
+  const k = late >= 0 ? late + 1 : S.game.cur.darts.length;
+  if (late >= 0) { /* already said */ } else if (!later) speak(dartLine(d, v, k));
   else {
     // Said once, with the model's correction already in (shared object, copied into the corrected dart).
     const g = S.game, say = d.say = { done: false };
@@ -4750,6 +4774,7 @@ function captureWide() {
 
 function nextTurn(manual) {
   if (S.game.winner != null) return;
+  camTurn();
   S.nextAt = performance.now();
   // Darts not on the board when the turn ends (bounced out, or off the board) count as misses (Piotr, 2026-10-28).
   while (C.turnOpen(S.game)) C.addDart(S.game, Object.assign(C.makeDart(0, 0), { auto: false, bounce: true }));
@@ -4761,7 +4786,7 @@ function nextTurn(manual) {
   speak(turnPrompt());
 }
 
-function afterChange() { recordGame(); heatSync(); saveGame(); renderGame(); }
+function afterChange() { if (TB.cam) { renderGame(); return; } recordGame(); heatSync(); saveGame(); renderGame(); }
 
 /* ---------------- History of finished games (statistics) ---------------- */
 // A finished game is written once; Cofnij or a correction that changes the result rewrites or removes it.
@@ -5343,7 +5368,9 @@ function manualDart(d) {
 
 /* ---------------- Fix sheet ---------------- */
 const fix = { i: -1, dart: null, tip: null, wide: false, zoom: 1, vx: 0, vy: 0, boost: 0, grid: true, rem: null };
-// fix.rem: this device is the scoreboard and corrects a dart of the phone: { d, cal } came from there (tbOnPic).
+// fix.rem: the picture came from another device: { d, cal }. On the scoreboard (tbOnPic) the phone saves; cam: true = the
+// phone that counts shows the picture of the second camera (camOnPic) and saves by itself.
+const fixFar = () => fix.rem && !fix.rem.cam;
 const fixDart = () => fix.rem ? fix.rem.d : S.game.cur.darts[fix.i];
 const fixCal = () => fix.rem ? fix.rem.cal : S.cal;
 function openFix(i, rem) {
@@ -5360,9 +5387,11 @@ function openFix(i, rem) {
   $('#fix-photo').hidden = !hasSnap;
   $('#fix-wide').hidden = !(d && d.snap && d.snap.canvas && d.snap.wide);
   $('#fix-actions').hidden = !d;
+  $('#fix-cam').hidden = !(d && !fixFar() && d.c2 && (fix.rem || camOn()));
+  $('#fix-cam').textContent = fix.rem ? 'Zdjęcie z tego telefonu' : 'Zdjęcie z drugiej kamery';
   if (hasSnap) { if (fix.zoom > 1) fixCenter(fixSnap(d), d); drawFix(); }
   buildPad($('#fix-pad'), (nd) => {
-    if (fix.rem) { tbOrder(fix.i >= 0 ? { t: 'set', rid: d.rid, num: nd.num, mult: nd.mult } : { t: 'add', at: rem.at, num: nd.num, mult: nd.mult }); return; }
+    if (fixFar()) { tbOrder(fix.i >= 0 ? { t: 'set', rid: d.rid, num: nd.num, mult: nd.mult } : { t: 'add', at: rem.at, num: nd.num, mult: nd.mult }); return; }
     if (fix.i >= 0) fixField(fix.i, nd); else manualDart(nd);
     closeSheet('#sh-fix'); afterChange();
   });
@@ -5443,7 +5472,7 @@ $('#fix-zoom').addEventListener('click', () => {
 });
 $('#fix-grid').addEventListener('click', () => { fix.grid = !fix.grid; drawFix(); });
 $('#fix-wide').addEventListener('click', () => {
-  if (fix.rem && !fix.wide && !fix.rem.d.snap.wide.canvas) { tbAskPic(fix.rem.d.rid, true); $('#fix-wide').textContent = 'Wczytuję całą tarczę…'; return; }
+  if (fix.rem && !fix.wide && !fix.rem.d.snap.wide.canvas) { if (fix.rem.cam) camAskPic(fix.rem.d, true); else tbAskPic(fix.rem.d.rid, true); $('#fix-wide').textContent = 'Wczytuję całą tarczę…'; return; }
   fix.wide = !fix.wide; fix.zoom = fix.wide ? 1 : 3;
   const d = fixDart(), sn = fixSnap(d);
   if (sn && fix.zoom > 1) fixCenter(sn, d);
@@ -5460,10 +5489,10 @@ $('#fix-cv').addEventListener('pointerdown', (e) => {
   drawFix();
 });
 // Save the tapped spot of dart i of this turn.
-function fixSpot(i, tip, dart) {
+function fixSpot(i, tip, dart, other) {   // other: tapped on the picture of the second camera
   const g = S.game, d = g.cur.darts[i];
   const moved = tip && d.tip && (tip[0] !== d.tip[0] || tip[1] !== d.tip[1]);
-  if (moved && d.auto && d.axis) learnPoint(d, tip);
+  if (moved && d.auto && d.axis && !other) learnPoint(d, tip);
   const board = moved && S.cal ? C.applyH(S.cal.Hi, tip[0], tip[1]) : d.board;   // the tapped spot, for the heat map
   C.setDart(g, i, Object.assign({}, dart, { tip, board: board || undefined, unsure: false, auto: d.auto, fixed: d.fixed || moved, confirmed: true }));
 }
@@ -5475,14 +5504,23 @@ function fixRemove(i) {
 $('#fix-save').addEventListener('click', () => {
   const d = fixDart();
   if (!d || !fix.dart) { closeSheet('#sh-fix'); return; }
-  if (fix.rem) { tbOrder({ t: 'spot', rid: d.rid, tip: fix.tip }); return; }
+  if (fixFar()) { tbOrder({ t: 'spot', rid: d.rid, tip: fix.tip }); return; }
+  if (fix.rem) {   // tapped on the picture of the second camera: through the board to this phone's picture
+    const i = S.game.cur.darts.findIndex(x => x.rid === d.rid);
+    if (i >= 0 && S.cal && fix.tip) {
+      const b = C.applyH(fix.rem.cal.Hi, fix.tip[0], fix.tip[1]);
+      fixSpot(i, C.applyH(S.cal.H, b[0], b[1]), Object.assign({}, S.game.cur.darts[i], C.scoreAt(b[0], b[1])), true);
+    } else toast('Tej lotki nie ma już w turze.');
+    fix.rem = null; closeSheet('#sh-fix'); afterChange(); return;
+  }
   fixSpot(fix.i, fix.tip, fix.dart);
   closeSheet('#sh-fix'); afterChange();
 });
 $('#fix-del').addEventListener('click', () => {
-  if (fix.rem) { tbOrder({ t: 'del', rid: fix.rem.d.rid }); return; }
+  if (fixFar()) { tbOrder({ t: 'del', rid: fix.rem.d.rid }); return; }
   fixRemove(fix.i); closeSheet('#sh-fix'); afterChange();
 });
+$('#fix-cam').addEventListener('click', () => { if (fix.rem) openFix(fix.i); else camAskPic(fixDart(), false); });
 $('#fix-cancel').addEventListener('click', () => { if (fix.rem) tbCloseFix(); else closeSheet('#sh-fix'); });
 function download(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
@@ -5515,7 +5553,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.22c';
+const APP_VERSION = '2026.12.22d';
 $('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -5604,7 +5642,7 @@ if (location.hash === '#przenies' && window.opener && location.origin !== OLD_OR
 }
 
 function procSnap() { const P = S.proc; return P ? { x: P.x, y: P.y, s: P.s, w: P.pw, h: P.ph, Hp: P.Hp.slice() } : null; }
-function keepMeta(o) { return o ? { rid: o.rid, snap: o.snap, debug: o.debug, det0: o.det0, proc0: o.proc0, cal0: o.cal0, sid: o.sid, sLabel: o.sLabel, crop0: o.crop0, ai: o.ai, aiTip: o.aiTip } : {}; }
+function keepMeta(o) { return o ? { rid: o.rid, snap: o.snap, debug: o.debug, det0: o.det0, proc0: o.proc0, cal0: o.cal0, sid: o.sid, sLabel: o.sLabel, crop0: o.crop0, ai: o.ai, aiTip: o.aiTip, c2: o.c2 } : {}; }
 const r2 = (n) => Math.round(n * 100) / 100;
 // Video pixel -> pixel of the saved crop.
 function toCrop(v, P, cr) { return v && P && cr ? [r2(((v[0] - P.x) * P.s - cr.x0) * cr.k), r2(((v[1] - P.y) * P.s - cr.y0) * cr.k)] : null; }
@@ -5653,7 +5691,7 @@ function harvestTurn(darts) {
         crop: { x0: D.x0, y0: D.y0, k: cr.k },
         proc: P, cal: cal ? { H: cal.H, viewAngle: r2(cal.viewAngle), side: cal.side, pxPerMm: r2(cal.pxPerMm) } : null,
         video: [S.vw, S.vh], noise: D.noise, shift: D.shift, dartsInTurn: D.dartsInTurn, pointMm: r2(D.pointMm || S.point.mm),
-        ai: d.ai || null, rings: [C.RING.trebleIn, C.RING.trebleOut, C.RING.doubleIn].map(r2),
+        ai: d.ai || null, cam2: d.c2 || null, rings: [C.RING.trebleIn, C.RING.trebleOut, C.RING.doubleIn].map(r2),
         turn: { i, labels: darts.map(x => x && x.label) }
       };
       dsChain = dsChain.then(() => saveSample(rec, D)).catch(() => {});
@@ -6438,7 +6476,7 @@ function tbCfg() {
   if (!/^[A-Z2-9]{6}$/.test(c.code || '')) { c.code = tbNewCode(); store.set('tablica', c); }
   return c;
 }
-const tbUrl = (code) => location.origin + location.pathname + '#tablica=' + code;
+const tbUrl = (code, kind) => location.origin + location.pathname + '#' + (kind || 'tablica') + '=' + code;
 // Tests may use brokers on the same machine: ?broker=9001,9002
 function tbBrokers() {
   const t = new URLSearchParams(location.search).get('broker');
@@ -6534,11 +6572,11 @@ async function tbLine(code, side, onMsg, onOpen) {
 }
 function tbStop() {
   clearInterval(TB.tm); TB.run++;
-  const l = TB.line; TB.line = null; TB.tabs.clear(); TB.on = false;
+  const l = TB.line; TB.line = null; TB.tabs.clear(); TB.on = false; if (!TB.viewer && CAM.id) { CAM.id = ''; camHud(); }
   if (l) { if (TB.viewer) l.send({ t: 'bye' }); setTimeout(l.stop, 300); }
 }
 // A broker came or went.
-function tbLink() { if (TB.viewer) tbShowConn(); else tbInfo(); }
+function tbLink() { if (TB.cam) camShow(); else if (TB.viewer) tbShowConn(); else tbInfo(); }
 
 /* ---- the phone that counts ---- */
 async function tbHostStart() {
@@ -6548,6 +6586,7 @@ async function tbHostStart() {
   try {
     line = await tbLine(TB.code, 'h', (id, m) => {
       if (TB.line !== line) return;
+      if (m.t[0] === 'c' || (m.t === 'bye' && id === CAM.id)) { camHostMsg(id, m); return; }
       if (m.t === 'bye') { TB.tabs.delete(id); tbInfo(); return; }
       if (m.t !== 'hi') { tbHostOrder(id, m); return; }
       const fresh = !TB.tabs.has(id);
@@ -6560,7 +6599,7 @@ async function tbHostStart() {
   TB.line = line; TB.since = Date.now(); tbInfo();
   TB.tm = setInterval(() => {
     for (const [id, at] of TB.tabs) if (Date.now() - at > TB_GONE) TB.tabs.delete(id);
-    tbInfo();
+    camHud(); tbInfo();
   }, 5000);
 }
 function tbState() {
@@ -6601,7 +6640,7 @@ function tbHostOrder(id, m) {
   tbPush(true); say();
 }
 // The picture goes in pieces of 40 kB; the close-up first, the whole board only when asked for.
-function tbSendPic(id, m, d) {
+function tbSendPic(id, m, d, type) {
   const sn = d.snap, r = (v) => v.map(x => +x.toPrecision(12));
   const geo = (x) => x ? { sx: x.sx, sy: x.sy, sw: x.sw, sh: x.sh, cw: x.cw, ch: x.ch } : null;
   let src = null, wide = false;
@@ -6609,7 +6648,7 @@ function tbSendPic(id, m, d) {
   const img = src && src.canvas ? src.canvas.toDataURL('image/jpeg', 0.85) : '', n = Math.max(1, Math.ceil(img.length / 40000));
   const head = { wide, near: !!(sn && sn.canvas), geo: geo(sn && sn.canvas ? sn : null), geoW: geo(sn && sn.wide), tip: d.tip || null,
     H: S.cal ? r(S.cal.H) : null, Hi: S.cal ? r(S.cal.Hi) : null, rings: C.RING ? [C.RING.trebleIn, C.RING.trebleOut, C.RING.doubleIn] : null };
-  for (let k = 0; k < n; k++) TB.line.send(Object.assign({ t: 'pic', to: id, q: m.q, rid: m.rid, k, n, s: img.slice(k * 40000, (k + 1) * 40000) }, k ? {} : { head }));
+  for (let k = 0; k < n; k++) TB.line.send(Object.assign({ t: type || 'pic', to: id, q: m.q, rid: m.rid, k, n, s: img.slice(k * 40000, (k + 1) * 40000) }, k ? {} : { head }));
 }
 // Send the game when what the scoreboard shows has changed; at most ~3 times a second, always the newest.
 function tbPush(force) {
@@ -6641,17 +6680,23 @@ function tbInfo() {
   $('#tb-host').hidden = !c.on;
   $('#tb-code').textContent = c.code;
   const n = TB.tabs.size, up = TB.line ? TB.line.ready() : 0;
-  $('#tb-info').textContent = !c.on ? '' : TB.err ? 'Uwaga: ' + TB.err + '.' : !up ? (TB.line && Date.now() - TB.since > 13000 ? 'Brak połączenia z serwerami. Próbuję dalej.' : 'Łączę z serwerem…') : n ? 'Połączone tablice: ' + n + '.' : 'Gotowe, czekam na tablicę.';
+  $('#tb-info').textContent = !c.on ? '' : TB.err ? 'Uwaga: ' + TB.err + '.' : !up ? (TB.line && Date.now() - TB.since > 13000 ? 'Brak połączenia z serwerami. Próbuję dalej.' : 'Łączę z serwerem…') : n || CAM.id ? [n ? 'Połączone tablice: ' + n + '.' : '', CAM.id ? (camOn() ? 'Druga kamera działa.' : 'Druga kamera połączona, czeka na kalibrację.') : ''].filter(Boolean).join(' ') : 'Gotowe, czekam na drugie urządzenie.';
 }
+let tbKind = 'tablica';
 async function tbQr(code) {
-  const box = $('#tb-qr');
-  if (box.dataset.code === code) return;
+  const box = $('#tb-qr'), kind = tbKind, key = kind + code;
+  $$('#tb-kind button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === kind)));
+  $('#tb-how').textContent = kind === 'kamera'
+    ? 'Ustaw drugi telefon po przeciwnej stronie tarczy niż ten (ten z prawej, tamten z lewej), zeskanuj nim kod QR, a potem skalibruj go tak samo jak ten. Gdy jedna kamera nie widzi lotki, pokazuje ją druga.'
+    : 'Na tablecie zeskanuj kod QR aparatem albo otwórz Oko Tarczy, „Drugi telefon” i wpisz kod.';
+  if (box.dataset.code === key) return;
   box.innerHTML = ''; box.dataset.code = '';
   try {
     if (!window.qrcode) await aiLoadScript(TB_QR, TB_QR_SRI);
-    const q = window.qrcode(0, 'M'); q.addData(tbUrl(code)); q.make();
+    const q = window.qrcode(0, 'M'); q.addData(tbUrl(code, kind)); q.make();
+    if (tbKind !== kind) return;
     box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-    box.dataset.code = code;
+    box.dataset.code = key;
   } catch (e) { box.textContent = 'Kod QR niedostępny (brak internetu?). Wpisz kod na tablecie.'; }
 }
 $('#home-tb').addEventListener('click', () => openTb());
@@ -6668,13 +6713,16 @@ $('#tb-newcode').addEventListener('click', () => {
   tbStop(); TB.err = ''; tbQr(c.code); tbInfo(); tbHostStart();
 });
 $('#tb-in').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
-$('#tb-go').addEventListener('click', () => {
+$('#tb-kind').addEventListener('click', (e) => { const v = e.target.dataset.v; if (v) { tbKind = v; tbQr(tbCfg().code); } });
+const tbGo = (kind) => {
   const code = $('#tb-in').value.trim().toUpperCase();
   if (!/^[A-Z2-9]{6}$/.test(code)) { toast('Kod ma 6 znaków, np. ABC234.'); return; }
   store.set('tablicaView', code);
   closeSheet('#sh-tb');
-  location.hash = 'tablica=' + code;   // hashchange starts the scoreboard
-});
+  location.hash = kind + '=' + code;   // hashchange starts the scoreboard or the second camera
+};
+$('#tb-go').addEventListener('click', () => tbGo('tablica'));
+$('#tb-gocam').addEventListener('click', () => tbGo('kamera'));
 
 /* ---- the scoreboard (tablet, laptop, TV) ---- */
 function tbConnState(s, t) { const el = $('#tb-conn'); el.dataset.s = s; el.textContent = t; }
@@ -6684,7 +6732,7 @@ function tbShowConn() {
   if (TB.on) { tbConnState(n ? 'ok' : 'wait', n ? 'Połączono' : 'Łączę ponownie…'); return; }
   if (!n) { tbConnState(ms > 13000 ? 'off' : 'wait', ms > 13000 ? 'Brak połączenia z serwerami' : 'Łączę…'); return; }
   tbConnState(ms > 13000 ? 'off' : 'wait', ms > 13000 ? 'Telefon nie odpowiada' : 'Szukam telefonu…');
-  if (ms > 13000) $('#tb-wait-t').textContent = 'Telefon z kodem ' + TB.code + ' nie odpowiada. Na telefonie otwórz Oko Tarczy, „Tablica wyników”, włącz „Udostępniaj wynik tablicy” i zostaw stronę na ekranie. Próbuję dalej.';
+  if (ms > 13000) $('#tb-wait-t').textContent = 'Telefon z kodem ' + TB.code + ' nie odpowiada. Na telefonie otwórz Oko Tarczy, „Drugi telefon”, włącz „Połącz z drugim urządzeniem” i zostaw stronę na ekranie. Próbuję dalej.';
 }
 async function tbView(code) {
   if (TB.viewer && TB.code === code) return;
@@ -6721,7 +6769,9 @@ function tbSend(m) {
   m.q = tbNewCode(); TB.line.send(m); return m.q;
 }
 function tbAskPic(rid, wide) {
-  const q = tbSend({ t: 'pic', rid, wide }); if (!q) return;
+  const q = tbSend({ t: 'pic', rid, wide }); if (q) picWait(q, wide);
+}
+function picWait(q, wide) {
   TB.pic = { q, parts: [], head: null };
   setTimeout(() => {
     if (!TB.pic || TB.pic.q !== q) return;
@@ -6736,10 +6786,11 @@ function tbSlot(i) {
   if (d) { if (d.rid) tbAskPic(d.rid, false); }
   else if (C.turnOpen(g) && g.winner == null) openFix(-1, { at: g.turns.length + '.' + g.cur.darts.length });
 }
-async function tbOnPic(m) {
-  const P = TB.pic; if (!P || P.q !== m.q) return;
+// A piece of a picture; { h, cv } once the last one is in.
+async function picTake(m) {
+  const P = TB.pic; if (!P || P.q !== m.q) return null;
   P.parts[m.k] = m.s; if (m.head) P.head = m.head;
-  for (let k = 0; k < m.n; k++) if (P.parts[k] == null) return;
+  for (let k = 0; k < m.n; k++) if (P.parts[k] == null) return null;
   TB.pic = null;
   const h = P.head, url = P.parts.join('');
   let cv = null;
@@ -6747,6 +6798,12 @@ async function tbOnPic(m) {
     const im = new Image(); im.src = url;
     try { await im.decode(); cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0); } catch (e) { cv = null; }
   }
+  return { h, cv };
+}
+const picSnap = (h, cv) => !cv ? null : h.wide ? { canvas: null, wide: Object.assign({}, h.geoW, { canvas: cv }) } : Object.assign({}, h.geo, { canvas: cv, wide: h.geoW ? Object.assign({ canvas: null }, h.geoW) : null });
+async function tbOnPic(m) {
+  const got = await picTake(m); if (!got) return;
+  const { h, cv } = got;
   const i = TB.g ? TB.g.cur.darts.findIndex(x => x.rid === m.rid) : -1;
   if (!TB.viewer || i < 0) { toast('Tej lotki nie ma już w turze.'); return; }
   if (h.wide && h.near) {   // the whole board for the sheet that is open
@@ -6754,8 +6811,7 @@ async function tbOnPic(m) {
     fix.rem.d.snap.wide.canvas = cv; if (!fix.wide) $('#fix-wide').click();
     return;
   }
-  const d = Object.assign({}, TB.g.cur.darts[i], { tip: h.tip, snap: null });
-  if (cv) d.snap = h.wide ? { canvas: null, wide: Object.assign({}, h.geoW, { canvas: cv }) } : Object.assign({}, h.geo, { canvas: cv, wide: h.geoW ? Object.assign({ canvas: null }, h.geoW) : null });
+  const d = Object.assign({}, TB.g.cur.darts[i], { tip: h.tip, snap: picSnap(h, cv) });
   if (h.rings) C.setRings(h.rings);   // the rings measured on that board
   openFix(i, { d, cal: h.H && h.Hi ? { H: h.H, Hi: h.Hi } : null });
 }
@@ -6836,25 +6892,279 @@ $('#tb-full').addEventListener('click', async () => { try { await document.docum
 $('#tb-exit').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); tbLeave(); });
 function tbLeave() {
   if (!TB.viewer) return;
+  if (TB.cam) { camLeave(); return; }
   tbCloseFix(); tbStop(); TB.viewer = false; TB.g = null;
   try { if (TB.lock) TB.lock.release(); } catch (e) {}
   showScreen('home');
   tbHostStart();
 }
-const tbHashCode = () => { const m = /tablica=([A-Za-z2-9]{6})/.exec(location.hash || ''); return m ? m[1].toUpperCase() : ''; };
-window.addEventListener('hashchange', () => { const c = tbHashCode(); if (c) tbView(c); else tbLeave(); });
+/* ---------------- Druga kamera (2026.12.22d) ----------------
+   Piotr: darts hide one another. A second phone on the other side of the board (page opened with #kamera=CODE) runs the
+   same detection and model, without a game of its own, and reports every dart in mm of the board over the same line as the
+   scoreboard. The phone that counts pairs it with its own dart by time and takes the better view. All of it happens on the
+   phone that counts; when the second camera is gone, everything works as with one phone.
+   Messages: camera 'chi' (alive, state), 'cd' (dart: seen, then end = after the model), 'cout' (darts pulled out),
+   'cpart' (piece of a picture); the counting phone 'cok' (alive, n = number of the turn), 'cbusy', 'cpic' (asks for a picture). */
+const CAM2 = { pair: 2500, late: 6000, lone: 1500, near: 8, trust: 4.5, gone: 15000 };
+// Expected error of a view (mm): the model 1.5-2, a point seen by the rules ~4, a guessed one more; worse behind another dart.
+function viewErr(d) {
+  const ai = d.ai && d.ai.conf >= AI_TRUST && (d.ai.used || d.ai.moved), q = d.vq || {};
+  let s = ai ? 1.8 : q.by === 'prior' ? 6 : 4;
+  if (d.ai && d.ai.conf != null && d.ai.conf < AI_TRUST) s += 1.5;   // the model itself was not sure
+  return s * (q.hid ? 2 : q.occ ? 1.4 : 1);
+}
+
+/* ---- the phone that counts ---- */
+const CAM = { id: '', at: 0, st: '', reps: new Map(), main: new Map(), turnAt: -1e9, turn: 0, up: false };
+const camOn = () => !TB.viewer && !!CAM.id && Date.now() - CAM.at < CAM2.gone && CAM.st === 'gra';
+function camHud() {
+  if (CAM.id && Date.now() - CAM.at > TB_GONE) CAM.id = '';
+  const on = camOn();
+  $('#hud-cam2').hidden = !on;
+  if (on !== CAM.up) { CAM.up = on; toast(on ? 'Druga kamera działa' : 'Druga kamera rozłączona. Liczę dalej sam.', 3000); logNote('druga kamera: ' + (on ? 'działa' : 'rozłączona')); }
+}
+function camHostMsg(id, m) {
+  if (m.t === 'chi') {
+    if (CAM.id && CAM.id !== id && !m.first && Date.now() - CAM.at < CAM2.gone) { TB.line.send({ t: 'cbusy', to: id }); return; }
+    if (CAM.id !== id) CAM.reps.clear();
+    CAM.id = id; CAM.at = Date.now(); CAM.st = m.st;
+    TB.line.send({ t: 'cok', to: id, n: CAM.turn });
+    camHud(); tbInfo(); return;
+  }
+  if (id !== CAM.id) return;
+  if (m.t === 'bye') { CAM.id = ''; camHud(); tbInfo(); return; }
+  CAM.at = Date.now();
+  if (m.t === 'cd') camRep(m);
+  else if (m.t === 'cpart') camOnPic(m);
+  else if (m.t === 'cout' && !m.partial) camPulled();
+}
+function camTurn() {   // a new turn starts here
+  if (TB.viewer) return;
+  CAM.reps.clear(); CAM.main.clear(); CAM.turn++; CAM.turnAt = performance.now();
+  if (CAM.id && TB.line) TB.line.send({ t: 'cok', to: CAM.id, n: CAM.turn });
+}
+const camIdx = (rid) => S.game.cur.darts.findIndex(d => d.rid === rid);
+// A dart seen by this phone: remember it, pair it with a report that is already here.
+function camMain(d) {
+  const e = { rid: d.rid, t: performance.now(), done: false, ok: false, rep: null };
+  const p = new Promise(res => { e.end = res; });
+  CAM.main.set(d.rid, e);
+  let best = null;
+  for (const r of CAM.reps.values()) {
+    if (r.drop || (r.rid && r.rid !== d.rid)) continue;
+    const dt = e.t - r.t;
+    if (r.rid === d.rid) { best = r; break; }
+    if (dt <= CAM2.pair && (!best || dt < e.t - best.t)) best = r;
+  }
+  if (best) { best.rid = d.rid; e.rep = best; }
+  setTimeout(() => { if (!e.rep) e.end(); }, 1200);   // the second camera has seen nothing: do not hold the voice
+  e.fin = () => { e.ok = true; camTry(e); return p; };
+  return e;
+}
+// The dart this phone sees now was already added from the second camera: its place in the turn, or -1.
+function camLate(b) {
+  const now = performance.now();
+  for (const r of CAM.reps.values()) {
+    if (!r.lone || CAM.main.has(r.rid)) continue;
+    const dt = now - r.t, near = Math.hypot(b[0] - r.b[0], b[1] - r.b[1]) < 15;
+    if (dt <= CAM2.pair || (near && dt <= CAM2.late)) { const i = camIdx(r.rid), d = S.game.cur.darts[i]; if (d && !d.fixed && !d.confirmed && d.tip) return i; }
+  }
+  return -1;
+}
+function camRep(m) {
+  if (S.mode !== 'game' || S.manual || !S.cal || !m.id) return;
+  if (!Array.isArray(m.b) || m.b.length !== 2 || !m.b.every(Number.isFinite) || !(m.s > 0)) return;
+  const now = performance.now();
+  let r = CAM.reps.get(m.id);
+  // Nobody throws within 1.5 s of pulling the darts out: that is a hand or a leftover of the last turn.
+  if (!r) CAM.reps.set(m.id, r = { id: m.id, t: now, rid: '', drop: now - CAM.turnAt < 1500 });
+  if (r.drop || r.end) return;
+  r.b = m.b; r.s = m.s; r.end = !!m.end;
+  if (!r.rid) {
+    let best = null;
+    for (const e of CAM.main.values()) if (!e.rep && now - e.t <= CAM2.pair && (!best || e.t > best.t)) best = e;
+    if (best) { r.rid = best.rid; best.rep = r; }
+  }
+  const e = r.rid && CAM.main.get(r.rid);
+  if (e) camTry(e); else if (r.end) camLone(r);
+}
+// Both views are final: one dart out of two.
+function camTry(e) {
+  const r = e.rep;
+  if (!r || !r.end || !e.ok || e.done) return;
+  e.done = true;
+  const i = camIdx(e.rid), d = S.game.cur.darts[i];
+  if (d && d.board && d.tip && !d.fixed && !d.confirmed && S.cal) {
+    const s1 = viewErr(d), s2 = r.s, gap = Math.hypot(d.board[0] - r.b[0], d.board[1] - r.b[1]);
+    let b = d.board, by = 'main', unsure = d.unsure;
+    if (gap <= CAM2.near) {   // the same spot: the mean, the better view counts more
+      const w = s1 * s1 / (s1 * s1 + s2 * s2);
+      b = [b[0] + (r.b[0] - b[0]) * w, b[1] + (r.b[1] - b[1]) * w]; by = 'both';
+      unsure = C.wireDistance(b[0], b[1]) < 1.5;
+    } else if (s2 < 0.75 * s1) { b = r.b.slice(); by = 'cam'; unsure = C.wireDistance(b[0], b[1]) < 1.5; }
+    else if (!(s1 < 0.75 * s2) && C.scoreAt(r.b[0], r.b[1]).label !== d.label) unsure = true;   // two equally good views disagree
+    const sc = C.scoreAt(b[0], b[1]), relabel = sc.label !== d.label;
+    const tip = by === 'main' ? d.tip : C.applyH(S.cal.H, b[0], b[1]);
+    const nd = Object.assign({}, d, relabel ? sc : {}, { tip, board: b, unsure, c2: { id: r.id, by, gap: r2(gap), s: [r2(s1), r2(s2)], board: r.b.map(r2), was: d.label } });
+    if (by !== 'main') nd.aiTip = tip.slice();   // moved by the app, not by a tap
+    C.setDart(S.game, i, nd);
+    if (relabel) {
+      logNote('druga kamera: ' + sc.label + ' zamiast ' + d.label + ' (' + gap.toFixed(0) + ' mm)');
+      if (!d.say || d.say.done) speak('Poprawka: ' + C.sayDart(nd));
+      setStatus(S.game.winner != null ? 'win' : (C.turnOpen(S.game) ? 'ready' : 'pull'));
+    }
+    afterChange();
+  }
+  e.end();
+}
+// Only the second camera saw it. Wait a moment for this phone, never while something moves at the board.
+function camLone(r) {
+  const now = performance.now(), age = now - r.t;
+  if (r.rid || CAM.reps.get(r.id) !== r) return;
+  const busy = !S.det || S.det.moving || S.resetPending || S.status === 'motion' || S.status === 'blocked' || S.status === 'starting' || (S.stab && S.stab.lost);
+  if (age < CAM2.lone || busy) { if (age < CAM2.late) setTimeout(() => camLone(r), 200); return; }
+  if (S.mode !== 'game' || S.manual || !S.cal || !C.turnOpen(S.game)) return;
+  const sc = C.scoreAt(r.b[0], r.b[1]);
+  if (!sc.pts || S.game.cur.darts.some(d => d.board && Math.hypot(d.board[0] - r.b[0], d.board[1] - r.b[1]) < 5)) return;
+  if (r.s > CAM2.trust) { toast('Druga kamera widzi chyba lotkę: ' + sc.label + '. Jeśli to prawda, dopisz ją.', 4000); return; }
+  const tip = C.applyH(S.cal.H, r.b[0], r.b[1]);
+  const d = Object.assign({}, sc, { auto: true, unsure: C.wireDistance(r.b[0], r.b[1]) < 1.5, tip, aiTip: tip.slice(), board: r.b.slice(), rid: tbNewCode(), c2: { id: r.id, by: 'lone', board: r.b.map(r2) } });
+  const v = C.addDart(S.game, d); if (!v) return;
+  r.rid = d.rid; r.lone = true;
+  logNote('druga kamera: ' + sc.label + ', tej lotki ten telefon nie widział');
+  speak(dartLine(d, v, S.game.cur.darts.length));
+  setStatus(S.game.winner != null ? 'win' : (C.turnOpen(S.game) ? 'ready' : 'pull'));
+  afterChange();
+}
+// The second camera saw the empty board; this phone may have missed it.
+function camPulled() {
+  const n = CAM.turn, k = S.game.cur.darts.length;
+  setTimeout(() => {
+    if (n !== CAM.turn || !k || k !== S.game.cur.darts.length || S.mode !== 'game' || S.manual || S.game.winner != null || !S.settings.autoNext || !S.det || S.det.moving || S.status === 'blocked') return;
+    logNote('lotki wyjęte (widziała druga kamera)');
+    nextTurn(false); S.resetPending = true; setStatus('ready');
+  }, 3000);
+}
+function camAskPic(d, wide) {
+  if (!d || !d.c2) return;
+  if (!camOn()) { toast('Druga kamera nie jest połączona.'); return; }
+  const q = tbNewCode(); picWait(q, wide);
+  TB.line.send({ t: 'cpic', to: CAM.id, q, rid: d.c2.id, wide });
+}
+async function camOnPic(m) {
+  const got = await picTake(m); if (!got) return;
+  const { h, cv } = got, i = S.game.cur.darts.findIndex(x => x.c2 && x.c2.id === m.rid);
+  if (i < 0) { toast('Tej lotki nie ma już w turze.'); return; }
+  if (!cv || !h.H || !h.Hi) { toast('Druga kamera nie ma już tego zdjęcia.'); return; }
+  if (h.wide && h.near) {
+    if (!fix.rem || !fix.rem.cam || fix.rem.d.c2.id !== m.rid || $('#sh-fix').hidden) return;
+    fix.rem.d.snap.wide.canvas = cv; if (!fix.wide) $('#fix-wide').click();
+    return;
+  }
+  if ($('#sh-fix').hidden) return;   // closed in the meantime
+  openFix(i, { d: Object.assign({}, S.game.cur.darts[i], { tip: h.tip, snap: picSnap(h, cv) }), cal: { H: h.H, Hi: h.Hi }, cam: true });
+}
+
+/* ---- the second camera ---- */
+const TC = { n: null, want: 0, lastDart: 0, old: [], saved: null, st: '', asked: 0, busy: false };
+function camShow() {
+  const el = $('#cam2-conn'), n = TB.line ? TB.line.ready() : 0, slow = Date.now() - TB.since > 13000;
+  const [s, t] = TC.busy ? ['off', 'Inny telefon jest już drugą kamerą'] : TB.on && n ? ['ok', 'Połączono z telefonem, który liczy'] :
+    !n ? [slow ? 'off' : 'wait', slow ? 'Brak połączenia z serwerami' : 'Łączę…'] : [slow ? 'off' : 'wait', slow ? 'Telefon z kodem ' + TB.code + ' nie odpowiada' : 'Szukam telefonu…'];
+  el.dataset.s = s; el.textContent = t;
+}
+const camState = () => S.mode === 'game' && S.cal && S.status !== 'starting' ? 'gra' : 'kal';
+async function camView(code) {
+  tbStop();
+  TB.viewer = TB.cam = true; TB.code = code; TB.since = Date.now();
+  const run = TB.run;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  TC.saved = { g: S.game, manual: S.manual }; TC.n = null; TC.want = 0; TC.old = []; TC.busy = false; TC.asked = 0;
+  S.game = C.createGame({ mode: 'score', opts: { rounds: 10 }, players: ['Druga kamera'] });   // only holds the darts on the board
+  $('#scr-stage').classList.add('camtel'); $('#cam2-last').textContent = '–'; camShow();
+  tbWake();
+  if ((S.settings.ai || 'on') !== 'off') setTimeout(() => aiLoad().catch(() => {}), 1500);
+  playFromHome();
+  let line, first = true;
+  const hi = () => { TC.asked = Date.now(); TC.st = camState(); line.send({ t: 'chi', st: TC.st, first }); first = false; };
+  try {
+    line = await tbLine(code, 'v', (id, m) => {
+      if (TB.line !== line) return;
+      if (m.t === 'here') { hi(); return; }
+      if (m.to !== line.me) return;   // the scoreboard's messages
+      if (m.t === 'cbusy') { TC.busy = true; camShow(); return; }
+      if (m.t === 'cok') {
+        TB.on = true; TB.heard = Date.now(); TC.busy = false;
+        if (TC.n != null && m.n !== TC.n) TC.want = performance.now();
+        TC.n = m.n; camShow();
+      } else if (m.t === 'cpic') {
+        const d = S.game.cur.darts.concat(TC.old).find(x => x.rid === m.rid);
+        tbSendPic(id, m, d || {}, 'cpart');
+      }
+    }, () => { if (TB.line === line) hi(); });
+  } catch (e) { $('#cam2-conn').textContent = 'Ta przeglądarka nie obsługuje połączenia'; return; }
+  if (TB.run !== run) { line.stop(); return; }
+  TB.line = line;
+  if (line.ready()) hi();
+  TB.tm = setInterval(() => {
+    if (TB.on && Date.now() - TB.heard > CAM2.gone) { TB.on = false; TB.since = Date.now(); }
+    if (line.ready() && (Date.now() - TC.asked >= (TB.on ? 4000 : 3000) || TC.st !== camState())) hi();
+    // The other phone is already in the next turn, this one still thinks the old darts are there.
+    const now = performance.now(), D = S.det;
+    if (TC.want && (!D || !D.dartsInTurn || TC.lastDart > TC.want - 4000)) TC.want = 0;
+    else if (TC.want && now - TC.want > 2500 && !D.moving && now - (D.lastMotion || 0) > 800) { TC.want = 0; camClear(); S.resetPending = true; }
+    camShow();
+  }, 1000);
+}
+function camClear() { TC.old = S.game.cur.darts; S.game.cur.darts = []; renderGame(); }
+function camOut(e) {
+  TC.want = 0; const n = S.game.cur.darts.length; camClear();
+  if (n && TB.line) TB.line.send({ t: 'cout', partial: !!e.partial });
+}
+function camDart(d, e) {
+  d.debug = null; d.say = { done: true }; TC.lastDart = performance.now();
+  if (!C.addDart(S.game, d)) return;
+  const rid = d.rid;
+  let sent = false;
+  const tell = (end) => {
+    if (end) { if (sent) return; sent = true; }
+    const x = S.game.cur.darts.concat(TC.old).find(y => y.rid === rid) || d;
+    if (TB.line) TB.line.send({ t: 'cd', id: rid, end, b: x.board.map(r2), s: r2(viewErr(x)) });
+    $('#cam2-last').textContent = x.label;
+  };
+  tell(false);
+  aiForDart(d, e).then(() => tell(true)); setTimeout(() => tell(true), 2000);
+  hideStageMsg(); setStatus(C.turnOpen(S.game) ? 'ready' : 'pull'); renderGame();
+}
+$('#cam2-cal').addEventListener('click', () => { hideStageMsg(); selectPoint(0); showScreen('cal'); autoCalSoon(); });
+$('#cam2-exit').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); tbLeave(); });
+function camLeave() {
+  tbStop(); TB.viewer = TB.cam = false;
+  S.game = TC.saved.g; S.manual = TC.saved.manual; TC.old = [];
+  $('#scr-stage').classList.remove('camtel');
+  try { if (TB.lock) TB.lock.release(); } catch (e) {}
+  setStatus('idle'); renderGame(); showScreen('home');
+  tbHostStart();
+}
+
+const tbHash = () => { const m = /(tablica|kamera)=([A-Za-z2-9]{6})/.exec(location.hash || ''); return m ? { kind: m[1], code: m[2].toUpperCase() } : null; };
+function tbOpen(h) {
+  if (TB.viewer && (TB.cam !== (h.kind === 'kamera') || TB.code !== h.code)) { location.reload(); return; }   // from one role to another: start clean
+  if (h.kind === 'kamera') { if (!TB.cam) camView(h.code); } else tbView(h.code);
+}
+window.addEventListener('hashchange', () => { const h = tbHash(); if (h) tbOpen(h); else tbLeave(); });
 
 /* ---------------- Boot ---------------- */
 if (!window.isSecureContext) $('#secure-warn').hidden = false;
 renderGame();
-if (tbHashCode()) tbView(tbHashCode());   // this device is the scoreboard (opened from the QR code)
+if (tbHash()) tbOpen(tbHash());   // this device is the scoreboard or the second camera (opened from the QR code)
 else {
   showScreen('home');   // always the main menu first (Piotr, 2026-10-31); without calibration "play" calibrates first
   setTimeout(tbHostStart, 1500);   // the scoreboard link comes back by itself when it was on
 }
 
 // Hooks for automated testing.
-window.OkoTarczy = { S, C, DS, G, glRead, hiA, stabD, gridShot, bitsToPng, captureSnap, openFix, fix, fixSnap, fixMap, hiRefine, hiCaptureRef, setPoints(p) { S.pts = p.map(q => q.slice()); updateReadout(); }, finishCalibration() { $('#cal-done').click(); }, startCamera, screenMap, exportDataset, dsIdle: () => dsChain, version: APP_VERSION };
+window.OkoTarczy = { CAM, TB, onDart, handleEvent, S, C, DS, G, glRead, hiA, stabD, gridShot, bitsToPng, captureSnap, openFix, fix, fixSnap, fixMap, hiRefine, hiCaptureRef, setPoints(p) { S.pts = p.map(q => q.slice()); updateReadout(); }, finishCalibration() { $('#cal-done').click(); }, startCamera, screenMap, exportDataset, dsIdle: () => dsChain, version: APP_VERSION };
 // the AI model loads in the background a moment after start, so the first dart does not wait for it
 setTimeout(() => { if (!TB.viewer && (S.settings.ai || 'on') !== 'off') aiLoad().catch(() => {}); }, 4000);
 })();
