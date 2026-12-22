@@ -5556,7 +5556,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.22d';
+const APP_VERSION = '2026.12.22e';
 $('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -6908,17 +6908,30 @@ function tbLeave() {
    phone that counts; when the second camera is gone, everything works as with one phone.
    Messages: camera 'chi' (alive, state), 'cd' (dart: seen, then end = after the model), 'cout' (darts pulled out),
    'cpart' (piece of a picture); the counting phone 'cok' (alive, n = number of the turn), 'cbusy', 'cpic' (asks for a picture). */
-const CAM2 = { pair: 2500, late: 6000, lone: 1500, near: 8, trust: 4.5, gone: 15000 };
-// Expected error of a view (mm): the model 1.5-2, a point seen by the rules ~4, a guessed one more; worse behind another dart.
+const CAM2 = { pair: 2500, late: 6000, lone: 1500, near: 8, near2: 5, trust: 4.5, gone: 15000 };
+// Expected error of a view (mm). The model by its confidence, measured on 43 darts of 22.12 (error to the tap): >= 0.9 at most
+// 1.8 mm, 0.8-0.9 up to 7.5, 0.6-0.8 up to 7.2. A point seen by the rules ~4, a guessed one more; worse behind another dart.
 function viewErr(d) {
   const ai = d.ai && d.ai.conf >= AI_TRUST && (d.ai.used || d.ai.moved), q = d.vq || {};
-  let s = ai ? 1.8 : q.by === 'prior' ? 6 : 4;
+  let s = ai ? (d.ai.conf >= 0.9 ? 1.2 : d.ai.conf >= 0.8 ? 2.5 : 4.4) : q.by === 'prior' ? 6 : 4;
   if (d.ai && d.ai.conf != null && d.ai.conf < AI_TRUST) s += 1.5;   // the model itself was not sure
   return s * (q.hid ? 2 : q.occ ? 1.4 : 1);
 }
 
 /* ---- the phone that counts ---- */
 const CAM = { id: '', at: 0, st: '', reps: new Map(), main: new Map(), turnAt: -1e9, turn: 0, up: false };
+// The second phone puts the same dart a few mm to one side all the time (22.12: 3.3 mm to the left). Learnt from the last
+// darts that both phones saw well, and taken off its reports.
+const camOff = () => {
+  const h = store.get('cam2off', []) || [];
+  if (!Array.isArray(h) || h.length < 5) return null;
+  return [0, 1].map(i => { const v = h.map(q => q[i]).sort((a, b) => a - b), n = v.length >> 1; return v.length % 2 ? v[n] : (v[n - 1] + v[n]) / 2; });
+};
+function camLearn(d, r, s1) {
+  const q = [r.raw[0] - d.board[0], r.raw[1] - d.board[1]];
+  if (s1 > 2.5 || r.s > 2.5 || Math.hypot(q[0], q[1]) > 12) return;
+  store.set('cam2off', (store.get('cam2off', []) || []).concat([q.map(r2)]).slice(-15));
+}
 const camOn = () => !TB.viewer && !!CAM.id && Date.now() - CAM.at < CAM2.gone && CAM.st === 'gra';
 function camHud() {
   if (CAM.id && Date.now() - CAM.at > TB_GONE) CAM.id = '';
@@ -6982,7 +6995,9 @@ function camRep(m) {
   // Nobody throws within 1.5 s of pulling the darts out: that is a hand or a leftover of the last turn.
   if (!r) CAM.reps.set(m.id, r = { id: m.id, t: now, rid: '', drop: now - CAM.turnAt < 1500 });
   if (r.drop || r.end) return;
-  r.b = m.b; r.s = m.s; r.end = !!m.end;
+  const off = camOff();
+  r.raw = m.b; r.off = off; r.b = off ? [m.b[0] - off[0], m.b[1] - off[1]] : m.b;
+  r.s = m.s; r.conf = m.c; r.end = !!m.end;
   if (!r.rid) {
     let best = null;
     for (const e of CAM.main.values()) if (!e.rep && now - e.t <= CAM2.pair && (!best || e.t > best.t)) best = e;
@@ -7000,17 +7015,21 @@ function camTry(e) {
   if (d && d.board && d.tip && !d.fixed && !d.confirmed && S.cal) {
     const s1 = viewErr(d), s2 = r.s, gap = Math.hypot(d.board[0] - r.b[0], d.board[1] - r.b[1]);
     let b = d.board, by = 'main', unsure = d.unsure;
-    if (gap <= CAM2.near) {   // the same spot: the mean, the better view counts more
+    camLearn(d, r, s1);
+    if (gap <= (r.off ? CAM2.near2 : CAM2.near)) {   // the same spot: the mean, the better view counts more
       const w = s1 * s1 / (s1 * s1 + s2 * s2);
       b = [b[0] + (r.b[0] - b[0]) * w, b[1] + (r.b[1] - b[1]) * w]; by = 'both';
       unsure = C.wireDistance(b[0], b[1]) < 1.5;
-    } else if (s2 < 0.75 * s1) { b = r.b.slice(); by = 'cam'; unsure = C.wireDistance(b[0], b[1]) < 1.5; }
-    else if (!(s1 < 0.75 * s2) && C.scoreAt(r.b[0], r.b[1]).label !== d.label) unsure = true;   // two equally good views disagree
+    } else {   // two places: the better view; not a clear difference = the player should look
+      if (s2 < s1) { b = r.b.slice(); by = 'cam'; unsure = C.wireDistance(b[0], b[1]) < 1.5; }
+      if (Math.min(s1, s2) >= 0.75 * Math.max(s1, s2) && C.scoreAt(r.b[0], r.b[1]).label !== d.label) unsure = true;
+    }
     const sc = C.scoreAt(b[0], b[1]), relabel = sc.label !== d.label;
     const tip = by === 'main' ? d.tip : C.applyH(S.cal.H, b[0], b[1]);
-    const nd = Object.assign({}, d, relabel ? sc : {}, { tip, board: b, unsure, c2: { id: r.id, by, gap: r2(gap), s: [r2(s1), r2(s2)], board: r.b.map(r2), was: d.label } });
+    const nd = Object.assign({}, d, relabel ? sc : {}, { tip, board: b, unsure, c2: { id: r.id, by, gap: r2(gap), s: [r2(s1), r2(s2)], conf: r.conf, board: r.raw.map(r2), off: r.off && r.off.map(r2), was: d.label } });
     if (by !== 'main') nd.aiTip = tip.slice();   // moved by the app, not by a tap
     C.setDart(S.game, i, nd);
+    if (gap > (r.off ? CAM2.near2 : CAM2.near)) logNote('druga kamera: ' + C.scoreAt(r.b[0], r.b[1]).label + ', ten telefon: ' + d.label + ', ' + gap.toFixed(0) + ' mm, błąd ' + r2(s2) + ' / ' + r2(s1) + ', wybrane ' + sc.label);
     if (relabel) {
       logNote('druga kamera: ' + sc.label + ' zamiast ' + d.label + ' (' + gap.toFixed(0) + ' mm)');
       if (!d.say || d.say.done) speak('Poprawka: ' + C.sayDart(nd));
@@ -7031,7 +7050,7 @@ function camLone(r) {
   if (!sc.pts || S.game.cur.darts.some(d => d.board && Math.hypot(d.board[0] - r.b[0], d.board[1] - r.b[1]) < 5)) return;
   if (r.s > CAM2.trust) { toast('Druga kamera widzi chyba lotkę: ' + sc.label + '. Jeśli to prawda, dopisz ją.', 4000); return; }
   const tip = C.applyH(S.cal.H, r.b[0], r.b[1]);
-  const d = Object.assign({}, sc, { auto: true, unsure: C.wireDistance(r.b[0], r.b[1]) < 1.5, tip, aiTip: tip.slice(), board: r.b.slice(), rid: tbNewCode(), c2: { id: r.id, by: 'lone', board: r.b.map(r2) } });
+  const d = Object.assign({}, sc, { auto: true, unsure: C.wireDistance(r.b[0], r.b[1]) < 1.5, tip, aiTip: tip.slice(), board: r.b.slice(), rid: tbNewCode(), c2: { id: r.id, by: 'lone', s: [null, r2(r.s)], conf: r.conf, board: r.raw.map(r2), off: r.off && r.off.map(r2) } });
   const v = C.addDart(S.game, d); if (!v) return;
   r.rid = d.rid; r.lone = true;
   logNote('druga kamera: ' + sc.label + ', tej lotki ten telefon nie widział');
@@ -7132,7 +7151,7 @@ function camDart(d, e) {
   const tell = (end) => {
     if (end) { if (sent) return; sent = true; }
     const x = S.game.cur.darts.concat(TC.old).find(y => y.rid === rid) || d;
-    if (TB.line) TB.line.send({ t: 'cd', id: rid, end, b: x.board.map(r2), s: r2(viewErr(x)) });
+    if (TB.line) TB.line.send({ t: 'cd', id: rid, end, b: x.board.map(r2), s: r2(viewErr(x)), c: x.ai && x.ai.conf != null ? x.ai.conf : null });
     $('#cam2-last').textContent = x.label;
   };
   tell(false);
