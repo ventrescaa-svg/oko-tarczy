@@ -5556,7 +5556,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.22e';
+const APP_VERSION = '2026.12.22f';
 $('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -6915,6 +6915,8 @@ function viewErr(d) {
   const ai = d.ai && d.ai.conf >= AI_TRUST && (d.ai.used || d.ai.moved), q = d.vq || {};
   let s = ai ? (d.ai.conf >= 0.9 ? 1.2 : d.ai.conf >= 0.8 ? 2.5 : 4.4) : q.by === 'prior' ? 6 : 4;
   if (d.ai && d.ai.conf != null && d.ai.conf < AI_TRUST) s += 1.5;   // the model itself was not sure
+  // The model far from the rules on the same picture: one of them has taken something else for the dart (22.12, 21:15: 9 for a 5).
+  if (ai && d.ai.board && d.det0 && d.det0.board && Math.hypot(d.ai.board[0] - d.det0.board[0], d.ai.board[1] - d.det0.board[1]) > 30) s *= 2;
   return s * (q.hid ? 2 : q.occ ? 1.4 : 1);
 }
 
