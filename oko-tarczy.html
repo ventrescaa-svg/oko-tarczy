@@ -787,7 +787,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 <div id="sh-tb" class="backdrop" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tb-title">
     <h3 id="tb-title">Tablica wyników</h3>
-    <p class="hint">Duży wynik na tablecie, laptopie albo telewizorze z przeglądarką. Telefon dalej liczy, a drugie urządzenie tylko pokazuje wynik. Oba muszą mieć internet: połączenie zestawia darmowy serwer PeerJS, potem wynik idzie prosto z telefonu (w domowym Wi-Fi zwykle bez wychodzenia do internetu).</p>
+    <p class="hint">Duży wynik na tablecie, laptopie albo telewizorze z przeglądarką. Telefon dalej liczy, a drugie urządzenie tylko pokazuje wynik. Oba muszą mieć internet: połączenie zestawia darmowy serwer PeerJS, potem wynik idzie prosto z telefonu, a gdy sieć na to nie pozwala, przez ten serwer.</p>
     <div class="set-group">
       <p class="set-h">Ten telefon liczy</p>
       <label class="toggle"><span>Udostępniaj wynik tablicy</span><input type="checkbox" id="tb-share"></label>
@@ -3386,7 +3386,7 @@ function gameForStore() {
 function saveGame() { store.set('game', gameForStore()); }
 S.game = loadGame();
 // Scoreboard link (tablet); here because renderGame/setStatus/speak use it (code further down, 'Tablica wyników').
-const TB = { peer: null, conns: [], conn: null, last: '', err: '', viewer: false, code: '', g: null, st: null, retry: 0, tm: 0, lock: null };
+const TB = { peer: null, conns: [], conn: null, last: '', err: '', viewer: false, code: '', g: null, st: null, retry: 0, tm: 0, lock: null, relay: null };
 
 /* ---------------- Speech ---------------- */
 let voices = [];
@@ -5497,7 +5497,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.04c';
+const APP_VERSION = '2026.12.22a';
 $('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -6430,10 +6430,73 @@ const TB_ERR = { 'unavailable-id': 'kod jest zajęty (czy strona jest otwarta dr
 const tbErr = (e) => TB_ERR[e && e.type] || (e && e.message) || 'błąd połączenia';
 async function tbLib() { if (!window.Peer) await aiLoadScript(TB_PEER, TB_PEER_SRI); }
 
+/* ---- way round, when the two devices find each other but no direct link comes up (2026.12.22a) ----
+   Some routers and browsers (Brave, guest Wi-Fi, phone on mobile data) block WebRTC between devices: the tablet
+   then stayed at "Łączę…" for ever. The PeerJS server passes small messages between peers anyway (that is how they
+   introduce themselves), so the score goes that way: the tablet says 'hi' every 10 s, the phone answers and sends
+   the game on changes. Message: type CANDIDATE without connectionId, payload {oko: …}; PeerJS itself ignores it. */
+const TB_HI = 10000, TB_GONE = 35000, TB_DIRECT = 5000;
+function tbSock(peer, dst, oko) {
+  try { if (peer && !peer.destroyed && peer.open) peer.socket.send({ type: 'CANDIDATE', dst, payload: { oko } }); } catch (e) {}
+}
+function tbOnRelay(peer, fn) {
+  peer.socket.on('message', (m) => { if (TB.peer === peer && m && m.type === 'CANDIDATE' && m.src && m.payload && m.payload.oko) fn(m.src, m.payload.oko); });
+}
+// A tablet reached through the server, with the same open/send as a PeerJS connection. Only the newest game
+// is sent, at most ~3 times a second (the status changes often).
+function tbRelayConn(peer, id) {
+  let tm = 0, next = null, at = 0;
+  const flush = () => { tm = 0; at = Date.now(); const m = next; next = null; if (m) tbSock(peer, id, m); };
+  return { relay: id, open: true, seen: Date.now(), send(m) {
+    if (m.t !== 'state') { tbSock(peer, id, m); return; }
+    next = m; if (!tm) tm = setTimeout(flush, Math.max(0, 350 - (Date.now() - at)));
+  } };
+}
+function tbRelayDrop(test) {
+  const n = TB.conns.length; TB.conns = TB.conns.filter(c => !(c.relay && test(c)));
+  if (TB.conns.length !== n) tbInfo();
+}
+function tbHostRelay(peer) {
+  tbOnRelay(peer, (src, m) => {
+    let c = TB.conns.find(x => x.relay === src);
+    if (m.t === 'bye') { tbRelayDrop(x => x.relay === src); return; }
+    if (m.t !== 'hi') return;
+    if (c) { c.seen = Date.now(); c.send(m.need ? tbState() : { t: 'ok' }); return; }
+    c = tbRelayConn(peer, src); TB.conns.push(c); c.send(tbState());
+    tbInfo(); logNote('tablica: połączona przez serwer (' + TB.conns.length + ')');
+  });
+  const t = setInterval(() => { if (TB.peer !== peer) { clearInterval(t); return; } tbRelayDrop(c => Date.now() - c.seen > TB_GONE); }, 5000);
+}
+// The tablet's side: ask through the server; the first answer makes this the link.
+function tbRelayStart(peer) {
+  if (TB.relay) return;
+  const dst = tbId(TB.code), r = TB.relay = { on: false, seen: Date.now(), tm: 0, stop() { clearInterval(r.tm); if (TB.relay === r) TB.relay = null; } };
+  const hi = () => {
+    if (TB.relay !== r || TB.peer !== peer) { r.stop(); return; }
+    if (r.on && Date.now() - r.seen > TB_GONE) { r.stop(); tbConnState('off', 'Rozłączono, łączę ponownie…'); tbLater(tbDial); return; }
+    tbSock(peer, dst, { t: 'hi', need: !r.on || Date.now() - r.seen > TB_HI * 1.5 });
+  };
+  r.tm = setInterval(hi, TB_HI); hi();
+}
+function tbViewRelay(peer) {
+  tbOnRelay(peer, (src, m) => {
+    const r = TB.relay;
+    if (!r || src !== tbId(TB.code)) return;
+    r.seen = Date.now();
+    if (!r.on) {
+      r.on = true; TB.retry = 0; clearTimeout(TB.tm);
+      const c = TB.conn; TB.conn = null; if (c) try { c.close(); } catch (e) {}
+    }
+    tbConnState('ok', 'Połączono przez serwer');
+    tbOnData(m);
+  });
+}
+
 /* ---- the phone that counts ---- */
 function tbLater(fn) { clearTimeout(TB.tm); const ms = Math.min(60000, 4000 * Math.pow(2, Math.min(4, TB.retry++))); TB.tm = setTimeout(fn, ms); }
 function tbStop() {
   clearTimeout(TB.tm);
+  if (TB.relay) { if (TB.relay.on) tbSock(TB.peer, tbId(TB.code), { t: 'bye' }); TB.relay.stop(); }
   const p = TB.peer; TB.peer = null; TB.conns = []; TB.conn = null;
   if (p) try { p.destroy(); } catch (e) {}
 }
@@ -6444,7 +6507,7 @@ async function tbHostStart() {
   if (TB.peer || !tbCfg().on) return;
   let peer;
   try { peer = new Peer(tbId(code), tbOpts()); } catch (e) { TB.err = tbErr(e); tbInfo(); return; }
-  TB.peer = peer; TB.err = 'łączę z serwerem…'; tbInfo();
+  TB.peer = peer; TB.err = 'łączę z serwerem…'; tbInfo(); tbHostRelay(peer);
   peer.on('open', () => { TB.err = ''; TB.retry = 0; tbInfo(); logNote('tablica: gotowa, kod ' + code); });
   peer.on('connection', (conn) => {
     conn.on('open', () => { TB.conns.push(conn); tbPush(true); tbInfo(); logNote('tablica: połączona (' + TB.conns.length + ')'); });
@@ -6454,6 +6517,8 @@ async function tbHostStart() {
   peer.on('disconnected', () => { setTimeout(() => { if (TB.peer === peer && !peer.destroyed && peer.disconnected) try { peer.reconnect(); } catch (e) {} }, 3000); });
   peer.on('error', (e) => {
     if (TB.peer !== peer) return;
+    // a tablet that has gone away, or one direct link that failed: the phone itself is still registered
+    if (e.type === 'peer-unavailable' || e.type === 'webrtc') { logNote('tablica: ' + e.type); return; }
     TB.err = tbErr(e); tbInfo();
     if (e.type === 'browser-incompatible') return;
     if (['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed', 'ssl-unavailable'].includes(e.type)) { logNote('!! tablica: ' + TB.err); tbStop(); tbLater(tbHostStart); }
@@ -6462,12 +6527,14 @@ async function tbHostStart() {
 function tbSend(msg) {
   for (const c of TB.conns) if (c.open) try { c.send(msg); } catch (e) {}
 }
+function tbState() {
+  const st = S.mode !== 'game' ? 'Przerwa' : S.manual ? 'Liczenie ręczne' : (STATUS_TEXT[S.status] || '');
+  return { t: 'state', g: gameForStore(), st, v: APP_VERSION };
+}
 // Send the game when what the scoreboard shows has changed.
 function tbPush(force) {
   if (TB.viewer || !TB.conns.length || !S.game) return;
-  const st = S.mode !== 'game' ? 'Przerwa' : S.manual ? 'Liczenie ręczne' : (STATUS_TEXT[S.status] || '');
-  const msg = { t: 'state', g: gameForStore(), st, v: APP_VERSION };
-  const key = JSON.stringify(msg);
+  const msg = tbState(), key = JSON.stringify(msg);
   if (!force && key === TB.last) return;
   TB.last = key; tbSend(msg);
 }
@@ -6543,25 +6610,29 @@ async function tbDial() {
   if (!peer || peer.destroyed) {
     let np;
     try { np = new Peer(tbOpts()); } catch (e) { tbConnState('off', tbErr(e)); return; }
-    TB.peer = np;
+    if (TB.relay) TB.relay.stop();
+    TB.peer = np; tbViewRelay(np);
     np.on('open', () => tbDial());
     np.on('disconnected', () => { setTimeout(() => { if (TB.peer === np && !np.destroyed && np.disconnected) try { np.reconnect(); } catch (e) {} }, 3000); });
     np.on('error', (e) => {
       if (TB.peer !== np) return;
+      if (e.type === 'webrtc') { tbRelayStart(np); return; }   // no direct link: go through the server
       tbConnState('off', tbErr(e));
       if (e.type === 'peer-unavailable') $('#tb-wait-t').textContent = 'Telefon z kodem ' + TB.code + ' teraz nie udostępnia wyniku. Na telefonie: Oko Tarczy, „Tablica wyników”, włącz „Udostępniaj wynik tablicy”. Próbuję dalej.';
       if (e.type === 'browser-incompatible') return;
+      if (TB.relay) TB.relay.stop();
       if (e.type !== 'peer-unavailable') { try { np.destroy(); } catch (e2) {} TB.peer = null; }
       tbLater(tbDial);
     });
     return;   // 'open' dials
   }
-  if (!peer.open) return;
+  if (!peer.open || (TB.relay && TB.relay.on)) return;
   if (TB.conn) try { TB.conn.close(); } catch (e) {}
   const conn = peer.connect(tbId(TB.code), { serialization: 'json', reliable: true });
   TB.conn = conn;
   const guard = setTimeout(() => { if (TB.conn === conn && !conn.open) { try { conn.close(); } catch (e) {} tbLater(tbDial); } }, 15000);
-  conn.on('open', () => { clearTimeout(guard); TB.retry = 0; tbConnState('ok', 'Połączono'); });
+  setTimeout(() => { if (TB.conn === conn && !conn.open && TB.peer === peer) tbRelayStart(peer); }, TB_DIRECT);
+  conn.on('open', () => { clearTimeout(guard); if (TB.conn !== conn) return; if (TB.relay) TB.relay.stop(); TB.retry = 0; tbConnState('ok', 'Połączono'); });
   conn.on('data', tbOnData);
   const lost = () => { clearTimeout(guard); if (TB.conn !== conn) return; TB.conn = null; tbConnState('off', 'Rozłączono, łączę ponownie…'); tbLater(tbDial); };
   conn.on('close', lost); conn.on('error', lost);
@@ -6609,7 +6680,7 @@ async function tbWake() {
 document.addEventListener('visibilitychange', () => {
   if (!TB.viewer || document.visibilityState !== 'visible') return;
   tbWake();
-  if (!TB.conn || !TB.conn.open) { TB.retry = 0; tbDial(); }
+  if (!(TB.conn && TB.conn.open) && !(TB.relay && TB.relay.on)) { TB.retry = 0; tbDial(); }
 });
 $('#tb-voice').addEventListener('click', () => {
   const on = !store.get('tablicaGlos', false); store.set('tablicaGlos', on);
