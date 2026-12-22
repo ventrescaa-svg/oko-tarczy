@@ -476,7 +476,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .tb-tip{margin:0;text-align:center;color:var(--muted);font-size:.9rem}
 #scr-tb{position:fixed;inset:0;background:var(--felt);overflow:auto}
 .tb{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,18px);padding:clamp(10px,2vw,26px)}
-.tb-main{display:flex;flex-direction:column;gap:clamp(8px,1.6vh,18px)}
+.tb-main{flex:1;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,18px)}
 .tb-main[hidden],.tb-wait[hidden]{display:none}
 .tb-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tb-brand{font:700 1.3rem/1 var(--display);text-transform:uppercase;letter-spacing:.06em}
@@ -508,6 +508,25 @@ input[type=range]{accent-color:var(--cream);width:100%}
 #tb-cricket .cr{font-size:clamp(1.3rem,3vw,2.4rem)}
 #tb-cricket .cr thead th{font-size:clamp(.8rem,1.6vw,1.2rem);max-width:none}
 .tb-win{padding:clamp(14px,3vw,30px);border-radius:var(--r);background:linear-gradient(180deg, #f3e8c9, var(--cream));color:var(--ink);text-align:center;font:700 clamp(1.8rem,5vw,4rem)/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.tb-ctl{position:sticky;bottom:0;margin-top:auto;padding:8px 0;background:var(--felt);z-index:2}
+.tb-ctl[hidden]{display:none}
+.tb-ctl .btn{min-height:clamp(54px,9vh,84px);font-size:clamp(1.05rem,2.2vw,1.6rem)}
+@media (max-height:520px) and (orientation:landscape){
+  .tb,.tb-main{gap:6px}
+  .tb{padding-block:6px}
+  .tb-top .btn{min-height:36px}
+  .tb-status{font-size:1rem;min-height:0;margin:0}
+  .tb-p{padding:6px 14px;gap:2px}
+  .tb-p .n{font-size:1.1rem}
+  .tb-p .r,.tb-solo .tb-p .r{font-size:clamp(3rem,17vh,5rem)}
+  .tb-turn .slot{min-height:58px;font-size:2rem}
+  .tb-sum b{font-size:2rem}
+  .tb-tip,.tb-co:empty{display:none}
+  .tb-co{font-size:1.2rem}
+  .tb-win{padding:8px;font-size:1.6rem}
+  .tb-ctl{padding:4px 0}
+  .tb-ctl .btn{min-height:46px}
+}
 .tb-wait{margin:auto;text-align:center;display:grid;gap:12px;max-width:520px;color:var(--muted)}
 .tb-wait b{font:700 clamp(1.6rem,4vw,2.6rem)/1.1 var(--display);color:var(--fg);text-transform:uppercase;letter-spacing:.04em}
 </style>
@@ -635,6 +654,12 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <p class="tb-co" id="tb-co"></p>
       <div id="tb-cricket"></div>
       <div class="tb-win" id="tb-win" hidden></div>
+      <div class="btn-row tb-ctl" id="tb-ctl" hidden>
+        <button id="tb-undo" class="btn">Cofnij</button>
+        <button id="tb-key" class="btn">Wpisz</button>
+        <button id="tb-next" class="btn primary">Dalej</button>
+        <button id="tb-leg" class="btn primary" hidden>Następny leg</button>
+      </div>
     </div>
   </div>
 </section>
@@ -817,7 +842,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
         <p class="tb-code num" id="tb-code"></p>
         <p class="hint" id="tb-info"></p>
         <p class="hint" id="tb-how"></p>
-        <label class="toggle"><span>Pozwól poprawiać rzuty z tablicy</span><input type="checkbox" id="tb-fix"></label>
+        <label class="toggle"><span>Pozwól poprawiać i cofać rzuty z tablicy</span><input type="checkbox" id="tb-fix"></label>
         <button id="tb-newcode" class="btn ghost">Nowy kod (odłącza urządzenia)</button>
       </div>
     </div>
@@ -4775,6 +4800,7 @@ function captureWide() {
   } catch (err) { return null; }
 }
 
+const legLabel = (g) => C.modeOf(g) === 'x01' || (C.modeOf(g) === 'cricket' && g.players.length > 1) ? 'Następny leg' : 'Jeszcze raz';
 function nextTurn(manual) {
   if (S.game.winner != null) return;
   camTurn();
@@ -5081,7 +5107,7 @@ function renderGame() {
   if (g.winner != null) {
     win.hidden = false;
     $('#win-t').textContent = winText(g, stats);
-    $('#btn-newleg').textContent = m === 'x01' || (m === 'cricket' && g.players.length > 1) ? 'Następny leg' : 'Jeszcze raz';
+    $('#btn-newleg').textContent = legLabel(g);
     co.textContent = '';
   } else win.hidden = true;
   $('#btn-next').disabled = g.winner != null;
@@ -5556,7 +5582,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.22f';
+const APP_VERSION = '2026.12.22g';
 $('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -6006,24 +6032,29 @@ function startManual() {
 }
 $('#btn-manual').addEventListener('click', () => startManual());
 $('#btn-intro-home').addEventListener('click', () => showScreen('home'));
-$('#btn-undo').addEventListener('click', () => {
+// The game buttons; the scoreboard on the second phone runs the same functions. False = nothing was done.
+function gameUndo() {
   const last = S.game.cur.darts[S.game.cur.darts.length - 1];
   const r = C.undo(S.game);
   if (r === 'dart' && last) { last.deleted = 'undone'; harvestTurn([last]); }
-  if (!r) { toast('Nie ma czego cofnąć.'); return; }
+  if (!r) return false;
   // The misses added when the turn ended („Dalej”, darts pulled) go too, so one tap reopens the turn as it was (test 2026-11-07).
   if (r === 'turn') { const ds = S.game.cur.darts; while (ds.length && ds[ds.length - 1].bounce) C.undo(S.game); }
   if (S.det) S.resetPending = true;
   afterChange(); setStatus(S.manual ? 'manual' : (C.turnOpen(S.game) ? 'ready' : 'pull'));
-});
+  return true;
+}
+$('#btn-undo').addEventListener('click', () => { if (!gameUndo()) toast('Nie ma czego cofnąć.'); });
 $('#btn-undo-win').addEventListener('click', () => $('#btn-undo').click());
 $('#btn-key').addEventListener('click', () => { if (C.turnOpen(S.game)) openFix(-1); else toast('Tura jest pełna. Stuknij Dalej.'); });
-$('#btn-next').addEventListener('click', () => {
+function gameNext() {
   // A double tap (or a tap just after the camera saw the darts pulled) must not give the next player an empty turn (test 2026-11-07).
-  if (!S.game.cur.darts.length && performance.now() - (S.nextAt || 0) < 1200) return;
+  if (!S.game.cur.darts.length && performance.now() - (S.nextAt || 0) < 1200) return false;
   nextTurn(true); if (!S.manual) setStatus('ready');
-});
-$('#btn-newleg').addEventListener('click', () => {
+  return true;
+}
+$('#btn-next').addEventListener('click', gameNext);
+function gameLeg() {
   const g = S.game;
   harvestTurn(g.cur.darts);
   const legs = (g.legs || g.players.map(() => 0)).slice();
@@ -6034,7 +6065,9 @@ $('#btn-newleg').addEventListener('click', () => {
   if (S.det) S.resetPending = true;
   afterChange(); setStatus(S.manual ? 'manual' : 'ready');
   speak(S.game.players.length > 1 ? S.game.players[S.game.cur.p].name + ', zaczynasz' : 'Nowa gra');
-});
+  return true;
+}
+$('#btn-newleg').addEventListener('click', gameLeg);
 const voiceBtn = $('#btn-voice');
 function syncVoice() { voiceBtn.setAttribute('aria-pressed', String(!!S.settings.voice)); }
 voiceBtn.addEventListener('click', () => { S.settings.voice = !S.settings.voice; store.set('settings', S.settings); syncVoice(); if (S.settings.voice) speak('Głos włączony'); });
@@ -6573,7 +6606,7 @@ async function tbLine(code, side, onMsg, onOpen) {
   L.links = tbBrokers().map(u => tbMqtt(u, topic + (side === 'h' ? 'v' : 'h'), () => { if (!L.dead) { tbLink(); onOpen(); } }, got));
   return L;
 }
-function tbStop() {
+function tbStop() { TB.ctl = null;
   clearInterval(TB.tm); TB.run++;
   const l = TB.line; TB.line = null; TB.tabs.clear(); TB.on = false; if (!TB.viewer && CAM.id) { CAM.id = ''; camHud(); }
   if (l) { if (TB.viewer) l.send({ t: 'bye' }); setTimeout(l.stop, 300); }
@@ -6613,11 +6646,21 @@ function tbState() {
 /* Corrections from the scoreboard (2026.12.22c, Piotr): the tablet asks for the picture of a dart ('pic'), the player taps
    the spot there, and the phone saves it exactly like a tap on its own screen (learning of the point, Nauka AI, heat map).
    Orders name the dart by rid, so a dart that has changed place or left the turn is never hit by mistake. */
+// Which moment of the game a button on the scoreboard was pressed at: a late or doubled tap must not undo twice.
+const tbAt = (g) => { const c = g.cur.darts, l = c[c.length - 1]; return [g.turns.length, c.length, (l && l.rid) || '', g.winner == null ? '' : g.winner].join('.'); };
 function tbHostOrder(id, m) {
   const g = S.game, cur = g.cur.darts, i = m.rid ? cur.findIndex(d => d.rid === m.rid) : -1, d = cur[i];
   const say = (err) => TB.line.send({ t: 'done', to: id, q: m.q, err: err || '' });
-  if (!['pic', 'spot', 'set', 'add', 'del'].includes(m.t)) return;
+  if (!['pic', 'spot', 'set', 'add', 'del', 'undo', 'next', 'leg'].includes(m.t)) return;
   if (tbCfg().fix === false) { say('Telefon nie pozwala poprawiać z tablicy.'); return; }
+  if (m.t === 'undo' || m.t === 'next' || m.t === 'leg') {
+    if (S.mode !== 'game') { say('Gra na telefonie jest przerwana. Wróć na nim do gry.'); return; }
+    if (m.at !== tbAt(g) || (m.t === 'leg') !== (g.winner != null) && m.t !== 'undo') { say('Tura już się zmieniła.'); tbPush(true); return; }
+    if (!$('#sh-fix').hidden) closeSheet('#sh-fix');
+    if (!(m.t === 'undo' ? gameUndo() : m.t === 'next' ? gameNext() : gameLeg())) { say(m.t === 'undo' ? 'Nie ma czego cofnąć.' : 'Tura już się zmieniła.'); return; }
+    logNote('tablica: ' + { undo: 'cofnij', next: 'dalej', leg: 'następny leg' }[m.t]);
+    tbPush(true); say(); return;
+  }
   if (m.t === 'add') {
     if (m.at !== g.turns.length + '.' + cur.length || !C.turnOpen(g) || g.winner != null) { say('Tura już się zmieniła.'); return; }
   } else if (!d) { say('Tej lotki nie ma już w turze.'); return; }
@@ -6823,6 +6866,19 @@ function tbOrder(m) {
   TB.order = q; toast('Zapisuję…', 1500);
   setTimeout(() => { if (TB.order === q) { TB.order = ''; toast('Telefon nie potwierdził. Sprawdź wynik i spróbuj jeszcze raz.', 5000); } }, 8000);
 }
+// Cofnij / Dalej / Następny leg: blocked from the tap until the new state of the game (or an error) comes.
+function tbCtl(t) {
+  const g = TB.g; if (!g || TB.ctl || TB.order) return;
+  const at = tbAt(g), q = tbSend({ t, at }); if (!q) return;
+  TB.ctl = { q, at }; tbBusy();
+  setTimeout(() => { if (TB.ctl && TB.ctl.q === q) { TB.ctl = null; tbBusy(); toast('Telefon nie potwierdził. Sprawdź wynik i spróbuj jeszcze raz.', 5000); } }, 8000);
+}
+function tbBusy() { ['undo', 'next', 'leg'].forEach(k => { $('#tb-' + k).disabled = !!TB.ctl; }); }
+['undo', 'next', 'leg'].forEach(k => $('#tb-' + k).addEventListener('click', () => tbCtl(k)));
+$('#tb-key').addEventListener('click', () => {
+  const g = TB.g; if (!g) return;
+  if (C.turnOpen(g)) tbSlot(g.cur.darts.length); else toast('Tura jest pełna. Stuknij Dalej.');
+});
 function tbCloseFix() { if (!fix.rem) return; fix.rem = null; closeSheet('#sh-fix'); applyRings(); }
 $$('#tb-turn .slot').forEach((el, i) => {
   el.addEventListener('click', () => tbSlot(i));
@@ -6833,11 +6889,12 @@ function tbOnData(m) {
   if (m.t === 'pic') { tbOnPic(m); return; }
   if (m.t === 'done') {
     if (TB.pic && TB.pic.q === m.q) { TB.pic = null; if (m.err) toast(String(m.err), 4000); return; }
+    if (TB.ctl && TB.ctl.q === m.q) { if (m.err) { TB.ctl = null; tbBusy(); toast(String(m.err), 4000); } return; }
     if (TB.order !== m.q) return;
     TB.order = ''; tbCloseFix(); toast(m.err ? String(m.err) : 'Zapisane', m.err ? 4000 : 1200);
     return;
   }
-  if (m.t === 'state' && m.g && m.g.players && m.g.cur) { TB.g = m.g; TB.st = m; tbRender(); }
+  if (m.t === 'state' && m.g && m.g.players && m.g.cur) { TB.g = m.g; TB.st = m; if (TB.ctl && TB.ctl.at !== tbAt(m.g)) TB.ctl = null; tbRender(); }
   else if (m.t === 'say' && typeof m.text === 'string' && store.get('tablicaGlos', false)) {
     const was = S.settings.voice; S.settings.voice = true; speak(m.text.slice(0, 300)); S.settings.voice = was;
   }
@@ -6866,6 +6923,9 @@ function tbRender() {
     if (fx) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.style.cursor = 'pointer'; } else { el.removeAttribute('role'); el.removeAttribute('tabindex'); el.style.cursor = ''; }
   });
   $('#tb-tip').hidden = !fx;
+  const won = g.winner != null;
+  $('#tb-ctl').hidden = !fx; $('#tb-key').hidden = $('#tb-next').hidden = won; $('#tb-leg').hidden = !won;
+  $('#tb-leg').textContent = legLabel(g); tbBusy();
   if (fix.rem && fix.rem.d && !TB.order && !g.cur.darts.some(x => x.rid === fix.rem.d.rid)) { tbCloseFix(); toast('Tej lotki nie ma już w turze.', 3000); }
   $('#tb-sum-l').textContent = sumLabel(m);
   $('#tb-sum').textContent = turnSum(m, v);
