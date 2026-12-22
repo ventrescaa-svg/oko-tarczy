@@ -465,6 +465,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .tb-qr img,.tb-qr svg{display:block;width:220px;height:220px;image-rendering:pixelated}
 .tb-code{font:700 2.2rem/1 var(--display);letter-spacing:.18em;text-align:center;color:var(--cream)}
 #tb-in{text-transform:uppercase;letter-spacing:.2em;font:700 1.4rem/1 var(--display);text-align:center}
+.tb-tip{margin:0;text-align:center;color:var(--muted);font-size:.9rem}
 #scr-tb{position:fixed;inset:0;background:var(--felt);overflow:auto}
 .tb{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,18px);padding:clamp(10px,2vw,26px)}
 .tb-main{display:flex;flex-direction:column;gap:clamp(8px,1.6vh,18px)}
@@ -622,6 +623,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <p class="tb-status" id="tb-status"></p>
       <div class="tb-players" id="tb-players"></div>
       <div class="tb-turn" id="tb-turn"><div class="slot empty">–</div><div class="slot empty">–</div><div class="slot empty">–</div><div class="tb-sum"><small id="tb-sum-l">Tura</small><b id="tb-sum" class="num">0</b></div></div>
+      <p class="hint tb-tip" id="tb-tip" hidden>Stuknij lotkę, żeby ją poprawić na zdjęciu.</p>
       <p class="tb-co" id="tb-co"></p>
       <div id="tb-cricket"></div>
       <div class="tb-win" id="tb-win" hidden></div>
@@ -787,7 +789,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 <div id="sh-tb" class="backdrop" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tb-title">
     <h3 id="tb-title">Tablica wyników</h3>
-    <p class="hint">Duży wynik na tablecie, laptopie albo telewizorze z przeglądarką. Telefon dalej liczy, a drugie urządzenie tylko pokazuje wynik. Oba muszą mieć internet: wynik idzie zaszyfrowany przez darmowe publiczne serwery.</p>
+    <p class="hint">Duży wynik na tablecie, laptopie albo telewizorze z przeglądarką. Telefon dalej liczy, a drugie urządzenie pokazuje wynik i pozwala poprawić lotkę na zdjęciu. Oba muszą mieć internet: wynik idzie zaszyfrowany przez darmowe publiczne serwery.</p>
     <div class="set-group">
       <p class="set-h">Ten telefon liczy</p>
       <label class="toggle"><span>Udostępniaj wynik tablicy</span><input type="checkbox" id="tb-share"></label>
@@ -796,6 +798,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
         <p class="tb-code num" id="tb-code"></p>
         <p class="hint" id="tb-info"></p>
         <p class="hint">Na tablecie zeskanuj kod QR aparatem albo otwórz Oko Tarczy, „Tablica wyników” i wpisz kod.</p>
+        <label class="toggle"><span>Pozwól poprawiać rzuty z tablicy</span><input type="checkbox" id="tb-fix"></label>
         <button id="tb-newcode" class="btn ghost">Nowy kod (odłącza tablice)</button>
       </div>
     </div>
@@ -3377,7 +3380,7 @@ function loadGame() {
 function gameForStore() {
   // board = where the dart landed (mm), kept for the heat map after a reload
   const strip = (d) => Object.assign({ num: d.num, mult: d.mult, pts: d.pts, label: d.label, auto: !!d.auto, unsure: !!d.unsure, fixed: !!d.fixed },
-    d.board ? { board: [Math.round(d.board[0] * 10) / 10, Math.round(d.board[1] * 10) / 10] } : {}, d.bounce ? { bounce: true } : {});
+    d.board ? { board: [Math.round(d.board[0] * 10) / 10, Math.round(d.board[1] * 10) / 10] } : {}, d.bounce ? { bounce: true } : {}, d.rid ? { rid: d.rid } : {});
   return Object.assign({}, S.game, {
     cur: { p: S.game.cur.p, darts: S.game.cur.darts.map(strip) },
     turns: S.game.turns.map(t => Object.assign({}, t, { darts: t.darts.map(strip) }))
@@ -3386,7 +3389,7 @@ function gameForStore() {
 function saveGame() { store.set('game', gameForStore()); }
 S.game = loadGame();
 // Scoreboard link (tablet); here because renderGame/setStatus/speak use it (code further down, 'Tablica wyników').
-const TB = { viewer: false, code: '', line: null, run: 0, tm: 0, tabs: new Map(), on: false, heard: 0, since: 0, last: '', sentAt: 0, wait: 0, err: '', logged: false, g: null, st: null, lock: null };
+const TB = { viewer: false, code: '', line: null, run: 0, tm: 0, tabs: new Map(), on: false, heard: 0, since: 0, last: '', sentAt: 0, wait: 0, err: '', logged: false, from: '', num: 0, pic: null, order: '', g: null, st: null, lock: null };
 
 /* ---------------- Speech ---------------- */
 let voices = [];
@@ -5339,16 +5342,19 @@ function manualDart(d) {
 }
 
 /* ---------------- Fix sheet ---------------- */
-const fix = { i: -1, dart: null, tip: null, wide: false, zoom: 1, vx: 0, vy: 0, boost: 0, grid: true };
-function openFix(i) {
+const fix = { i: -1, dart: null, tip: null, wide: false, zoom: 1, vx: 0, vy: 0, boost: 0, grid: true, rem: null };
+// fix.rem: this device is the scoreboard and corrects a dart of the phone: { d, cal } came from there (tbOnPic).
+const fixDart = () => fix.rem ? fix.rem.d : S.game.cur.darts[fix.i];
+const fixCal = () => fix.rem ? fix.rem.cal : S.cal;
+function openFix(i, rem) {
   const g = S.game;
-  fix.i = i;
-  const d = i >= 0 ? g.cur.darts[i] : null;
+  fix.i = i; fix.rem = rem || null;
+  const d = i >= 0 ? fixDart() : null;
   fix.dart = d ? Object.assign({}, d) : null;
   fix.tip = d && d.tip ? d.tip.slice() : null;
   $('#fix-title').textContent = d ? 'Rzut ' + (i + 1) + ': ' + d.label : 'Dodaj rzut';
   $('#fix-val').textContent = d ? d.label : '–';
-  const hasSnap = !!(d && d.snap && (d.snap.canvas || d.snap.wide) && S.cal);
+  const hasSnap = !!(d && d.snap && (d.snap.canvas || d.snap.wide) && fixCal());
   fix.wide = !!(d && d.snap && !d.snap.canvas);
   fix.zoom = fix.wide ? 1 : 3; fix.vx = fix.vy = 0;   // close-up opens magnified ×3 around the tip (Piotr, 2026-10-28)
   $('#fix-photo').hidden = !hasSnap;
@@ -5356,14 +5362,15 @@ function openFix(i) {
   $('#fix-actions').hidden = !d;
   if (hasSnap) { if (fix.zoom > 1) fixCenter(fixSnap(d), d); drawFix(); }
   buildPad($('#fix-pad'), (nd) => {
-    if (fix.i >= 0) {
-      const old = g.cur.darts[fix.i];
-      C.setDart(g, fix.i, Object.assign({}, nd, keepMeta(old), { auto: false, tip: null }));
-      speak(C.sayDart(nd));
-    } else manualDart(nd);
+    if (fix.rem) { tbOrder(fix.i >= 0 ? { t: 'set', rid: d.rid, num: nd.num, mult: nd.mult } : { t: 'add', at: rem.at, num: nd.num, mult: nd.mult }); return; }
+    if (fix.i >= 0) fixField(fix.i, nd); else manualDart(nd);
     closeSheet('#sh-fix'); afterChange();
   });
   openSheet('#sh-fix');
+}
+function fixField(i, nd) {   // another field from the keypad
+  C.setDart(S.game, i, Object.assign({}, nd, keepMeta(S.game.cur.darts[i]), { auto: false, tip: null }));
+  speak(C.sayDart(nd));
 }
 // The part of the picture on show: the whole of it, or a magnified window (fix.vx/vy = its corner).
 function fixView(sn) {
@@ -5407,7 +5414,7 @@ function fixToolLabels() {
   $('#fix-grid').textContent = 'Siatka ' + (fix.grid ? 'wł.' : 'wył.');
 }
 function drawFix() {
-  const d = S.game.cur.darts[fix.i], sn = fixSnap(d); if (!sn) return;
+  const d = fixDart(), sn = fixSnap(d); if (!sn) return;
   const cv = $('#fix-cv'), ctx = cv.getContext('2d'), mp = fixMap(sn), vw = fixView(sn);
   if (cv.width !== sn.cw || cv.height !== sn.ch) { cv.width = sn.cw; cv.height = sn.ch; }
   $('#fix-wrap').style.aspectRatio = sn.cw + ' / ' + sn.ch;
@@ -5416,7 +5423,7 @@ function drawFix() {
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(sn.canvas, vw.x, vw.y, vw.w, vw.h, 0, 0, sn.cw, sn.ch);
   if (fix.boost) brightenDark(ctx, sn.cw, sn.ch, fix.boost);
-  if (fix.grid) drawBoard(ctx, S.cal.H, mp.v2c, { color: 'rgba(242,180,65,.6)', width: fix.wide ? 1 : 1.4 });
+  if (fix.grid) drawBoard(ctx, fixCal().H, mp.v2c, { color: 'rgba(242,180,65,.6)', width: fix.wide ? 1 : 1.4 });
   if (d.tip && fix.wide) {   // where the app thinks the dart is
     const c0 = mp.v2c(d.tip);
     ctx.beginPath(); ctx.arc(c0[0], c0[1], 12, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,80,80,.9)'; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
@@ -5430,42 +5437,53 @@ function drawFix() {
 }
 $('#fix-boost').addEventListener('click', () => { fix.boost = (fix.boost + 1) % 3; drawFix(); });
 $('#fix-zoom').addEventListener('click', () => {
-  const d = S.game.cur.darts[fix.i], sn = fixSnap(d); if (!sn) return;
+  const d = fixDart(), sn = fixSnap(d); if (!sn) return;
   fix.zoom = fix.zoom >= 3 ? 1 : fix.zoom + 1;
   fixCenter(sn, d); drawFix();
 });
 $('#fix-grid').addEventListener('click', () => { fix.grid = !fix.grid; drawFix(); });
 $('#fix-wide').addEventListener('click', () => {
+  if (fix.rem && !fix.wide && !fix.rem.d.snap.wide.canvas) { tbAskPic(fix.rem.d.rid, true); $('#fix-wide').textContent = 'Wczytuję całą tarczę…'; return; }
   fix.wide = !fix.wide; fix.zoom = fix.wide ? 1 : 3;
-  const d = S.game.cur.darts[fix.i], sn = fixSnap(d);
+  const d = fixDart(), sn = fixSnap(d);
   if (sn && fix.zoom > 1) fixCenter(sn, d);
   drawFix();
 });
 $('#fix-cv').addEventListener('pointerdown', (e) => {
-  const d = S.game.cur.darts[fix.i], sn = fixSnap(d); if (!d || !sn) return;
+  const d = fixDart(), sn = fixSnap(d); if (!d || !sn) return;
   const cv = e.currentTarget, r = cv.getBoundingClientRect();
   const c = [(e.clientX - r.left) / r.width * sn.cw, (e.clientY - r.top) / r.height * sn.ch];
   fix.tip = fixMap(sn).c2v(c);
-  const b = C.applyH(S.cal.Hi, fix.tip[0], fix.tip[1]);
+  const b = C.applyH(fixCal().Hi, fix.tip[0], fix.tip[1]);
   fix.dart = Object.assign({}, d, C.scoreAt(b[0], b[1]));
   $('#fix-val').textContent = fix.dart.label;
   drawFix();
 });
+// Save the tapped spot of dart i of this turn.
+function fixSpot(i, tip, dart) {
+  const g = S.game, d = g.cur.darts[i];
+  const moved = tip && d.tip && (tip[0] !== d.tip[0] || tip[1] !== d.tip[1]);
+  if (moved && d.auto && d.axis) learnPoint(d, tip);
+  const board = moved && S.cal ? C.applyH(S.cal.Hi, tip[0], tip[1]) : d.board;   // the tapped spot, for the heat map
+  C.setDart(g, i, Object.assign({}, dart, { tip, board: board || undefined, unsure: false, auto: d.auto, fixed: d.fixed || moved, confirmed: true }));
+}
+function fixRemove(i) {
+  const d = S.game.cur.darts[i];
+  if (d) { d.deleted = 'deleted'; harvestTurn([d]); }
+  C.removeDart(S.game, i);
+}
 $('#fix-save').addEventListener('click', () => {
-  const g = S.game, d = g.cur.darts[fix.i];
+  const d = fixDart();
   if (!d || !fix.dart) { closeSheet('#sh-fix'); return; }
-  const moved = fix.tip && d.tip && (fix.tip[0] !== d.tip[0] || fix.tip[1] !== d.tip[1]);
-  if (moved && d.auto && d.axis) learnPoint(d, fix.tip);
-  const board = moved && S.cal ? C.applyH(S.cal.Hi, fix.tip[0], fix.tip[1]) : d.board;   // the tapped spot, for the heat map
-  C.setDart(g, fix.i, Object.assign({}, fix.dart, { tip: fix.tip, board: board || undefined, unsure: false, auto: d.auto, fixed: d.fixed || moved, confirmed: true }));
+  if (fix.rem) { tbOrder({ t: 'spot', rid: d.rid, tip: fix.tip }); return; }
+  fixSpot(fix.i, fix.tip, fix.dart);
   closeSheet('#sh-fix'); afterChange();
 });
 $('#fix-del').addEventListener('click', () => {
-  const d = S.game.cur.darts[fix.i];
-  if (d) { d.deleted = 'deleted'; harvestTurn([d]); }
-  C.removeDart(S.game, fix.i); closeSheet('#sh-fix'); afterChange();
+  if (fix.rem) { tbOrder({ t: 'del', rid: fix.rem.d.rid }); return; }
+  fixRemove(fix.i); closeSheet('#sh-fix'); afterChange();
 });
-$('#fix-cancel').addEventListener('click', () => closeSheet('#sh-fix'));
+$('#fix-cancel').addEventListener('click', () => { if (fix.rem) tbCloseFix(); else closeSheet('#sh-fix'); });
 function download(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
@@ -5497,7 +5515,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.22b';
+const APP_VERSION = '2026.12.22c';
 $('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -5586,7 +5604,7 @@ if (location.hash === '#przenies' && window.opener && location.origin !== OLD_OR
 }
 
 function procSnap() { const P = S.proc; return P ? { x: P.x, y: P.y, s: P.s, w: P.pw, h: P.ph, Hp: P.Hp.slice() } : null; }
-function keepMeta(o) { return o ? { snap: o.snap, debug: o.debug, det0: o.det0, proc0: o.proc0, cal0: o.cal0, sid: o.sid, sLabel: o.sLabel, crop0: o.crop0, ai: o.ai, aiTip: o.aiTip } : {}; }
+function keepMeta(o) { return o ? { rid: o.rid, snap: o.snap, debug: o.debug, det0: o.det0, proc0: o.proc0, cal0: o.cal0, sid: o.sid, sLabel: o.sLabel, crop0: o.crop0, ai: o.ai, aiTip: o.aiTip } : {}; }
 const r2 = (n) => Math.round(n * 100) / 100;
 // Video pixel -> pixel of the saved crop.
 function toCrop(v, P, cr) { return v && P && cr ? [r2(((v[0] - P.x) * P.s - cr.x0) * cr.k), r2(((v[1] - P.y) * P.s - cr.y0) * cr.k)] : null; }
@@ -6500,9 +6518,12 @@ async function tbLine(code, side, onMsg, onOpen) {
     inn = inn.then(async () => {
       if (L.dead || body.length < 29) return;
       const o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: body.slice(0, 12) }, key, body.slice(12))));
-      if (!o || !o.m || !(o.n > (seen.get(o.i) || 0))) return;   // the same message from another broker
-      seen.set(o.i, o.n);
-      onMsg(o.i, o.m);
+      if (!o || !o.m || !(o.n > 0)) return;
+      let q = seen.get(o.i); if (!q) seen.set(o.i, q = { max: 0, had: new Set() });
+      if (q.had.has(o.n) || o.n < q.max - 300) return;   // the same message from another broker
+      q.had.add(o.n); q.max = Math.max(q.max, o.n);
+      if (q.had.size > 600) for (const x of q.had) if (x < q.max - 300) q.had.delete(x);
+      onMsg(o.i, o.m, o.n);
     }).catch(() => {});
   };
   L.ready = () => L.links.filter(x => x.ready).length;
@@ -6528,7 +6549,7 @@ async function tbHostStart() {
     line = await tbLine(TB.code, 'h', (id, m) => {
       if (TB.line !== line) return;
       if (m.t === 'bye') { TB.tabs.delete(id); tbInfo(); return; }
-      if (m.t !== 'hi') return;
+      if (m.t !== 'hi') { tbHostOrder(id, m); return; }
       const fresh = !TB.tabs.has(id);
       TB.tabs.set(id, Date.now());
       if (fresh || m.need) tbPush(true); else line.send({ t: 'ok' });
@@ -6544,7 +6565,51 @@ async function tbHostStart() {
 }
 function tbState() {
   const st = S.mode !== 'game' ? 'Przerwa' : S.manual ? 'Liczenie ręczne' : (STATUS_TEXT[S.status] || '');
-  return { t: 'state', g: gameForStore(), st, v: APP_VERSION };
+  for (const d of S.game.cur.darts) if (!d.rid) d.rid = tbNewCode();   // name of a dart, so a correction finds the right one
+  return { t: 'state', g: gameForStore(), st, v: APP_VERSION, fx: tbCfg().fix !== false };
+}
+/* Corrections from the scoreboard (2026.12.22c, Piotr): the tablet asks for the picture of a dart ('pic'), the player taps
+   the spot there, and the phone saves it exactly like a tap on its own screen (learning of the point, Nauka AI, heat map).
+   Orders name the dart by rid, so a dart that has changed place or left the turn is never hit by mistake. */
+function tbHostOrder(id, m) {
+  const g = S.game, cur = g.cur.darts, i = m.rid ? cur.findIndex(d => d.rid === m.rid) : -1, d = cur[i];
+  const say = (err) => TB.line.send({ t: 'done', to: id, q: m.q, err: err || '' });
+  if (!['pic', 'spot', 'set', 'add', 'del'].includes(m.t)) return;
+  if (tbCfg().fix === false) { say('Telefon nie pozwala poprawiać z tablicy.'); return; }
+  if (m.t === 'add') {
+    if (m.at !== g.turns.length + '.' + cur.length || !C.turnOpen(g) || g.winner != null) { say('Tura już się zmieniła.'); return; }
+  } else if (!d) { say('Tej lotki nie ma już w turze.'); return; }
+  if (m.t === 'pic') { tbSendPic(id, m, d); return; }
+  if (m.t === 'set' || m.t === 'add') {
+    const n = m.num, k = m.mult;
+    if (!((n === 0 && k === 0) || (Number.isInteger(n) && n >= 1 && n <= 20 && [1, 2, 3].includes(k)) || (n === 25 && [1, 2].includes(k)))) { say('Zły wynik lotki.'); return; }
+  }
+  if (!$('#sh-fix').hidden) closeSheet('#sh-fix');   // the same dart may be open on the phone
+  if (m.t === 'add') manualDart(C.makeDart(m.num, m.mult));
+  else {
+    if (m.t === 'set') fixField(i, C.makeDart(m.num, m.mult));
+    else if (m.t === 'del') fixRemove(i);
+    else {
+      const ok = Array.isArray(m.tip) && m.tip.length === 2 && m.tip.every(Number.isFinite);
+      const same = !ok || !S.cal || !d.tip || Math.hypot(m.tip[0] - d.tip[0], m.tip[1] - d.tip[1]) < 0.05;
+      if (same) fixSpot(i, d.tip, d);
+      else { const b = C.applyH(S.cal.Hi, m.tip[0], m.tip[1]); fixSpot(i, m.tip, Object.assign({}, d, C.scoreAt(b[0], b[1]))); }
+    }
+    afterChange();
+  }
+  logNote('tablica: poprawka (' + m.t + ')');
+  tbPush(true); say();
+}
+// The picture goes in pieces of 40 kB; the close-up first, the whole board only when asked for.
+function tbSendPic(id, m, d) {
+  const sn = d.snap, r = (v) => v.map(x => +x.toPrecision(12));
+  const geo = (x) => x ? { sx: x.sx, sy: x.sy, sw: x.sw, sh: x.sh, cw: x.cw, ch: x.ch } : null;
+  let src = null, wide = false;
+  if (sn && S.cal) { wide = !sn.canvas || (!!m.wide && !!sn.wide); src = wide ? sn.wide : sn; }
+  const img = src && src.canvas ? src.canvas.toDataURL('image/jpeg', 0.85) : '', n = Math.max(1, Math.ceil(img.length / 40000));
+  const head = { wide, near: !!(sn && sn.canvas), geo: geo(sn && sn.canvas ? sn : null), geoW: geo(sn && sn.wide), tip: d.tip || null,
+    H: S.cal ? r(S.cal.H) : null, Hi: S.cal ? r(S.cal.Hi) : null, rings: C.RING ? [C.RING.trebleIn, C.RING.trebleOut, C.RING.doubleIn] : null };
+  for (let k = 0; k < n; k++) TB.line.send(Object.assign({ t: 'pic', to: id, q: m.q, rid: m.rid, k, n, s: img.slice(k * 40000, (k + 1) * 40000) }, k ? {} : { head }));
 }
 // Send the game when what the scoreboard shows has changed; at most ~3 times a second, always the newest.
 function tbPush(force) {
@@ -6564,7 +6629,7 @@ function tbSay(text) { if (!TB.viewer && TB.line && TB.tabs.size) TB.line.send({
 /* ---- settings sheet (both sides) ---- */
 async function openTb() {
   const c = tbCfg();
-  $('#tb-share').checked = !!c.on;
+  $('#tb-share').checked = !!c.on; $('#tb-fix').checked = c.fix !== false;
   $('#tb-in').value = (store.get('tablicaView', '') || '');
   openSheet('#sh-tb');
   tbInfo();
@@ -6597,6 +6662,7 @@ $('#tb-share').addEventListener('change', (e) => {
   if (c.on) { tbQr(c.code); tbHostStart(); } else tbStop();
   tbInfo();
 });
+$('#tb-fix').addEventListener('change', (e) => { const c = tbCfg(); c.fix = e.target.checked; store.set('tablica', c); tbPush(true); });
 $('#tb-newcode').addEventListener('click', () => {
   const c = tbCfg(); c.code = tbNewCode(); store.set('tablica', c);
   tbStop(); TB.err = ''; tbQr(c.code); tbInfo(); tbHostStart();
@@ -6631,11 +6697,12 @@ async function tbView(code) {
   let line, asked = 0;
   const hi = (need) => { asked = Date.now(); line.send({ t: 'hi', need: !!need || !TB.on }); };
   try {
-    line = await tbLine(code, 'v', (id, m) => {
+    line = await tbLine(code, 'v', (id, m, n) => {
       if (TB.line !== line) return;
       TB.heard = Date.now();
       if (m.t === 'here') { hi(true); return; }   // the phone has just (re)started: ask at once, not in 10 s
-      if (m.t === 'state') TB.on = true;
+      if (m.to && m.to !== line.me) return;   // an answer to another tablet
+      if (m.t === 'state') { TB.on = true; if (TB.from === id && n < TB.num) return; TB.from = id; TB.num = n; }   // older than the one shown
       tbShowConn(); tbOnData(m);
     }, () => { if (TB.line === line) hi(); });
   } catch (e) { tbConnState('off', 'Ta przeglądarka nie obsługuje połączenia'); return; }
@@ -6648,8 +6715,69 @@ async function tbView(code) {
     tbShowConn();
   }, 1000);
 }
+/* Correcting a dart from here: the same sheet as on the phone, with the picture sent by it. */
+function tbSend(m) {
+  if (!TB.line || !TB.on || !TB.line.ready()) { toast('Brak połączenia z telefonem.'); return ''; }
+  m.q = tbNewCode(); TB.line.send(m); return m.q;
+}
+function tbAskPic(rid, wide) {
+  const q = tbSend({ t: 'pic', rid, wide }); if (!q) return;
+  TB.pic = { q, parts: [], head: null };
+  setTimeout(() => {
+    if (!TB.pic || TB.pic.q !== q) return;
+    TB.pic = null; if (wide && fix.rem) $('#fix-wide').textContent = 'Pokaż całą tarczę';
+    toast('Telefon nie przysłał zdjęcia. Spróbuj jeszcze raz.', 4000);
+  }, 12000);
+  if (!wide) toast('Wczytuję zdjęcie…', 1500);
+}
+function tbSlot(i) {
+  const g = TB.g; if (!g || !TB.st || !TB.st.fx) return;
+  const d = g.cur.darts[i];
+  if (d) { if (d.rid) tbAskPic(d.rid, false); }
+  else if (C.turnOpen(g) && g.winner == null) openFix(-1, { at: g.turns.length + '.' + g.cur.darts.length });
+}
+async function tbOnPic(m) {
+  const P = TB.pic; if (!P || P.q !== m.q) return;
+  P.parts[m.k] = m.s; if (m.head) P.head = m.head;
+  for (let k = 0; k < m.n; k++) if (P.parts[k] == null) return;
+  TB.pic = null;
+  const h = P.head, url = P.parts.join('');
+  let cv = null;
+  if (url.startsWith('data:image/jpeg;base64,')) {
+    const im = new Image(); im.src = url;
+    try { await im.decode(); cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0); } catch (e) { cv = null; }
+  }
+  const i = TB.g ? TB.g.cur.darts.findIndex(x => x.rid === m.rid) : -1;
+  if (!TB.viewer || i < 0) { toast('Tej lotki nie ma już w turze.'); return; }
+  if (h.wide && h.near) {   // the whole board for the sheet that is open
+    if (!fix.rem || !fix.rem.d || fix.rem.d.rid !== m.rid || $('#sh-fix').hidden || !cv) return;
+    fix.rem.d.snap.wide.canvas = cv; if (!fix.wide) $('#fix-wide').click();
+    return;
+  }
+  const d = Object.assign({}, TB.g.cur.darts[i], { tip: h.tip, snap: null });
+  if (cv) d.snap = h.wide ? { canvas: null, wide: Object.assign({}, h.geoW, { canvas: cv }) } : Object.assign({}, h.geo, { canvas: cv, wide: h.geoW ? Object.assign({ canvas: null }, h.geoW) : null });
+  if (h.rings) C.setRings(h.rings);   // the rings measured on that board
+  openFix(i, { d, cal: h.H && h.Hi ? { H: h.H, Hi: h.Hi } : null });
+}
+function tbOrder(m) {
+  const q = tbSend(m); if (!q) return;
+  TB.order = q; toast('Zapisuję…', 1500);
+  setTimeout(() => { if (TB.order === q) { TB.order = ''; toast('Telefon nie potwierdził. Sprawdź wynik i spróbuj jeszcze raz.', 5000); } }, 8000);
+}
+function tbCloseFix() { if (!fix.rem) return; fix.rem = null; closeSheet('#sh-fix'); applyRings(); }
+$$('#tb-turn .slot').forEach((el, i) => {
+  el.addEventListener('click', () => tbSlot(i));
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tbSlot(i); } });
+});
 function tbOnData(m) {
   if (!m || typeof m !== 'object') return;
+  if (m.t === 'pic') { tbOnPic(m); return; }
+  if (m.t === 'done') {
+    if (TB.pic && TB.pic.q === m.q) { TB.pic = null; if (m.err) toast(String(m.err), 4000); return; }
+    if (TB.order !== m.q) return;
+    TB.order = ''; tbCloseFix(); toast(m.err ? String(m.err) : 'Zapisane', m.err ? 4000 : 1200);
+    return;
+  }
   if (m.t === 'state' && m.g && m.g.players && m.g.cur) { TB.g = m.g; TB.st = m; tbRender(); }
   else if (m.t === 'say' && typeof m.text === 'string' && store.get('tablicaGlos', false)) {
     const was = S.settings.voice; S.settings.voice = true; speak(m.text.slice(0, 300)); S.settings.voice = was;
@@ -6673,7 +6801,13 @@ function tbRender() {
     const sub = [statLine(m, stats[i]), g.legs && g.legs[i] ? 'wygrane ' + g.legs[i] : '', bust ? 'PRZERZUT' : ''].filter(Boolean).join(' · ');
     return '<div class="tb-p' + (me && g.winner == null ? ' cur' : '') + '"><div class="n">' + escapeHtml(pl.name) + '</div><div class="r num' + (bust ? ' bust' : '') + '">' + escapeHtml(String(big)) + '</div><div class="s">' + escapeHtml(sub) + '</div></div>';
   }).join('');
-  $$('#tb-turn .slot').forEach((el, i) => fillSlot(el, g.cur.darts[i], v.flags[i], i));
+  const fx = !!(TB.st && TB.st.fx);
+  $$('#tb-turn .slot').forEach((el, i) => {
+    fillSlot(el, g.cur.darts[i], v.flags[i], i);
+    if (fx) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.style.cursor = 'pointer'; } else { el.removeAttribute('role'); el.removeAttribute('tabindex'); el.style.cursor = ''; }
+  });
+  $('#tb-tip').hidden = !fx;
+  if (fix.rem && fix.rem.d && !TB.order && !g.cur.darts.some(x => x.rid === fix.rem.d.rid)) { tbCloseFix(); toast('Tej lotki nie ma już w turze.', 3000); }
   $('#tb-sum-l').textContent = sumLabel(m);
   $('#tb-sum').textContent = turnSum(m, v);
   $('#tb-co').innerHTML = hintHtml(g, v, live, p);
@@ -6702,7 +6836,7 @@ $('#tb-full').addEventListener('click', async () => { try { await document.docum
 $('#tb-exit').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); tbLeave(); });
 function tbLeave() {
   if (!TB.viewer) return;
-  tbStop(); TB.viewer = false; TB.g = null;
+  tbCloseFix(); tbStop(); TB.viewer = false; TB.g = null;
   try { if (TB.lock) TB.lock.release(); } catch (e) {}
   showScreen('home');
   tbHostStart();
