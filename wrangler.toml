@@ -1,0 +1,15 @@
+# Strona Oko Tarczy na Cloudflare Pages: pliki z dist/ (npm run build) i strażnik functions/_middleware.js.
+# Konta i połączenie z drugim telefonem trzyma osobny Worker „oko-serwer” (katalog serwer/), musi być wdrożony wcześniej.
+name = "oko-tarczy"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "KONTA"
+class_name = "Konta"
+script_name = "oko-serwer"
+
+[[durable_objects.bindings]]
+name = "PRZEKAZ"
+class_name = "Przekaz"
+script_name = "oko-serwer"

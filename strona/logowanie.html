@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060907">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/grafika/ikona-192.png">
+<link rel="apple-touch-icon" href="/grafika/ikona-192.png">
+<title>Oko Tarczy: logowanie</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/*STYL*/
+.oko{height:min(34vh,260px);margin:calc(-1 * max(20px,env(safe-area-inset-top))) -16px -34px;background:url(/grafika/oko.jpg) center 45%/cover;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="oko" aria-hidden="true"></div>
+  <h1>Oko <span>Tarczy</span></h1>
+  <p class="szary" id="czekaj" role="status">Sprawdzam to urządzenie…</p>
+
+  <form class="karta" id="f" hidden>
+    <h2 id="tytul">Zaloguj się</h2>
+    <label id="pole-kod" hidden>Kod startowy <input id="kod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <label>Login <input id="login" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required></label>
+    <label>Hasło <input id="haslo" type="password" name="password" autocomplete="current-password" maxlength="200" required></label>
+    <p class="uwaga" id="blad" role="alert" hidden></p>
+    <button class="btn glowny" id="wejdz">Zaloguj</button>
+    <p class="szary" id="opis">Hasło podajesz raz. Potem to urządzenie wchodzi samo, dopóki nie wyczyścisz danych przeglądarki.</p>
+  </form>
+
+  <details class="szary">
+    <summary>Jakie dane zapisujemy</summary>
+    <ul>
+      <li>login i zaszyfrowany skrót hasła, samego hasła nie znamy</li>
+      <li>nazwę urządzenia (np. „iPhone, Safari”), kiedy zostało dodane i kiedy ostatnio weszło</li>
+      <li>po nieudanym logowaniu skrót adresu sieci, przez kwadrans</li>
+    </ul>
+    <p style="margin-top:8px">Dane kont są na serwerach Cloudflare. Gry, statystyki i kalibracja zostają na Twoim urządzeniu. Po usunięciu konta te dane znikają z serwera.</p>
+  </details>
+</main>
+<script>
+(() => {
+  'use strict';
+  /*KLUCZ*/
+  const $ = (s) => document.querySelector(s);
+  const pierwszy = location.hash === '#start';
+  const dalej = async () => {
+    // Ciasteczko się nie zapisało? Bez tego sprawdzenia strona wczytywałaby się w kółko.
+    if ((await Wejscie.polecenie('stan')).kod === 401) { pokaz('Ta przeglądarka nie zapisuje ciasteczek, a bez nich logowanie nie działa. Włącz je i spróbuj jeszcze raz.'); return; }
+    if (pierwszy) location.replace('/konto'); else if (location.pathname.startsWith('/logowanie')) location.replace('/'); else location.reload();
+  };
+  function pokaz(blad) {
+    $('#czekaj').hidden = true; $('#f').hidden = false; $('#wejdz').disabled = false;
+    $('#blad').hidden = !blad; $('#blad').textContent = blad || '';
+  }
+  if (pierwszy) {
+    $('#tytul').textContent = 'Załóż konto właściciela'; $('#wejdz').textContent = 'Załóż konto'; $('#pole-kod').hidden = false; $('#kod').required = true;
+    $('#haslo').autocomplete = 'new-password'; $('#opis').textContent = 'Wymyśl login i hasło (co najmniej 8 znaków). Kod startowy działa tylko raz.';
+  }
+  $('#f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#wejdz').disabled = true; $('#blad').hidden = true;
+    try {
+      const r = pierwszy ? await Wejscie.start($('#kod').value, $('#login').value, $('#haslo').value) : await Wejscie.haslo($('#login').value, $('#haslo').value);
+      if (r.kod === 200) await dalej(); else pokaz(r.tekst);
+    } catch (x) { pokaz(navigator.onLine === false ? 'Brak internetu.' : 'Nie udało się zalogować (' + (x && x.message || x) + '). Tryb prywatny przeglądarki nie zadziała.'); }
+  });
+  (async () => {
+    if (pierwszy) return pokaz();
+    try {
+      const r = await Wejscie.odnow();
+      if (!r || r.blad === 'urzadzenie') pokaz(); else if (r.kod === 200) await dalej(); else pokaz(r.tekst);
+    } catch (x) { pokaz(navigator.onLine === false ? 'Brak internetu.' : ''); }
+  })();
+})();
+</script>
+</body>
+</html>

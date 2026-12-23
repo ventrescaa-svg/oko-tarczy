@@ -832,7 +832,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 <div id="sh-tb" class="backdrop" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tb-title">
     <h3 id="tb-title">Drugi telefon</h3>
-    <p class="hint">Drugie urządzenie może być tablicą z dużym wynikiem albo drugą kamerą, która widzi lotkę zasłoniętą przez inną. Oba muszą mieć internet: dane idą zaszyfrowane przez darmowe publiczne serwery.</p>
+    <p class="hint">Drugie urządzenie może być tablicą z dużym wynikiem albo drugą kamerą, która widzi lotkę zasłoniętą przez inną. Oba muszą mieć internet i być zalogowane. Dane idą zaszyfrowane.</p>
     <div class="set-group">
       <p class="set-h">Ten telefon liczy</p>
       <label class="toggle"><span>Połącz z drugim urządzeniem</span><input type="checkbox" id="tb-share"></label>
@@ -5582,7 +5582,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.22h';
+const APP_VERSION = '2026.12.23a';
 $('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -6494,15 +6494,14 @@ $('#opt-off-reset').addEventListener('click', () => { S.point = { mm: 14, sample
 $('#opt-voice-test').addEventListener('click', () => { const was = S.settings.voice; S.settings.voice = true; speak('potrójne 20. Razem 180'); S.settings.voice = was; });
 $('#set-close').addEventListener('click', () => closeSheet('#sh-set'));
 
-/* ---------------- Tablica wyników na drugim urządzeniu (2026.11.01b; połączenie od nowa 2026.12.22b) ----------------
+/* ---------------- Tablica wyników na drugim urządzeniu (2026.11.01b; własny serwer 2026.12.23a) ----------------
    The phone that counts has a 6-character code (localStorage 'tablica'); the tablet opens the page with #tablica=CODE.
    Until 2026.12.22a this was WebRTC introduced by the free PeerJS server; at Piotr's home it never connected
-   ("brak połączenia z serwerem"). Now both devices talk through free public MQTT brokers over plain secure WebSockets,
-   all of them at the same time: one working broker is enough. Everything is encrypted (AES-GCM) with a key made from the
-   code, and the topic name is derived from it too, so the brokers see neither names nor scores. Nothing is kept there.
-   Topic /v: the tablet says 'hi' (every 10 s); topic /h: the phone answers with the whole game (the saved form), then
+   ("brak połączenia z serwerem"); 2026.12.22b-h used free public MQTT brokers. Now both devices talk through our own relay
+   (Cloudflare, only for logged-in devices). Everything is encrypted (AES-GCM) with a key made from the code, and the name of
+   the line is derived from it too, so the relay sees neither names nor scores. Nothing is kept there.
+   Side v: the tablet says 'hi' (every 10 s); side h: the phone answers with the whole game (the saved form), then
    sends it on every change, with the status and the sentences of the voice. The tablet draws them with the same core. */
-const TB_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const TB_QR = 'https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js', TB_QR_SRI = 'sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA';
 const TB_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no I, O, 0, 1: easy to type
 const TB_HI = 10000, TB_GONE = 35000;
@@ -6513,21 +6512,10 @@ function tbCfg() {
   return c;
 }
 const tbUrl = (code, kind) => location.origin + location.pathname + '#' + (kind || 'tablica') + '=' + code;
-// Tests may use brokers on the same machine: ?broker=9001,9002
-function tbBrokers() {
-  const t = new URLSearchParams(location.search).get('broker');
-  return t ? t.split(',').map(p => 'ws://127.0.0.1:' + (+p || 9001)) : TB_BROKERS;
-}
-// Smallest MQTT 3.1.1 client (QoS 0): subscribe to one topic, publish, reconnect by itself.
-function tbMqtt(url, topic, onOpen, onMsg) {
-  const enc = new TextEncoder(), str = (s) => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
-  const pack = (type, head, body) => {
-    let n = head.length + (body ? body.length : 0); const len = [];
-    do { let b = n % 128; n = Math.floor(n / 128); if (n) b |= 128; len.push(b); } while (n);
-    const out = new Uint8Array(1 + len.length + head.length + (body ? body.length : 0));
-    out.set([type, ...len, ...head]); if (body) out.set(body, 1 + len.length + head.length);
-    return out;
-  };
+// One line to the relay on our own site (functions/_middleware.js, serwer/serwer.js): it hands the encrypted messages of
+// side 'h' to every 'v' and back, and keeps nothing. Reconnects by itself; 'p' / 'o' checks that the line is alive.
+function tbRelay(topic, side, onOpen, onMsg) {
+  const url = location.origin.replace(/^http/, 'ws') + '/api/przekaz/' + topic + '?s=' + side;
   const m = { url, ready: false, tries: 0, ws: null, tm: 0, ping: 0, seen: 0, dead: false };
   const down = () => {
     clearTimeout(m.tm); clearInterval(m.ping);
@@ -6539,42 +6527,29 @@ function tbMqtt(url, topic, onOpen, onMsg) {
   m.open = () => {
     clearTimeout(m.tm);
     if (m.dead || m.ws) return;
-    let w, buf = new Uint8Array(0);
-    try { w = new WebSocket(url, 'mqtt'); } catch (e) { down(); return; }
+    let w;
+    try { w = new WebSocket(url); } catch (e) { down(); return; }
     m.ws = w; w.binaryType = 'arraybuffer';
     m.tm = setTimeout(down, 12000);   // no answer
-    w.onopen = () => w.send(pack(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('ot' + tbNewCode() + tbNewCode())]));
-    w.onclose = w.onerror = down;
-    w.onmessage = (ev) => {
-      m.seen = Date.now();
-      const add = new Uint8Array(ev.data), all = new Uint8Array(buf.length + add.length);
-      all.set(buf); all.set(add, buf.length); buf = all;
-      for (;;) {
-        let n = 0, k = 1, mul = 1, b;
-        do { if (k >= buf.length) return; b = buf[k++]; n += (b & 127) * mul; mul *= 128; } while (b & 128);
-        if (buf.length < k + n) return;
-        const type = buf[0] >> 4, d = buf.slice(k, k + n); buf = buf.slice(k + n);
-        if (type === 2) { if (d[1] !== 0) { down(); return; } w.send(pack(0x82, [0, 1, ...str(topic), 0])); }
-        else if (type === 9) {
-          if (d[2] === 128) { down(); return; }
-          clearTimeout(m.tm); m.ready = true; m.tries = 0;
-          m.ping = setInterval(() => { if (Date.now() - m.seen > 60000) down(); else w.send(new Uint8Array([0xC0, 0])); }, 25000);
-          onOpen(m);
-        } else if (type === 3) onMsg(d.slice(2 + (d[0] << 8 | d[1])));
-      }
+    w.onopen = () => {
+      clearTimeout(m.tm); m.ready = true; m.tries = 0; m.seen = Date.now();
+      m.ping = setInterval(() => { if (Date.now() - m.seen > 60000) down(); else w.send('p'); }, 25000);
+      onOpen(m);
     };
+    w.onclose = w.onerror = down;
+    w.onmessage = (ev) => { m.seen = Date.now(); if (typeof ev.data !== 'string') onMsg(new Uint8Array(ev.data)); };
   };
-  m.pub = (to, body) => { if (m.ready) try { m.ws.send(pack(0x30, str(to), body)); } catch (e) {} };
+  m.pub = (body) => { if (m.ready) try { m.ws.send(body); } catch (e) {} };
   m.stop = () => { m.dead = true; down(); };
   m.open();
   return m;
 }
-// One encrypted line for a code over all brokers. side 'h' = the phone, 'v' = the tablet.
+// One encrypted line for a code. side 'h' = the phone, 'v' = the tablet.
 async function tbLine(code, side, onMsg, onOpen) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
   const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('oko-tarczy tablica'), iterations: 100000 }, base, 384));
   const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
-  const topic = 'ot/' + Array.from(bits.slice(32), b => b.toString(16).padStart(2, '0')).join('') + '/';
+  const topic = Array.from(bits.slice(32), b => b.toString(16).padStart(2, '0')).join('');
   const me = tbNewCode() + tbNewCode(), seen = new Map();
   let n = 0, out = Promise.resolve(), inn = Promise.resolve();
   const L = { me, links: [], dead: false };
@@ -6585,7 +6560,7 @@ async function tbLine(code, side, onMsg, onOpen) {
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ i: me, n: num, m }))));
       const body = new Uint8Array(12 + ct.length); body.set(iv); body.set(ct, 12);
-      L.links.forEach(x => x.pub(topic + side, body));
+      L.links.forEach(x => x.pub(body));
     }).catch(() => {});
   };
   const got = (body) => {
@@ -6594,7 +6569,7 @@ async function tbLine(code, side, onMsg, onOpen) {
       const o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: body.slice(0, 12) }, key, body.slice(12))));
       if (!o || !o.m || !(o.n > 0)) return;
       let q = seen.get(o.i); if (!q) seen.set(o.i, q = { max: 0, had: new Set() });
-      if (q.had.has(o.n) || o.n < q.max - 300) return;   // the same message from another broker
+      if (q.had.has(o.n) || o.n < q.max - 300) return;   // the same message twice
       q.had.add(o.n); q.max = Math.max(q.max, o.n);
       if (q.had.size > 600) for (const x of q.had) if (x < q.max - 300) q.had.delete(x);
       onMsg(o.i, o.m, o.n);
@@ -6603,7 +6578,7 @@ async function tbLine(code, side, onMsg, onOpen) {
   L.ready = () => L.links.filter(x => x.ready).length;
   L.kick = () => L.links.forEach(x => { if (!x.ws) { x.tries = 0; x.open(); } });
   L.stop = () => { L.dead = true; L.links.forEach(x => x.stop()); };
-  L.links = tbBrokers().map(u => tbMqtt(u, topic + (side === 'h' ? 'v' : 'h'), () => { if (!L.dead) { tbLink(); onOpen(); } }, got));
+  L.links = [tbRelay(topic, side, () => { if (!L.dead) { tbLink(); onOpen(); } }, got)];
   return L;
 }
 function tbStop() { TB.ctl = null;
@@ -6611,7 +6586,7 @@ function tbStop() { TB.ctl = null;
   const l = TB.line; TB.line = null; TB.tabs.clear(); TB.on = false; if (!TB.viewer && CAM.id) { CAM.id = ''; camHud(); }
   if (l) { if (TB.viewer) l.send({ t: 'bye' }); setTimeout(l.stop, 300); }
 }
-// A broker came or went.
+// The line to the relay came or went.
 function tbLink() { if (TB.cam) camShow(); else if (TB.viewer) tbShowConn(); else tbInfo(); }
 
 /* ---- the phone that counts ---- */
@@ -6726,7 +6701,7 @@ function tbInfo() {
   $('#tb-host').hidden = !c.on;
   $('#tb-code').textContent = c.code;
   const n = TB.tabs.size, up = TB.line ? TB.line.ready() : 0;
-  $('#tb-info').textContent = !c.on ? '' : TB.err ? 'Uwaga: ' + TB.err + '.' : !up ? (TB.line && Date.now() - TB.since > 13000 ? 'Brak połączenia z serwerami. Próbuję dalej.' : 'Łączę z serwerem…') : n || CAM.id ? [n ? 'Połączone tablice: ' + n + '.' : '', CAM.id ? (camOn() ? 'Druga kamera działa.' : 'Druga kamera połączona, czeka na kalibrację.') : ''].filter(Boolean).join(' ') : 'Gotowe, czekam na drugie urządzenie.';
+  $('#tb-info').textContent = !c.on ? '' : TB.err ? 'Uwaga: ' + TB.err + '.' : !up ? (TB.line && Date.now() - TB.since > 13000 ? 'Brak połączenia z serwerem. Próbuję dalej.' : 'Łączę z serwerem…') : n || CAM.id ? [n ? 'Połączone tablice: ' + n + '.' : '', CAM.id ? (camOn() ? 'Druga kamera działa.' : 'Druga kamera połączona, czeka na kalibrację.') : ''].filter(Boolean).join(' ') : 'Gotowe, czekam na drugie urządzenie.';
 }
 let tbKind = 'tablica';
 async function tbQr(code) {
@@ -6776,7 +6751,7 @@ function tbShowConn() {
   if (!TB.viewer) return;
   const n = TB.line ? TB.line.ready() : 0, ms = Date.now() - TB.since;
   if (TB.on) { tbConnState(n ? 'ok' : 'wait', n ? 'Połączono' : 'Łączę ponownie…'); return; }
-  if (!n) { tbConnState(ms > 13000 ? 'off' : 'wait', ms > 13000 ? 'Brak połączenia z serwerami' : 'Łączę…'); return; }
+  if (!n) { tbConnState(ms > 13000 ? 'off' : 'wait', ms > 13000 ? 'Brak połączenia z serwerem' : 'Łączę…'); return; }
   tbConnState(ms > 13000 ? 'off' : 'wait', ms > 13000 ? 'Telefon nie odpowiada' : 'Szukam telefonu…');
   if (ms > 13000) $('#tb-wait-t').textContent = 'Telefon z kodem ' + TB.code + ' nie odpowiada. Na telefonie otwórz Oko Tarczy, „Drugi telefon”, włącz „Połącz z drugim urządzeniem” i zostaw stronę na ekranie. Próbuję dalej.';
 }
@@ -7154,7 +7129,7 @@ const TC = { n: null, want: 0, lastDart: 0, old: [], saved: null, st: '', asked:
 function camShow() {
   const el = $('#cam2-conn'), n = TB.line ? TB.line.ready() : 0, slow = Date.now() - TB.since > 13000;
   const [s, t] = TC.busy ? ['off', 'Inny telefon jest już drugą kamerą'] : TB.on && n ? ['ok', 'Połączono z telefonem, który liczy'] :
-    !n ? [slow ? 'off' : 'wait', slow ? 'Brak połączenia z serwerami' : 'Łączę…'] : [slow ? 'off' : 'wait', slow ? 'Telefon z kodem ' + TB.code + ' nie odpowiada' : 'Szukam telefonu…'];
+    !n ? [slow ? 'off' : 'wait', slow ? 'Brak połączenia z serwerem' : 'Łączę…'] : [slow ? 'off' : 'wait', slow ? 'Telefon z kodem ' + TB.code + ' nie odpowiada' : 'Szukam telefonu…'];
   el.dataset.s = s; el.textContent = t;
 }
 const camState = () => S.mode === 'game' && S.cal && S.status !== 'starting' ? 'gra' : 'kal';
