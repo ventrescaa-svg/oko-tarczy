@@ -1,4 +1,4 @@
-# Oko Tarczy – kontekst projektu (stan na 2026-12-04)
+# Oko Tarczy – kontekst projektu (stan na 2026-12-23)
 
 Aplikacja do automatycznego liczenia punktów w darta (501/301/701, Cricket, tryby treningowe) kamerą telefonu, w stylu Dartsmind.
 Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej tarczy i zgłasza wyniki.
@@ -187,8 +187,8 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
   Napisy: „wersja dla znajomych · …” w menu głównym, „(znajomi)” w Menu gry i w nagłówku dziennika. Model AI i reszta jak u Piotra.
 - Sprawdzone w Playwright: obie wersje bez błędów, gra ręczna zapisuje się pod swoimi kluczami, w wersji Piotra układ Nauka AI bez zmian. Model AI nie był uczony na innych tarczach ani lotkach (np. srebrny grot), więc u znajomych może się mylić częściej.
 
-## Logowanie i konta (2026.12.23a, na gałęzi `claude/project-thread-778i1u` do czasu próby Piotra)
-- Piotr (2026-12-23): rozważał APK, wrócił do strony (działa na Androidzie i iPhonie) i chce dostęp na login i hasło powiązany z urządzeniem. MAC jest niedostępny dla przeglądarki, więc jest klucz urządzenia. Zgodził się na kolejność: logowanie, jego próba, potem repozytorium prywatne.
+## Logowanie i konta (2026.12.23a, włączone na oko-tarczy.pages.dev 2026-12-23)
+- Piotr (2026-12-23): rozważał APK, wrócił do strony (działa na Androidzie i iPhonie) i chce dostęp na login i hasło powiązany z urządzeniem. MAC jest niedostępny dla przeglądarki, więc jest klucz urządzenia. Zgodził się na kolejność: logowanie, jego próba, potem repozytorium prywatne. Po próbie na osobnym adresie napisał „włączaj”.
 - `functions/_middleware.js` (Cloudflare Pages Functions, strażnik): bez ważnej sesji wydaje tylko `strona/logowanie.html` i pliki z listy `JAWNE`, wszystko inne jest zamknięte. Konto z wersją „dla znajomych” dostaje tylko `/znajomi`, `/konto` i swój model. W HTML wpisuje ukryty znak konta (`okoznak000000000` i od tyłu; widać go w panelu).
 - `serwer/` = osobny Worker `oko-serwer` (Durable Objects z SQLite, plan darmowy, bez własnego adresu; na Cloudflare osobny projekt z katalogiem głównym `serwer`): klasa `Konta` (konta, urządzenia, sesje, próby) i `Przekaz` (drugi telefon). Główny `wrangler.toml` strony łączy się z nim przez `script_name`, więc Worker musi istnieć przed wdrożeniem strony.
   Dodanie w Cloudflare: Workers & Pages, Create application, GitHub, repo `oko-tarczy`, nazwa `oko-serwer`, Root directory `serwer`, gałąź `main`, bez polecenia budowania, wdrożenie `npx wrangler deploy`. Bez niego budowanie strony kończy się błędem, a stara wersja działa dalej.
