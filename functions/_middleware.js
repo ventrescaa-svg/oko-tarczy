@@ -62,6 +62,19 @@ async function api(request, env, url) {
     if (!await konta(env).sprawdz(ciastko(request))) return json(401, { blad: 'sesja' });
     return env.PRZEKAZ.get(env.PRZEKAZ.idFromName(temat)).fetch(request);
   }
+  // Dane gracza i nagrania lektora: treść idzie prosto do serwera, tu tylko sprawdzenie, czyja to sesja.
+  if (nazwa === 'dane' || nazwa === 'nagrania' || nazwa.startsWith('nagrania/')) {
+    const zapis = request.method === 'POST';
+    if (!zapis && (request.method !== 'GET' || nazwa === 'dane')) return json(405, { blad: 'metoda' });
+    if (zapis && request.headers.get('Origin') !== url.origin) return json(403, { blad: 'obca strona' });
+    if (+(request.headers.get('Content-Length') || 0) > 8e6) return json(413, { blad: 'za duże' });
+    const s = await konta(env).sprawdz(ciastko(request));
+    if (!s) return json(401, { blad: 'sesja', tekst: 'Zaloguj się.' });
+    const h = new Headers({ 'X-Konto': s.konto, 'X-Rola': s.rola }), dokad = nazwa === 'dane' ? env.DANE.get(env.DANE.idFromName(s.konto)) : env.NAGRANIA.get(env.NAGRANIA.idFromName('wspolne'));
+    const w = zNaglowkami(await dokad.fetch(new Request(url, { method: request.method, headers: h, body: zapis ? request.body : undefined })), 'no-store');
+    w.headers.set('Cache-Control', 'no-store');
+    return w;
+  }
   // Polecenia tylko z naszej strony: POST z JSON-em i zgodnym Origin.
   if (request.method !== 'POST') return json(405, { blad: 'metoda' });
   if (request.headers.get('Origin') !== url.origin || !(request.headers.get('Content-Type') || '').startsWith('application/json')) return json(403, { blad: 'obca strona' });

@@ -158,6 +158,10 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .alert{border:1px solid var(--amber);color:var(--fg);background:rgba(242,180,65,.08);border-radius:var(--r-sm);padding:12px 14px;font-size:.95rem}
 .alert b{color:var(--amber)}
 .move .btn-row{margin-top:10px}
+.lek-list{display:grid;gap:10px}
+.lek{display:block;width:100%;text-align:left;font:inherit;font-weight:600;color:var(--fg);background:var(--felt);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px}
+.lek small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.lek[aria-checked="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 .move a{color:var(--amber);word-break:break-all}
 
 /* ---------- Stage screen ---------- */
@@ -335,6 +339,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .menu .btn[data-act="newgame"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v8M8 12h8'/%3E%3C/svg%3E")}
 .menu .btn[data-act="stats"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M22 20H2'/%3E%3C/svg%3E")}
 .menu .btn[data-act="calib"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 1v4M12 19v4M1 12h4M19 12h4'/%3E%3C/svg%3E")}
+.menu .btn[data-act="lektor"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E")}
 .menu .btn[data-act="settings"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12'/%3E%3Ccircle cx='16' cy='6' r='2'/%3E%3Ccircle cx='10' cy='12' r='2'/%3E%3Ccircle cx='18' cy='18' r='2'/%3E%3C/svg%3E")}
 .menu .btn[data-act="cam"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 7h4l2-3h6l2 3h4v13H3z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")}
 .menu .btn[data-act="full"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
@@ -606,7 +611,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
     <div class="home-main">
       <p class="home-cam" id="home-cam" data-s="off"><i></i><span id="home-cam-t">Kamera wyłączona</span></p>
 
-      <div id="home-move" class="alert move" hidden><b>Oko Tarczy ma nowy adres.</b> <span id="home-move-t"></span><div class="btn-row"><button id="home-move-go" class="btn primary" type="button">Przenieś dane i otwórz</button></div></div>
+      <div id="home-move" class="alert move" hidden><b>Oko Tarczy ma nowy adres.</b> <span id="home-move-t"></span><div class="btn-row"><button id="home-move-go" class="btn primary" type="button">Zapisz nagrania i statystyki do pliku</button></div></div>
       <button id="home-continue" class="resume" hidden><b>Kontynuuj grę</b><small id="home-continue-t"></small><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></span></button>
 
       <p class="h-lab">Zagraj</p>
@@ -623,6 +628,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
         <button id="home-calib" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Kalibracja<small>Siatka, zoom</small></span></button>
         <button id="home-settings" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Ustawienia<small>Głos, AI, bateria</small></span></button>
         <button id="home-tb" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Drugi telefon<small>Tablica albo druga kamera</small></span></button>
+        <button id="home-lek" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Lektor<small>Kto czyta wyniki</small></span></button>
         <button id="home-intro" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Ustawienie<small>Gdzie postawić telefon</small></span></button>
       </div>
 
@@ -789,6 +795,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <button class="btn" data-act="newgame">Nowa gra</button>
       <button class="btn" data-act="stats">Statystyki</button>
       <button class="btn" data-act="calib">Kalibracja kamery</button>
+      <button class="btn" data-act="lektor">Lektor</button>
       <button class="btn" data-act="settings">Ustawienia wykrywania</button>
       <button class="btn" data-act="board">Drugi telefon: tablica lub kamera</button>
       <button class="btn" data-act="cam">Ukryj obraz z kamery</button>
@@ -826,6 +833,15 @@ input[type=range]{accent-color:var(--cream);width:100%}
     <div class="names" id="names"></div>
     <label class="toggle" data-m="x01"><span>Kończenie na podwójnym (double out)</span><input type="checkbox" id="opt-dout" checked></label>
     <div class="btn-row"><button id="new-go" class="btn primary">Zacznij</button><button id="new-cancel" class="btn ghost">Anuluj</button></div>
+  </div>
+</div>
+
+<div id="sh-lek" class="backdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lek-title">
+    <h3 id="lek-title">Lektor</h3>
+    <div class="lek-list" id="lek-list" role="radiogroup" aria-labelledby="lek-title"></div>
+    <p class="hint" id="lek-info" aria-live="polite"></p>
+    <div class="btn-row"><button id="lek-more" class="btn">Tempo i komentarze</button><button id="lek-close" class="btn primary">Zamknij</button></div>
   </div>
 </div>
 
@@ -909,6 +925,30 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <p class="hint" id="voice-info"></p>
       </div>
     </div>
+    <div class="set-group" id="pl-group" hidden>
+      <p class="set-h">Lektor dla graczy (tylko właściciel)</p>
+      <div class="field">
+      <label for="pl-key">Klucz API ElevenLabs (trafia tylko na serwer, gracze go nie zobaczą)</label>
+      <input type="password" id="pl-key" autocomplete="off" spellcheck="false" placeholder="sk_…">
+      <button id="pl-key-save" class="btn" type="button">Zapisz klucz na serwerze</button>
+      <label for="pl-voice">Głos</label>
+      <select id="pl-voice"></select>
+      <label for="pl-model">Jakość</label>
+      <select id="pl-model">
+      <option value="eleven_flash_v2_5">Szybki (zużywa o połowę mniej)</option>
+      <option value="eleven_multilingual_v2">Najlepsza jakość</option>
+      </select>
+      <button id="pl-rec" class="btn" type="button">Nagraj typowe zdania</button>
+      <p class="hint" id="pl-info" aria-live="polite"></p>
+      </div>
+      <label class="toggle"><span>Udostępnij ten głos graczom</span><input type="checkbox" id="pl-share"></label>
+    </div>
+    <div class="set-group" id="acc-group" hidden>
+      <p class="set-h">Dane na koncie</p>
+      <label class="toggle"><span>Zapisuj gry, statystyki i ustawienia na koncie</span><input type="checkbox" id="acc-on"></label>
+      <p class="hint" id="acc-info"></p>
+      <p class="hint">Po zalogowaniu w innej przeglądarce albo telefonie masz to samo. Kalibracja, ustawienia kamery i klucze zostają tylko tutaj.</p>
+    </div>
     <div class="set-group">
       <p class="set-h">Lektor ElevenLabs</p>
       <label class="toggle"><span>Lektor ElevenLabs (własny klucz, przez internet)</span><input type="checkbox" id="el-on"></label>
@@ -923,9 +963,12 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <option value="eleven_multilingual_v2">Najlepsza jakość</option>
       </select>
       <div class="btn-row"><button id="el-test" class="btn" type="button">Sprawdź klucz</button><button id="el-listen" class="btn" type="button">Posłuchaj</button></div>
+      <div class="btn-row"><button id="pack-save" class="btn" type="button">Zapisz nagrania do pliku</button><button id="pack-load" class="btn" type="button">Wczytaj nagrania z pliku</button></div>
+      <input type="file" id="pack-file" accept=".zip,application/zip" hidden>
       <button id="el-clear" class="btn" type="button">Usuń zapamiętane nagrania</button>
       <p class="hint" id="el-info"></p>
-      <p class="hint">Każde zdanie jest pobierane raz i zapamiętane w telefonie. Bez internetu, po wyczerpaniu limitu albo gdy odpowiedź trwa ponad 2,5 s, mówi zwykły lektor telefonu.</p>
+      <p class="hint">Każde zdanie jest pobierane raz i zapamiętane w telefonie. Nowe zdanie bez internetu, po wyczerpaniu limitu albo gdy odpowiedź trwa ponad 2,5 s, mówi zwykły lektor telefonu.</p>
+      <p class="hint">Plik przenosi nagrania i statystyki (skończone gry, mapę trafień) do innej przeglądarki albo telefonu. To, co tam już jest, zostaje. Klucza API nie ma w pliku.</p>
       </div>
     </div>
     <div class="set-group">
@@ -3383,16 +3426,14 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 const EDITION = '';
 const FRIENDS = EDITION === 'znajomi';
 const KEY = FRIENDS ? 'okotarczy-z:' : 'okotarczy:';
-/* Moving to the new address (2026.12.04b): the app leaves GitHub Pages for Cloudflare Pages, so the repository can be private.
-   Storage belongs to the address, so the old page hands its data to the new one (moveOut / moveIn below). */
+/* The app moved from GitHub Pages to Cloudflare Pages (2026.12.04b). Storage belongs to the address and the browser,
+   so voice recordings and statistics travel in a file (packSave / packLoad below). */
 const OLD_ORIGIN = 'https://ventrescaa-svg.github.io';
 const NEW_HOME = 'https://oko-tarczy.pages.dev/';   // the Cloudflare Pages address (trailing slash)
-const MOVE = { out: !!NEW_HOME && location.origin === OLD_ORIGIN, in: false };
 const store = {
   get(k, d) { try { const v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   // A failed write (full storage) used to vanish silently: now it goes to the log and, once per session, on screen.
   set(k, v) {
-    if (MOVE.in) return;   // moved data just written: nothing of this page may overwrite it before the reload
     try { localStorage.setItem(KEY + k, JSON.stringify(v)); }
     catch (e) {
       try { logNote('!! zapis „' + k + '” nie udał się: ' + String(e && e.name || e)); } catch (e2) {}
@@ -3495,24 +3536,39 @@ function sysSpeak(text) {
    Each sentence is fetched once and kept in the Cache API ('lektor-el'), so after a few games nearly everything plays
    from the phone, without network or delay. No key, no network, used-up quota or a slow answer: the phone's voice says it. */
 const EL_API = 'https://api.elevenlabs.io/v1/', EL_WAIT = 2500, EL_CACHE = 'lektor-el';
-const EL = { last: '', q: Promise.resolve(), audio: null, offUntil: 0, warned: false, mem: new Map(), got: 0, hit: 0 };
+const EL = { last: '', q: Promise.resolve(), run: 0, done: null, audio: null, offUntil: 0, warned: false, mem: new Map(), idx: null, got: 0, hit: 0 };
 function elCfg() { const c = store.get('eleven', {}) || {}; return { on: !!c.on, key: (c.key || '').trim(), voice: c.voice || '', vname: c.vname || '', model: c.model || 'eleven_flash_v2_5' }; }
-function elSave(o) { store.set('eleven', Object.assign(elCfg(), o)); EL.offUntil = 0; EL.warned = false; EL.last = ''; }
-function elActive() { const c = elCfg(); return c.on && !!c.key && !!c.voice && Date.now() > EL.offUntil; }
+function elSave(o) { store.set('eleven', Object.assign(elCfg(), o)); EL.offUntil = 0; EL.warned = false; EL.last = ''; accSoon(3000); }
+// Remembered recordings play even without a key or during the pause after an error.
+function elActive() { const c = elCfg(); return c.on && !!c.voice; }
 const elSpeed = () => Math.max(0.7, Math.min(1.2, S.settings.rate || 1.05));
-const elId = (c, text) => 'https://lektor.invalid/' + encodeURIComponent(c.voice) + '/' + c.model + '/' + elSpeed().toFixed(2) + '/' + encodeURIComponent(text);
-async function elCacheGet(id) {
-  if (EL.mem.has(id)) return EL.mem.get(id);
+// A recording = voice/quality/tempo/text. One made at another tempo is played faster or slower instead of being made again.
+const elUrl = (key, tempo) => { const p = key.split('/'); return 'https://lektor.invalid/' + p[0] + '/' + p[1] + '/' + tempo + '/' + p.slice(2).join('/'); };
+const elKey = (c, text) => encodeURIComponent(c.voice) + '/' + c.model + '/' + encodeURIComponent(text);
+const elAdd = (m, key, tempo) => { const a = m.get(key); if (!a) m.set(key, [tempo]); else if (!a.includes(tempo)) a.push(tempo); };
+function elIndex() {
+  return EL.idx || (EL.idx = (async () => {
+    const m = new Map();
+    try { for (const q of await (await caches.open(EL_CACHE)).keys()) { const x = /^https:\/\/lektor\.invalid\/([^/]+\/[^/]+)\/([\d.]+)\/(.*)$/.exec(q.url); if (x) elAdd(m, x[1] + '/' + x[3], x[2]); } } catch (e) {}
+    return m;
+  })());
+}
+// -> { b: blob, s: tempo it was recorded at } or null
+async function elLocal(c, text) {
+  const key = elKey(c, text), a = (await elIndex()).get(key);
+  if (!a) return null;
+  const want = elSpeed(), s = a.slice().sort((x, y) => Math.abs(x - want) - Math.abs(y - want))[0], url = elUrl(key, s);
+  if (EL.mem.has(url)) return { b: EL.mem.get(url), s: +s };
   try {
-    if (!('caches' in window)) return null;
-    const r = await (await caches.open(EL_CACHE)).match(id);
+    const r = await (await caches.open(EL_CACHE)).match(url);
     if (!r) return null;
-    const b = await r.blob(); EL.mem.set(id, b); return b;
+    const b = await r.blob(); EL.mem.set(url, b); return { b, s: +s };
   } catch (e) { return null; }
 }
-async function elCachePut(id, blob) {
-  EL.mem.set(id, blob);
-  try { if ('caches' in window) await (await caches.open(EL_CACHE)).put(id, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } })); } catch (e) {}
+async function elKeep(c, text, tempo, blob) {
+  const key = elKey(c, text), url = elUrl(key, tempo);
+  EL.mem.set(url, blob); elAdd(await elIndex(), key, tempo);
+  try { await (await caches.open(EL_CACHE)).put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } })); } catch (e) {}
 }
 async function elReq(c, path, opt) {
   const r = await fetch(EL_API + path, Object.assign({}, opt, { headers: Object.assign({ 'xi-api-key': c.key }, opt && opt.headers) }));
@@ -3535,54 +3591,106 @@ function elFail(e) {
   EL.offUntil = Date.now() + (e && (e.status === 401 || e.status === 403) ? 3600e3 : 120e3);
   if (!EL.warned) { EL.warned = true; toast('Lektor ElevenLabs nie odpowiada (' + (e && e.status ? 'błąd ' + e.status : 'brak sieci') + '). Mówi lektor telefonu.', 4000); }
 }
-function elPlay(blob) {
+function elPlay(x) {
   return new Promise((res) => {
-    const a = EL.audio || (EL.audio = new Audio()), url = URL.createObjectURL(blob);
+    const a = EL.audio || (EL.audio = new Audio()), url = URL.createObjectURL(x.b), q = elSpeed() / x.s;
     let t = 0;
-    const done = (ok) => { clearTimeout(t); a.onended = a.onerror = null; URL.revokeObjectURL(url); res(ok); };
+    const done = (ok) => { clearTimeout(t); a.onended = a.onerror = EL.done = null; URL.revokeObjectURL(url); res(ok); };
     t = setTimeout(() => done(true), 15000);
-    a.onended = () => done(true); a.onerror = () => done(false);
-    a.src = url;
+    a.onended = () => done(true); a.onerror = () => done(false); EL.done = done;
+    a.defaultPlaybackRate = Math.abs(q - 1) < 0.02 ? 1 : q;
+    a.src = url; a.playbackRate = a.defaultPlaybackRate;
     try { const p = a.play(); if (p && p.catch) p.catch(() => done(false)); } catch (e) { done(false); }
   });
 }
-async function elSay(text) {
-  const c = elCfg(), id = elId(c, text);
-  let b = await elCacheGet(id);
-  if (b) EL.hit++;
-  else {
-    const f = elFetch(c, text).then(async (bl) => { await elCachePut(id, bl); EL.got++; return bl; });
-    f.catch(elFail);
-    b = await Promise.race([f.catch(() => null), new Promise(r => setTimeout(() => r(null), EL_WAIT))]);
-    if (!b && !EL.last) EL.last = 'odpowiedź wolniejsza niż 2,5 s (następnym razem zdanie będzie z pamięci)';
-  }
-  if (b && await elPlay(b)) { EL.last = ''; return; }
-  if (b) EL.last = 'telefon nie odtworzył nagrania';
-  await sysSpeak(text);
+/* Sentences in pieces (2026.12.24a): the recordings shared on the server are pieces ("zostało sto jeden", "potrójne siedem"),
+   so a finite list covers nearly everything the app says and player names stay out of it. */
+const elWords = (t) => t.toLowerCase().split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+const elFun = () => Object.values(FUN).flat();
+function elCut(text) {
+  const tail = elFun().find(f => text.endsWith(f)) || '';
+  const out = (tail ? text.slice(0, -tail.length) : text).replace(/([!?])\s+/g, '$1|').split(/\||[.,:;]\s+|[.,:;]\s*$/).map(t => t.trim()).filter(Boolean)
+    .flatMap(t => { const m = /^((?:leg )?wygrywa) (.+)$/i.exec(t); return m ? [m[1], m[2]] : [t]; });
+  return tail ? out.concat(tail) : out;
 }
-function elStop() { try { if (EL.audio) EL.audio.pause(); } catch (e) {} EL.q = Promise.resolve(); }
+// Every piece worth recording in advance (without names); its words also tell a player's name from the app's own text.
+function elTypical() {
+  const say = [], range = (a, b, f) => { for (let i = a; i <= b; i++) say.push(f(i)); };
+  const pts = [0], fields = [];
+  for (let n = 1; n <= 20; n++) { pts.push(n, 2 * n, 3 * n); fields.push(String(n), 'podwójne ' + n, 'potrójne ' + n); }
+  pts.push(25, 50); fields.push('bull', 'środek bulla');
+  say.push('pudło', '25', ...fields, ...fields.map(f => 'cel ' + f), ...fields.map(f => 'teraz ' + f));
+  const two = new Set(pts.flatMap(a => pts.map(b => a + b))), three = new Set(Array.from(two).flatMap(a => pts.map(b => a + b)));
+  three.delete(0); three.forEach(n => say.push(n + '!'));
+  range(1, 501, n => 'zostało ' + n);
+  range(0, 100, n => 'masz ' + n); range(2, 9, n => 'masz ' + n * 100);
+  range(1, 20, n => 'runda ' + n); range(1, 60, n => 'plus ' + 2 * n); say.push('plus 150', 'minus 50'); range(1, 20, n => 'minus ' + 2 * n);
+  range(0, 60, n => n + ' ' + plural(n, 'punkt', 'punkty', 'punktów')); range(1, 9, n => n + ' ' + plural(n, 'znacznik', 'znaczniki', 'znaczników'));
+  range(1, 4, n => 'gracz ' + n);
+  say.push('bez punktów', 'przerzut', 'remis', 'leg wygrywa', 'wygrywa', 'wygrana!', 'shanghai!', 'koniec gry', 'otwarte', 'dalej', 'zaczynasz', 'nowa gra', 'poprawka', 'głos włączony', 'razem 180',
+    '301', '501', '701', ...Object.values(MODE_LABEL).slice(1));
+  return Array.from(new Set(say.map(t => sayNums(t).toLowerCase()).concat(elFun())));
+}
+let elKnown = null;
+function elParts(text) {
+  if (!elKnown) elKnown = new Set(elTypical().flatMap(elWords));
+  const fun = elFun();
+  return elCut(text).map(t => fun.includes(t) ? { t } : elWords(t).length && elWords(t).every(w => elKnown.has(w)) ? { t: t.toLowerCase() } : { t, imie: true });
+}
+// What to play for a sentence: recordings in order ({ say } = a name the phone's voice has to say), or null when something is missing.
+async function elClips(c, text) {
+  const whole = await elLocal(c, text);
+  if (whole) { EL.hit++; return [whole]; }
+  const parts = elParts(text), got = new Map(), miss = [];
+  for (const p of parts) { const x = await elLocal(c, p.t); if (x) got.set(p.t, x); else if (!miss.some(m => m.t === p.t)) miss.push(p); }
+  if (!miss.length) EL.hit++;
+  else if (poolHas(c)) { for (const x of await poolTake(c, miss)) { got.set(x.t, x); EL.got++; } }
+  else if (c.key && Date.now() > EL.offUntil) {
+    const s = elSpeed().toFixed(2), b = await elFetch(c, text);
+    await elKeep(c, text, s, b); EL.got++;
+    return [{ b, s: +s }];
+  }
+  const list = parts.map(p => got.get(p.t) || (p.imie ? { say: p.t } : null));
+  return list.includes(null) || list.every(x => x.say) ? null : list;
+}
+async function elSay(text) {
+  const run = EL.run, c = elCfg();
+  let late = false;
+  const list = await Promise.race([elClips(c, text).catch(e => { elFail(e); return null; }), new Promise(r => setTimeout(() => { late = true; r(null); }, EL_WAIT))]);
+  if (run !== EL.run) return;
+  if (!list) { if (late) EL.last = 'odpowiedź wolniejsza niż 2,5 s (następnym razem zdanie będzie z pamięci)'; await sysSpeak(text); return; }
+  await elPlayAll(list, text, run);
+}
+async function elPlayAll(list, text, run) {
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].say) { await sysSpeak(list[i].say); }
+    else if (!await elPlay(list[i])) { EL.last = 'telefon nie odtworzył nagrania'; if (!i) await sysSpeak(text); return false; }
+    if (run !== EL.run) return true;
+  }
+  EL.last = '';
+  return true;
+}
+function elStop() { EL.run++; try { if (EL.audio) EL.audio.pause(); } catch (e) {} if (EL.done) EL.done(true); EL.q = Promise.resolve(); }
 async function elInfo(msg) {
-  const c = elCfg();
-  let n = 0;
-  try { if ('caches' in window) n = (await (await caches.open(EL_CACHE)).keys()).length; } catch (e) {}
-  $('#el-info').textContent = (msg ? msg + ' ' : EL.last ? 'Uwaga, ' + EL.last + '. ' : '') + (!c.key ? 'Wpisz klucz i stuknij „Sprawdź klucz”.' : !c.voice ? 'Wybierz głos (najpierw „Sprawdź klucz”).' : c.on ? 'Włączony: ' + (c.vname || c.voice) + '.' : 'Wyłączony.') + ' Zapamiętane zdania w telefonie: ' + n + '.';
+  const c = elCfg(), n = (await elIndex()).size, pool = poolHas(c);
+  $('#el-info').textContent = (msg ? msg + ' ' : EL.last ? 'Uwaga, ' + EL.last + '. ' : '') + (c.on && c.voice && (c.key || pool || n) ? 'Włączony: ' + (c.vname || c.voice) + (c.key || pool ? '. ' : ' (bez klucza mówi tylko zapamiętane zdania). ') : '')
+    + (!c.key && !pool ? 'Wpisz klucz i stuknij „Sprawdź klucz”.' : !c.voice ? 'Wybierz głos (najpierw „Sprawdź klucz”).' : c.on ? '' : 'Wyłączony.') + ' Zapamiętane zdania w telefonie: ' + n + '.';
 }
 // "Posłuchaj" for ElevenLabs: waits for the recording (no 2.5 s fallback) and says what happened.
-async function elListen() {
+async function elListen(say) {
+  say = typeof say === 'function' ? say : elInfo;
   elStop(); try { speechSynthesis.cancel(); } catch (e) {}
-  const c = elCfg();
-  if (!c.on) { elInfo('Najpierw włącz „Lektor ElevenLabs” (przełącznik wyżej).'); return; }
-  if (!c.key || !c.voice) { elInfo(); return; }
-  const text = sayNums('Potrójne 20. 180!'), id = elId(c, text), t0 = performance.now();
-  $('#el-info').textContent = 'Pobieram próbkę z ElevenLabs…';
-  let b = await elCacheGet(id), how = 'z pamięci telefonu';
-  if (!b) {
-    try { b = await elFetch(c, text); await elCachePut(id, b); how = 'pobrane w ' + Math.round(performance.now() - t0) + ' ms'; }
-    catch (e) { EL.last = ''; elInfo('ElevenLabs nie dał nagrania (' + ((e && e.message) || e) + ').'); return; }
-  }
+  const c = elCfg(), run = EL.run;
+  if (!c.on) { say('Najpierw włącz „Lektor ElevenLabs” (przełącznik wyżej).'); return; }
+  if (!c.voice) { say(''); return; }
+  const text = sayNums('Potrójne 20. 180!'), t0 = performance.now(), had = EL.got;
+  let list = null;
   EL.offUntil = 0; EL.last = '';
-  const ok = await elPlay(b);
-  elInfo(ok ? 'Mówi ElevenLabs (' + how + ').' : 'Nagranie przyszło, ale telefon go nie odtworzył.');
+  try { list = await elClips(c, text); } catch (e) { say('ElevenLabs nie dał nagrania (' + ((e && e.message) || e) + ').'); return; }
+  if (run !== EL.run) return;
+  if (!list) { say('Brakuje nagrania tego zdania' + (EL.last ? ' (' + EL.last + ')' : '') + ', więc mówi lektor telefonu.'); sysSpeak(text); return; }
+  const how = EL.got === had ? 'z pamięci telefonu' : 'pobrane w ' + Math.round(performance.now() - t0) + ' ms', ok = await elPlayAll(list, text, run);
+  if (run === EL.run) say(ok ? 'Mówi ElevenLabs (' + how + ').' : 'Nagranie przyszło, ale telefon go nie odtworzył.');
 }
 function elFillVoices(list, keep) {
   const sel = $('#el-voice'); sel.innerHTML = '';
@@ -4039,7 +4147,7 @@ function gridShot(tag, info) {
 function logHead() {
   const st = S.track && S.track.getSettings ? S.track.getSettings() : {};
   return ['Oko Tarczy ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '') + '  ' + new Date().toLocaleString('pl-PL'), navigator.userAgent,
-    'Kamera: ' + S.vw + '×' + S.vh + ' ' + (st.frameRate || '?') + ' kl/s, 4K ' + (S.settings.cam4k ? 'tak' : 'nie') + ', latarka ' + (S.settings.torch ? 'tak' : 'nie') + ', śledzenie ' + (S.settings.track ? 'tak' : 'nie') + ', karta graficzna ' + (G.ok ? 'tak' : (S.settings.gpu === false ? 'wyłączona' : G.failed ? 'błąd' : 'nie')) + ', lektor ' + (elCfg().on ? 'ElevenLabs' + (elActive() ? '' : ' (przerwa)') + ' z pamięci ' + EL.hit + ', pobrane ' + EL.got : 'telefon') + ', model AI ' + (S.settings.ai || 'on') + (AI.sess ? ' ' + AI.backend + (AI.n ? ' ' + Math.round(AI.ms / AI.n) + ' ms' : '') : AI.err ? ' błąd' : '') + ', siatka do drutów ' + (S.settings.snap === false ? 'wył.' : (S.snaps || 0) + '×') + (S.proc ? ', przetwarzanie ' + S.proc.pw + '×' + S.proc.ph : ''),
+    'Kamera: ' + S.vw + '×' + S.vh + ' ' + (st.frameRate || '?') + ' kl/s, 4K ' + (S.settings.cam4k ? 'tak' : 'nie') + ', latarka ' + (S.settings.torch ? 'tak' : 'nie') + ', śledzenie ' + (S.settings.track ? 'tak' : 'nie') + ', karta graficzna ' + (G.ok ? 'tak' : (S.settings.gpu === false ? 'wyłączona' : G.failed ? 'błąd' : 'nie')) + ', lektor ' + (elCfg().on ? 'ElevenLabs' + (Date.now() < EL.offUntil ? ' (przerwa)' : '') + ' z pamięci ' + EL.hit + ', pobrane ' + EL.got : 'telefon') + ', model AI ' + (S.settings.ai || 'on') + (AI.sess ? ' ' + AI.backend + (AI.n ? ' ' + Math.round(AI.ms / AI.n) + ' ms' : '') : AI.err ? ' błąd' : '') + ', siatka do drutów ' + (S.settings.snap === false ? 'wył.' : (S.snaps || 0) + '×') + (S.proc ? ', przetwarzanie ' + S.proc.pw + '×' + S.proc.ph : ''),
     'Każda linia: średnio/najdłużej w ms, ile razy na sekundę.', ''];
 }
 // Dragging: touch anywhere, the selected point follows at half speed (precise, finger never covers it).
@@ -4815,7 +4923,7 @@ function nextTurn(manual) {
   speak(turnPrompt());
 }
 
-function afterChange() { if (TB.cam) { renderGame(); return; } recordGame(); heatSync(); saveGame(); renderGame(); }
+function afterChange() { if (TB.cam) { renderGame(); return; } recordGame(); heatSync(); saveGame(); store.set('gameat', Date.now()); renderGame(); accSoon(S.game.winner != null ? 2000 : 15000); }
 
 /* ---------------- History of finished games (statistics) ---------------- */
 // A finished game is written once; Cofnij or a correction that changes the result rewrites or removes it.
@@ -4827,6 +4935,7 @@ function recordGame() {
   const at = g.rec ? hist.findIndex(r => r.id === g.rec) : -1;
   if (g.winner == null) {
     if (at >= 0) hist.splice(at, 1);
+    accDrop('gra/' + g.rec);
     g.rec = null;
   } else {
     const players = C.gameStats(g);
@@ -4855,6 +4964,9 @@ function heatEntry(g) {
 function heatArchive(e) {
   const a = heatLoad(), i = a.findIndex(x => x.id === e.id);
   if (i >= 0) a[i] = e; else a.push(e);
+  heatStore(a);
+}
+function heatStore(a) {
   let n = a.reduce((s, x) => s + x.d.length, 0);
   while (n > HEAT_MAX && a.length > 1) n -= a.shift().d.length;
   store.set('heat', a);
@@ -5582,7 +5694,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.23a';
+const APP_VERSION = '2026.12.24a';
 $('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -5618,56 +5730,306 @@ const DS = {
 };
 S.dsCount = 0; S.dsUnsent = 0;   // unsent throws: ghSync reads the whole database only when there are enough
 DS.all().then(a => { const t = a.filter(r => r.kind !== 'cal'); S.dsCount = t.length; S.dsUnsent = t.filter(r => !r.up).length; syncAiPill(); }).catch(() => {});
-/* Moving the data to the new address. The old page opens the new one (window.open keeps the opener), the new page
-   says it is ready, the old one sends every okotarczy* localStorage key (both editions: calibration, games, history,
-   heat map, settings, tokens) and the Nauka AI samples not sent yet (blobs travel as they are), only between these
-   two exact origins; the new page writes them and starts again. Sent samples stay behind: they are on GitHub already. */
-function moveTarget() { return NEW_HOME + (FRIENDS ? 'znajomi' : ''); }
-function moveInfo(t) { $('#home-move-t').innerHTML = t; }
-function moveOut() {
-  const to = new URL(NEW_HOME).origin, link = '<a href="' + moveTarget() + '">' + moveTarget().replace('https://', '') + '</a>';
-  const w = window.open(moveTarget() + '#przenies', '_blank');
-  if (!w) { moveInfo('Przeglądarka nie otworzyła nowej karty. Spróbuj jeszcze raz.'); return; }
-  moveInfo('Przenoszę…');
-  const data = (async () => {
-    const ls = {};
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^okotarczy/.test(k)) ls[k] = localStorage.getItem(k); }
-    let samples = [];
-    try { samples = (await DS.all()).filter(r => !r.up); } catch (e) {}
-    return { oko: 'dane', ls, samples, app: APP_VERSION };
-  })();
-  const t0 = setTimeout(() => moveInfo('Nowa strona nie odpowiedziała. Spróbuj jeszcze raz albo otwórz ' + link + '.'), 30000);
-  const onMsg = (e) => {
-    if (e.origin !== to || e.source !== w || !e.data) return;
-    if (e.data.oko === 'gotowy') data.then(d => w.postMessage(d, to));
-    else if (e.data.oko === 'zapisane') {
-      clearTimeout(t0); window.removeEventListener('message', onMsg);
-      store.set('moved', Date.now());
-      moveInfo('Dane przeniesione (' + e.data.n + ' wpisów, ' + rzut(e.data.m) + ' do nauki AI). Od teraz otwieraj ' + link + '.');
-      logNote('!! dane przeniesione na ' + to + ': ' + e.data.n + ' wpisów, ' + e.data.m + ' rzutów');
+/* Voice recordings and statistics in a file (2026.12.24a): a browser keeps its data to itself, so moving to another
+   browser, phone or address goes through a ZIP: dane.json (voice, tempo, finished games, heat map) and nagrania/*.mp3.
+   Loading only adds what is missing: games, settings and calibration of this page stay. The API key is never in the file. */
+async function packSave(say) {
+  say('Pakuję…');
+  try {
+    const files = [], rec = [], c = elCfg();
+    if ('caches' in window) {
+      const box = await caches.open(EL_CACHE);
+      for (const q of await box.keys()) {
+        const r = await box.match(q); if (!r) continue;
+        const f = 'nagrania/' + String(rec.length + 1).padStart(4, '0') + '.mp3';
+        files.push({ name: f, data: new Uint8Array(await r.arrayBuffer()) }); rec.push({ id: q.url, f });
+      }
     }
-  };
-  window.addEventListener('message', onMsg);
+    const history = loadHistory(), heat = heatAll().filter(e => e.d.length);
+    if (!rec.length && !history.length && !heat.length) { say('W tej przeglądarce nie ma tu żadnych nagrań ani statystyk.'); return; }
+    const dane = { oko: 'nagrania', app: APP_VERSION, el: { voice: c.voice, vname: c.vname, model: c.model }, voices: store.get('elvoices', []), rate: S.settings.rate || 1.05, rec, history, heat };
+    files.unshift({ name: 'dane.json', data: new TextEncoder().encode(JSON.stringify(dane)) });
+    const zip = makeZip(files), name = 'oko-tarczy-nagrania-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.zip';
+    download(zip, name);
+    say('Zapisany plik ' + name + ' (' + mb(zip.size) + ', w folderze Pobrane): nagrań ' + rec.length + ', skończonych gier ' + history.length + '.');
+  } catch (e) { say('Nie udało się zapisać pliku (' + ((e && e.message) || e) + ').'); }
 }
-if (MOVE.out) {
+// Reads back a ZIP written by makeZip (stored, no compression).
+function readZip(u8) {
+  const v = new DataView(u8.buffer, u8.byteOffset, u8.length), dec = new TextDecoder(), out = new Map();
+  let e = u8.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('to nie jest cały plik ZIP');
+  let p = v.getUint32(e + 16, true);
+  for (let i = v.getUint16(e + 10, true); i > 0; i--) {
+    if (v.getUint32(p, true) !== 0x02014b50 || v.getUint16(p + 10, true) !== 0) throw new Error('inny rodzaj pliku ZIP');
+    const n = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
+    const from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
+    out.set(dec.decode(u8.subarray(p + 46, p + 46 + nl)), u8.subarray(from, from + n));
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return out;
+}
+async function packLoad(file, say) {
+  say('Wczytuję…');
+  try {
+    const z = readZip(new Uint8Array(await file.arrayBuffer())), j = z.get('dane.json'), d = j ? JSON.parse(new TextDecoder().decode(j)) : null;
+    if (!d || d.oko !== 'nagrania') throw new Error('to nie jest plik z nagraniami z Oka Tarczy');
+    const list = (a) => Array.isArray(a) ? a : [], c = elCfg(), box = await caches.open(EL_CACHE);
+    const have = new Set((await box.keys()).map(q => q.url)), mine = poolHas(c) || Array.from((await elIndex()).keys()).some(k => k.startsWith(elKey(c, '')));
+    let added = 0;
+    for (const r of list(d.rec)) {
+      const data = z.get(r.f);
+      if (!data || !data.length || have.has(r.id) || !/^https:\/\/lektor\.invalid\//.test(r.id)) continue;
+      await box.put(r.id, new Response(new Blob([data], { type: 'audio/mpeg' }), { headers: { 'Content-Type': 'audio/mpeg' } })); added++;
+    }
+    EL.idx = null;
+    // A recording belongs to one voice and quality. Take these from the file unless this page has recordings of its own voice.
+    let note = '';
+    const el = d.el || {}, rate = +d.rate || 1.05, same = el.voice === c.voice && el.model === c.model;
+    if (el.voice && list(d.rec).length && !same) {
+      if (!mine) {
+        elSave({ on: true, voice: el.voice, vname: el.vname || '', model: el.model });
+        if (!store.get('elvoices', []).length) store.set('elvoices', list(d.voices));
+        S.settings.rate = rate; saveSettings();
+        note = ' Ustawiony głos ' + (el.vname || 'z pliku') + ', tempo ' + rate.toFixed(2) + ', takie jak w nagraniach.';
+      } else note = ' Nagrania z pliku są dla głosu ' + (el.vname || el.voice) + '; zagrają po jego wybraniu.';
+    }
+    const hist = loadHistory(), ids = new Set(hist.map(r => r.id)), games = list(d.history).filter(r => r && r.id && !ids.has(r.id));
+    if (games.length) store.set('history', hist.concat(games).sort((a, b) => a.t - b.t).slice(-1000));
+    const known = new Set(heatAll().map(e => e.id)), heat = list(d.heat).filter(e => e && e.id && Array.isArray(e.d) && !known.has(e.id));
+    if (heat.length) heatStore(heatLoad().concat(heat).sort((a, b) => (a.t || 0) - (b.t || 0)));
+    logNote('!! z pliku: nagrań ' + added + ', gier ' + games.length + ', gier na mapie ' + heat.length);
+    elForm();
+    say('Wczytane: nowych nagrań ' + added + ' (z ' + list(d.rec).length + '), skończonych gier ' + games.length + '.' + note);
+  } catch (e) { say('Nie udało się wczytać pliku (' + ((e && e.message) || e) + ').'); }
+}
+/* ---------------- The player's data on the account (2026.12.24a) ----------------
+   Finished games, the heat map, preferences and the last game are kept on the account too, so they are the same in every
+   browser and phone after logging in; this browser keeps its own copy and works offline. Entries: gra/<id>, mapa/<id>,
+   'ust' (preferences), 'teraz' (last game), each with the time of its change; an older one never replaces a newer one.
+   sync = { n: last server number seen, h: entry -> checksum at the last exchange, del: deleted entries, wipe: history cleared }.
+   Calibration, camera options, tokens and API keys stay in this browser only. */
+const ACC = { on: location.origin !== OLD_ORIGIN && /^http/.test(location.protocol), busy: false, again: false, timer: 0, due: 0, at: 0, err: '', seen: {} };
+const ACC_SET = ['autoNext', 'coVoice', 'sayEach', 'fun', 'rate', 'ai', 'grid', 'snap'];
+const accState = () => Object.assign({ n: 0, h: {}, del: [], wipe: 0 }, store.get('sync', {}));
+const accHash = (t) => crc32(new TextEncoder().encode(t)).toString(36);
+const accAllowed = () => ACC.on && S.settings.acc !== false && !TB.cam && !TB.viewer;
+function accSoon(ms) {
+  if (!accAllowed()) return;
+  const due = Date.now() + ms;
+  if (ACC.timer && ACC.due <= due) return;
+  clearTimeout(ACC.timer); ACC.due = due; ACC.timer = setTimeout(() => { ACC.timer = 0; accSync(); }, ms);
+}
+function accDrop(k) { const st = accState(); if (!st.del.includes(k)) st.del.push(k); store.set('sync', st); accSoon(2000); }
+function accPrefs() {
+  const set = {}, saved = store.get('settings', {}) || {}, c = elCfg(), v = { set };
+  ACC_SET.forEach(k => { if (saved[k] !== undefined) set[k] = saved[k]; });
+  if (c.voice) v.el = { on: c.on, voice: c.voice, vname: c.vname, model: c.model };
+  if (store.get('newgame', null)) v.ng = store.get('newgame', null);
+  return v;
+}
+// Everything this browser would keep on the account: entry -> { v: text, t: time }. Unchanged lists are skipped (`all` = no skipping).
+function accLocal(all) {
+  const out = new Map(), raw = (k) => localStorage.getItem(KEY + k) || '';
+  if (all || raw('history') !== ACC.seen.history) for (const r of loadHistory()) if (r.id) out.set('gra/' + r.id, { v: JSON.stringify(r), t: r.t || 1 });
+  if (all || raw('heat') !== ACC.seen.heat) for (const e of heatLoad()) if (e.id) out.set('mapa/' + e.id, { v: JSON.stringify(e), t: e.t || 1 });
+  const now = store.get('heatnow', null), g = S.game;
+  if (now && now.id) out.set('mapa/' + now.id, { v: JSON.stringify(now), t: now.t || 1 });
+  const p = accPrefs();
+  if (Object.keys(p.set).length || p.el || p.ng) out.set('ust', { v: JSON.stringify(p), t: 0 });   // t 0: at the first exchange the account's own preferences win
+  if (g && (g.turns.length || g.cur.darts.length)) out.set('teraz', { v: JSON.stringify(gameForStore()), t: store.get('gameat', 0) || g.ht || 0 });
+  return out;
+}
+async function accSync() {
+  if (!accAllowed()) return;
+  if (ACC.busy) { ACC.again = true; return; }
+  ACC.busy = true;
+  try {
+    for (let round = 0, more = true; more && round < 40; round++) {
+      const st = accState(), wipe = st.wipe, del = st.del.slice(), sent = {}, wpisy = del.map(k => ({ k, t: Date.now(), v: null }));
+      const seen = { history: localStorage.getItem(KEY + 'history') || '', heat: localStorage.getItem(KEY + 'heat') || '' };
+      let size = 0, cut = false;
+      for (const [k, x] of accLocal(!!wipe)) {
+        const h = accHash(x.v), known = wipe && k.includes('/') ? undefined : st.h[k];
+        if (known === h || del.includes(k)) continue;
+        if (size > 1.2e6) { cut = true; break; }
+        wpisy.push({ k, t: k === 'teraz' ? x.t : known || wipe ? Date.now() : x.t, v: x.v }); sent[k] = h; size += x.v.length;
+      }
+      const r = await fetch('/api/dane', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ od: st.n, czysc: wipe ? ['gra/', 'mapa/'] : [], wpisy }), cache: 'no-store', credentials: 'same-origin' });
+      if (r.status === 404 || r.status === 405) { ACC.on = false; accInfo(); return; }   // this page has no accounts
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.tekst || 'błąd ' + r.status);
+      accTake(d, { wipe, del, sent });
+      if (!cut) ACC.seen = seen;
+      more = cut || d.wiecej;
+    }
+    ACC.at = Date.now(); ACC.err = '';
+  } catch (e) { ACC.err = (e && e.message) || String(e); accSoon(120e3); }
+  finally { ACC.busy = false; accInfo(); }
+  if (ACC.again) { ACC.again = false; accSoon(2000); }
+}
+// Writes what came from the account; something changed here in the meantime stays and goes out next time.
+function accTake(d, mine) {
+  const st = accState(), here = accLocal(true), games = new Map(), maps = new Map(), refused = new Set(d.odrzucone || []);
+  if (mine.wipe && st.wipe === mine.wipe) { st.wipe = 0; for (const k in st.h) if (k.includes('/')) delete st.h[k]; }
+  st.del = st.del.filter(k => !mine.del.includes(k)); mine.del.forEach(k => { delete st.h[k]; });
+  for (const k in mine.sent) if (!refused.has(k)) st.h[k] = mine.sent[k];
+  st.n = d.n;
+  let prefs = null, game = null;
+  for (const w of d.wpisy || []) {
+    const x = here.get(w.k), h = x && accHash(x.v), changed = x && st.h[w.k] !== h && mine.sent[w.k] !== h;
+    if (changed || st.del.includes(w.k) || (st.wipe && w.k.includes('/'))) continue;
+    let v = null; try { v = w.v === null ? null : JSON.parse(w.v); } catch (e) { continue; }
+    if (w.k === 'teraz') {
+      if (v && S.mode === 'home' && v.players && v.cur) { game = { v, t: w.t }; st.h.teraz = accHash(w.v); }
+      else if (x) st.h.teraz = h;   // a game is on: the other one waits, this one goes out with its next change
+      continue;
+    }
+    if (w.k === 'ust') { if (v) { prefs = v; st.h.ust = accHash(w.v); } continue; }
+    (w.k[0] === 'g' ? games : maps).set(w.k.slice(w.k.indexOf('/') + 1), v);
+    if (v) st.h[w.k] = accHash(w.v); else delete st.h[w.k];
+  }
+  store.set('sync', st);
+  const merge = (list, m) => list.filter(r => !m.has(r.id)).concat(Array.from(m.values()).filter(Boolean)).sort((a, b) => (a.t || 0) - (b.t || 0));
+  if (games.size) store.set('history', merge(loadHistory(), games).slice(-1000));
+  if (maps.size) { const cur = store.get('heatnow', null); if (cur) maps.delete(cur.id); if (maps.size) heatStore(merge(heatLoad(), maps)); }
+  if (prefs) {
+    Object.assign(S.settings, prefs.set || {}); store.set('settings', S.settings);
+    if (prefs.el && prefs.el.voice) store.set('eleven', Object.assign(elCfg(), prefs.el));
+    if (prefs.ng) { store.set('newgame', prefs.ng); ng = Object.assign(ng, prefs.ng); }
+    if (!$('#sh-set').hidden) elForm();
+    poolFill();
+  }
+  if (game) { S.game = game.v; store.set('game', game.v); store.set('gameat', game.t); heatSync(); renderHome(); }
+  if ((games.size || maps.size) && !$('#sh-stats').hidden) openStats();
+}
+function accInfo() {
+  $('#acc-group').hidden = !ACC.on;
+  const z = (n) => String(n).padStart(2, '0'), t = new Date(ACC.at);
+  $('#acc-info').textContent = S.settings.acc === false ? 'Wyłączone: dane zostają tylko w tej przeglądarce.'
+    : (ACC.at ? 'Zapisane na koncie o ' + z(t.getHours()) + ':' + z(t.getMinutes()) + ', skończone gry: ' + loadHistory().length + '.' : 'Jeszcze niezapisane.') + (ACC.err ? ' Ostatnia próba nie wyszła (' + ACC.err + '), następna za chwilę.' : '');
+}
+
+/* ---------------- ElevenLabs voices from the server (2026.12.24a) ----------------
+   The owner's API key lives only on the server; it records each piece once and every account plays the same recording.
+   Here: the list of voices, missing pieces on demand (poolTake) and the rest downloaded in the background (poolFill). */
+const POOL = { list: [], admin: false, tempo: '1.05', key: false, plan: null, filling: false };
+const poolHas = (c) => POOL.list.some(v => v.g === c.voice && v.m === c.model && v.ile > 0);
+async function poolAsk(path, body) {
+  const r = await fetch('/api/nagrania' + path, Object.assign({ cache: 'no-store', credentials: 'same-origin' }, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}));
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.tekst || 'błąd ' + r.status); }
+  return r;
+}
+const poolSet = (d) => { POOL.list = d.glosy || []; POOL.admin = !!d.admin; POOL.tempo = d.tempo || POOL.tempo; if (d.admin) { POOL.key = !!d.klucz; POOL.plan = d.plan || null; } };
+async function poolLoad() {
+  if (!ACC.on) return;
+  try { poolSet(await (await poolAsk('')).json()); } catch (e) { /* no network or no accounts: remembered recordings still play */ }
+}
+// Pieces from the server, kept in the phone; `ready` = only those already recorded.
+async function poolTake(c, parts, ready) {
+  const u8 = new Uint8Array(await (await poolAsk('/mow', { g: c.voice, m: c.model, n: parts, gotowe: !!ready })).arrayBuffer()), n = new DataView(u8.buffer).getUint32(0, true);
+  const h = JSON.parse(new TextDecoder().decode(u8.subarray(4, 4 + n))), out = [];
+  let p = 4 + n;
+  for (const x of h.n) { const b = new Blob([u8.slice(p, p + x.len)], { type: 'audio/mpeg' }); p += x.len; await elKeep(c, x.t, h.tempo, b); out.push({ t: x.t, b, s: +h.tempo }); }
+  if (h.blad && !ready) { EL.last = 'serwer nie nagrał brakującego zdania (' + (h.blad === 'limit' ? 'miesięczny limit konta' : h.blad === 'tekst' ? 'nieznane słowa' : h.blad) + ')'; logNote('!! lektor: ' + EL.last); }
+  return out;
+}
+const pause = (ms) => new Promise(r => setTimeout(r, ms));
+async function poolFill() {
+  const c = elCfg(), net = navigator.connection || {};
+  if (POOL.filling || !c.on || !poolHas(c) || net.type === 'cellular' || net.saveData) return;
+  POOL.filling = true;
+  try {
+    const have = await elIndex(), all = (await (await poolAsk('/lista?g=' + encodeURIComponent(c.voice) + '&m=' + c.model)).json()).lista, miss = all.filter(t => !have.has(elKey(c, t)));
+    for (let i = 0; i < miss.length; i += 60) {
+      while (S.mode === 'game') await pause(5000);   // not while the camera is counting; a missing piece is fetched when it is needed
+      if (elCfg().voice !== c.voice || elCfg().model !== c.model) break;
+      await poolTake(c, miss.slice(i, i + 60).map(t => ({ t })), true); await pause(300);
+    }
+  } catch (e) { /* next start tries again */ } finally { POOL.filling = false; }
+}
+
+/* Menu: who reads the scores. */
+function lekShow(msg) {
+  const host = $('#lek-list'), c = elCfg(), own = c.voice && !poolHas(c) && (c.key || c.on);
+  host.innerHTML = '';
+  const add = (on, name, small, pick) => {
+    const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.className = 'lek'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(!!on));
+    b.append(name, s); s.textContent = small; b.addEventListener('click', pick); host.appendChild(b);
+  };
+  const choose = (o) => { elSave(o); S.settings.voice = true; saveSettings(); syncVoice(); lekShow('Włączam…'); };
+  add(!c.on || !c.voice, 'Lektor telefonu', 'Działa zawsze, także bez internetu', () => { choose({ on: false }); elStop(); lekShow('Mówi lektor telefonu.'); sysSpeak(sayNums('Potrójne 20. 180!')); });
+  const voice = (g, m, name, small) => add(c.on && c.voice === g && c.model === m, name, small, () => { choose({ on: true, voice: g, model: m, vname: name }); elListen(lekShow); poolFill(); });
+  POOL.list.filter(v => v.ile > 0).forEach(v => voice(v.g, v.m, v.nazwa, 'ElevenLabs' + (POOL.list.some(x => x.g === v.g && x.m !== v.m) ? (/flash/.test(v.m) ? ', szybki' : ', najlepsza jakość') : '') + (v.jawny ? '' : ' · tylko Ty go widzisz')));
+  if (own) voice(c.voice, c.model, c.vname || 'Głos ElevenLabs', c.key ? 'ElevenLabs, Twój własny klucz' : 'ElevenLabs, tylko nagrania zapamiętane w telefonie');
+  $('#lek-info').textContent = msg || (POOL.list.some(v => v.ile > 0) ? 'Stuknij, żeby wybrać i posłuchać.' : '');
+}
+async function openLek() {
+  lekShow(); openSheet('#sh-lek');
+  const was = JSON.stringify(POOL.list);
+  await poolLoad();
+  if (JSON.stringify(POOL.list) !== was) lekShow();   // no needless redraw: it could swallow a tap or a message
+}
+
+/* The owner's part: key, voice, recording in advance, sharing. */
+const PL = { run: false, ask: '', voices: [] };
+const plPick = () => ({ g: $('#pl-voice').value, m: $('#pl-model').value });
+const plRow = () => { const x = plPick(); return POOL.list.find(v => v.g === x.g && v.m === x.m); };
+const plName = () => { const x = plPick(), v = PL.voices.find(o => o.g === x.g) || plRow(); return v ? v.nazwa : ''; };
+function plShow(msg) {
+  $('#pl-group').hidden = !POOL.admin;
+  if (!POOL.admin) return;
+  const sel = $('#pl-voice'), keep = sel.value, all = new Map(PL.voices.concat(POOL.list).map(v => [v.g, v.nazwa]));
+  sel.innerHTML = '';
+  all.forEach((n, g) => { const o = document.createElement('option'); o.value = g; o.textContent = n; sel.appendChild(o); });
+  if (all.has(keep)) sel.value = keep; else if (POOL.list[0]) { sel.value = POOL.list[0].g; $('#pl-model').value = POOL.list[0].m; }
+  const row = plRow(), p = POOL.plan;
+  $('#pl-share').checked = !!(row && row.jawny); $('#pl-share').disabled = !row;
+  $('#pl-rec').textContent = PL.run ? 'Zatrzymaj nagrywanie' : PL.ask && PL.ask === JSON.stringify(plPick()) ? 'Tak, nagraj' : 'Nagraj typowe zdania';
+  $('#pl-info').textContent = (msg ? msg + ' ' : '') + (!POOL.key ? 'Na serwerze nie ma jeszcze klucza.' : 'Klucz jest na serwerze.' + (p ? ' Plan ElevenLabs: ' + p.plan + (p.platny ? '' : ' (darmowy, więc serwer nic nie nagra)') + ', wykorzystane ' + p.uzyte + ' z ' + p.limit + ' kredytów.' : '')) + (row ? ' Nagrane zdania tego głosu: ' + row.ile + '.' : '');
+}
+async function plDo(f) { try { await f(); } catch (e) { plShow('Nie wyszło (' + ((e && e.message) || e) + ').'); } }
+const plVoices = async () => { const d = await (await poolAsk('/glosy')).json(); PL.voices = d.glosy; POOL.plan = d.plan; };
+async function plOpen() { await poolLoad(); plShow(); if (POOL.admin && POOL.key && !PL.voices.length) plDo(async () => { await plVoices(); plShow(); }); }
+const plMissing = async (x) => {
+  const have = new Set(plRow() ? (await (await poolAsk('/lista?g=' + encodeURIComponent(x.g) + '&m=' + x.m)).json()).lista : []);
+  return elTypical().filter(t => !have.has(t));
+};
+const plChars = (a) => a.reduce((n, t) => n + t.length + (/[!?.…]$/.test(t) ? 0 : 1), 0);   // the server adds a full stop
+async function plRecord() {
+  if (PL.run) { PL.run = false; return; }
+  const x = plPick(), id = JSON.stringify(x);
+  if (!x.g) { plShow('Najpierw zapisz klucz i wybierz głos.'); return; }
+  const miss = await plMissing(x), chars = plChars(miss), cost = Math.ceil(chars * (/flash/.test(x.m) ? 0.5 : 1));
+  if (!miss.length) { PL.ask = ''; plShow('Wszystkie typowe zdania tego głosu są już nagrane.'); return; }
+  if (PL.ask !== id) { PL.ask = id; plShow('Do nagrania: ' + miss.length + ' krótkich zdań, ' + chars + ' znaków, czyli ok. ' + cost + ' kredytów. Stuknij „Tak, nagraj”, żeby zacząć.'); return; }
+  PL.ask = ''; PL.run = true;
+  let msg = 'Gotowe, wszystkie typowe zdania są nagrane.';
+  try {
+    const old = plRow();
+    poolSet(await (await poolAsk('/glos', Object.assign({ nazwa: plName(), jawny: !!(old && old.jawny) }, x))).json());
+    for (let i = 0; i < miss.length; i += 15) {
+      if (!PL.run) { msg = 'Zatrzymane. Można dokończyć później, nagrane zdania zostają.'; break; }
+      plShow('Nagrywam ' + i + ' z ' + miss.length + '… Nie zamykaj strony.');
+      const d = await (await poolAsk('/nagraj', Object.assign({ t: miss.slice(i, i + 15) }, x))).json();
+      if (d.plan) POOL.plan = d.plan;
+      if (d.blad) throw new Error(d.blad);
+    }
+  } catch (e) { msg = 'Przerwane (' + ((e && e.message) || e) + '). Nagrane zdania zostają, można dokończyć później.'; }
+  PL.run = false; await poolLoad(); plShow(msg);
+}
+if (ACC.on) {
+  setTimeout(() => { accSync(); poolLoad().then(poolFill); }, 600);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) accSync(); else accSoon(1000); });
+  window.addEventListener('online', () => accSoon(1000));
+}
+
+if (location.origin === OLD_ORIGIN) {
+  const home = NEW_HOME + (FRIENDS ? 'znajomi' : ''), say = (t) => { $('#home-move-t').textContent = t; };
   $('#home-move').hidden = false;
-  moveInfo(store.get('moved', 0) ? 'Dane są już przeniesione. Otwieraj <a href="' + moveTarget() + '">' + moveTarget().replace('https://', '') + '</a>.'
-    : 'Przenieś tam kalibrację, gry, statystyki i ustawienia jednym stuknięciem. Ten adres niedługo przestanie działać.');
-  $('#home-move-go').addEventListener('click', moveOut);
-}
-if (location.hash === '#przenies' && window.opener && location.origin !== OLD_ORIGIN) {
-  const onMsg = async (e) => {
-    if (e.origin !== OLD_ORIGIN || e.source !== window.opener || !e.data || e.data.oko !== 'dane') return;
-    window.removeEventListener('message', onMsg);
-    MOVE.in = true;
-    let n = 0, m = 0;
-    for (const k in e.data.ls) if (/^okotarczy/.test(k)) { try { localStorage.setItem(k, e.data.ls[k]); n++; } catch (x) {} }
-    for (const r of e.data.samples || []) { try { await DS.put(r); m++; } catch (x) {} }
-    try { window.opener.postMessage({ oko: 'zapisane', n, m }, OLD_ORIGIN); } catch (x) {}
-    location.replace(location.pathname + location.search);   // start again with the moved data
-  };
-  window.addEventListener('message', onMsg);
-  window.opener.postMessage({ oko: 'gotowy' }, OLD_ORIGIN);
+  $('#home-move-t').innerHTML = 'Otwieraj <a href="' + home + '">' + home.replace('https://', '') + '</a>, bo ten niedługo zniknie. Nagrania lektora i statystyki przeniesie plik: zapisz go tutaj, a na nowej stronie wczytaj w Ustawieniach, część „Lektor ElevenLabs”.';
+  $('#home-move-go').addEventListener('click', () => packSave(say));
 }
 
 function procSnap() { const P = S.proc; return P ? { x: P.x, y: P.y, s: P.s, w: P.pw, h: P.ph, Hp: P.Hp.slice() } : null; }
@@ -6101,6 +6463,7 @@ $('#sh-menu').addEventListener('click', async (e) => {
     selectPoint(0); showScreen('cal'); autoCalSoon();
   }
   else if (act === 'settings') openSettings();
+  else if (act === 'lektor') openLek();
   else if (act === 'cam') { S.camHidden = !S.camHidden; showScreen('game'); }
   else if (act === 'full') { try { await document.documentElement.requestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock(screen.orientation.type).catch(() => {}); } catch (err) { toast('Pełny ekran niedostępny.'); } }
   else if (act === 'intro') showScreen('intro');
@@ -6183,8 +6546,8 @@ function openStats() {
 $('#stats-who').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; statsWho = b.dataset.v; syncSeg('#stats-who', statsWho); renderStats(loadHistory()); });
 $('#stats-close').addEventListener('click', () => closeSheet('#sh-stats'));
 $('#stats-clear').addEventListener('click', () => {
-  if (!confirm('Usunąć całą historię gier i statystyki? Tego nie da się cofnąć.')) return;
-  store.set('history', []); store.set('heat', []); store.set('heatnow', null); heatLast = null; S.game.rec = null; saveGame(); openStats();
+  if (!confirm('Usunąć całą historię gier i statystyki' + (accAllowed() ? ', także z konta' : '') + '? Tego nie da się cofnąć.')) return;
+  store.set('history', []); store.set('heat', []); store.set('heatnow', null); heatLast = null; S.game.rec = null; saveGame(); store.set('sync', Object.assign(accState(), { wipe: Date.now(), del: [] })); accSoon(500); openStats();
 });
 const tile = (label, value) => `<div class="st-tile"><small>${label}</small><b>${value}</b></div>`;
 const dateOf = (t) => { const d = new Date(t), z = (n) => String(n).padStart(2, '0'); return z(d.getDate()) + '.' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); };
@@ -6433,12 +6796,16 @@ $('#stats-body').addEventListener('click', (e) => {
 });
 
 // Settings
+function elForm() {
+  const c = elCfg();
+  $('#el-on').checked = c.on; $('#el-key').value = c.key; $('#el-model').value = c.model; elFillVoices(store.get('elvoices', []) || [], c.voice);
+  $('#opt-rate').value = S.settings.rate || 1.05; $('#opt-rate-v').textContent = (+(S.settings.rate || 1.05)).toFixed(2);
+}
 function openSettings() {
   $('#opt-thr').value = S.settings.thr; $('#opt-thr-v').textContent = S.settings.thr;
   $('#opt-shadow').checked = S.settings.shadows; $('#opt-auto').checked = S.settings.autoNext; $('#opt-covoice').checked = S.settings.coVoice !== false; $('#opt-sayeach').checked = S.settings.sayEach !== false;
   $('#opt-fun').checked = !!S.settings.fun; fillVoices();
-  { const c = elCfg(); $('#el-on').checked = c.on; $('#el-key').value = c.key; $('#el-model').value = c.model; elFillVoices(store.get('elvoices', []) || [], c.voice); elInfo(); }
-  $('#opt-rate').value = S.settings.rate || 1.05; $('#opt-rate-v').textContent = (+(S.settings.rate || 1.05)).toFixed(2);
+  elForm(); elInfo(); $('#acc-on').checked = S.settings.acc !== false; accInfo(); plOpen();
   $('#opt-torch').checked = !!S.settings.torch; $('#torch-info').textContent = '';
   $('#opt-lock').checked = S.settings.lock; $('#opt-mask').checked = S.settings.mask; $('#opt-diag').checked = S.settings.diag; $('#opt-grid').checked = S.settings.grid !== false;
   $('#opt-off').textContent = S.point.mm.toFixed(1) + ' mm' + (S.point.samples.length ? ' (' + S.point.samples.length + ' popr.)' : '');
@@ -6455,7 +6822,7 @@ function openSettings() {
   { const c = ghCfg(); $('#gh-on').checked = c.on; $('#gh-cell').checked = c.cell; $('#gh-token').value = c.token; $('#gh-repo').value = c.repo; ghInfo(); }
   openSheet('#sh-set');
 }
-const saveSettings = () => store.set('settings', S.settings);
+const saveSettings = () => { store.set('settings', S.settings); accSoon(3000); };
 $('#opt-thr').addEventListener('input', (e) => { S.settings.thr = +e.target.value; $('#opt-thr-v').textContent = e.target.value; if (S.det) S.det.thr = S.settings.thr; saveSettings(); });
 $('#opt-shadow').addEventListener('change', (e) => { S.settings.shadows = e.target.checked; if (S.det) S.det.shadows = e.target.checked; saveSettings(); });
 $('#opt-auto').addEventListener('change', (e) => { S.settings.autoNext = e.target.checked; saveSettings(); });
@@ -6473,7 +6840,24 @@ $('#el-voice').addEventListener('change', (e) => { const o = e.target.selectedOp
 $('#el-model').addEventListener('change', (e) => { elSave({ model: e.target.value }); elInfo(); });
 $('#el-test').addEventListener('click', () => { elSave({ key: $('#el-key').value.trim() }); elTest(); });
 $('#el-listen').addEventListener('click', elListen);
-$('#el-clear').addEventListener('click', async () => { EL.mem.clear(); try { await caches.delete(EL_CACHE); } catch (e) {} elInfo('Usunięte.'); });
+$('#acc-on').addEventListener('change', (e) => { S.settings.acc = e.target.checked; saveSettings(); accInfo(); if (e.target.checked) accSync(); });
+$('#lek-more').addEventListener('click', () => { closeSheet('#sh-lek'); openSettings(); });
+$('#lek-close').addEventListener('click', () => closeSheet('#sh-lek'));
+$('#home-lek').addEventListener('click', openLek);
+$('#pl-key-save').addEventListener('click', () => plDo(async () => {
+  const k = $('#pl-key').value.trim(); plShow('Sprawdzam…');
+  const d = await (await poolAsk('/klucz', { klucz: k })).json(); $('#pl-key').value = '';
+  POOL.key = d.klucz; POOL.plan = d.plan; PL.voices = []; if (d.klucz) await plVoices();
+  plShow(d.klucz ? 'Klucz działa.' : 'Klucz usunięty z serwera.');
+}));
+$('#pl-voice').addEventListener('change', () => { PL.ask = ''; plShow(); });
+$('#pl-model').addEventListener('change', () => { PL.ask = ''; plShow(); });
+$('#pl-rec').addEventListener('click', () => plDo(plRecord));
+$('#pl-share').addEventListener('change', (e) => plDo(async () => { poolSet(await (await poolAsk('/glos', Object.assign({ nazwa: plName(), jawny: e.target.checked }, plPick()))).json()); plShow(e.target.checked ? 'Gracze widzą ten głos w wyborze lektora.' : 'Głos widzisz tylko Ty.'); }));
+$('#pack-save').addEventListener('click', () => packSave(elInfo));
+$('#pack-load').addEventListener('click', () => $('#pack-file').click());
+$('#pack-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) packLoad(f, elInfo); });
+$('#el-clear').addEventListener('click', async () => { EL.mem.clear(); EL.idx = null; try { await caches.delete(EL_CACHE); } catch (e) {} elInfo('Usunięte z telefonu.' + (poolHas(elCfg()) ? ' Nagrania z serwera wrócą same.' : '')); });
 $('#opt-mask').addEventListener('change', (e) => { S.settings.mask = e.target.checked; S.maskImg = null; saveSettings(); });
 $('#opt-diag').addEventListener('change', (e) => { S.settings.diag = e.target.checked; saveSettings(); });
 $('#opt-grid').addEventListener('change', (e) => { S.settings.grid = e.target.checked; saveSettings(); });
