@@ -1,4 +1,4 @@
-# Serwer kont i połączenia z drugim telefonem (Cloudflare Worker z Durable Objects, plan darmowy).
+# Serwer kont, danych graczy, nagrań lektora i połączenia z drugim telefonem (Cloudflare Worker z Durable Objects, plan darmowy).
 # Nie ma własnego adresu: używa go tylko strona oko-tarczy (functions/_middleware.js).
 name = "oko-serwer"
 main = "serwer.js"
@@ -14,6 +14,18 @@ class_name = "Konta"
 name = "PRZEKAZ"
 class_name = "Przekaz"
 
+[[durable_objects.bindings]]
+name = "DANE"
+class_name = "Dane"
+
+[[durable_objects.bindings]]
+name = "NAGRANIA"
+class_name = "Nagrania"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Konta", "Przekaz"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Dane", "Nagrania"]

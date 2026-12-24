@@ -1,4 +1,5 @@
-// Serwer Oko Tarczy: konta, urządzenia i sesje (Konta) oraz przekazywanie wiadomości drugiego telefonu (Przekaz).
+// Serwer Oko Tarczy: konta, urządzenia i sesje (Konta), dane graczy (Dane), wspólne nagrania lektora (Nagrania)
+// i przekazywanie wiadomości drugiego telefonu (Przekaz).
 // Cloudflare Worker bez własnego adresu; wywołuje go tylko strażnik strony (functions/_middleware.js).
 import { DurableObject } from 'cloudflare:workers';
 
@@ -246,7 +247,7 @@ export class Konta extends DurableObject {
     this.sql.exec('DELETE FROM sesje WHERE urz = ?', id);
     this.sql.exec('DELETE FROM urzadzenia WHERE id = ?', id);
   }
-  usun(d, s) {
+  async usun(d, s) {
     const id = String(d.id);
     if (id === s.konto) return blad(400, 'siebie', 'Nie możesz usunąć własnego konta.');
     this.ctx.storage.transactionSync(() => {
@@ -254,6 +255,7 @@ export class Konta extends DurableObject {
       this.sql.exec('DELETE FROM urzadzenia WHERE konto = ?', id);
       this.sql.exec('DELETE FROM konta WHERE id = ?', id);
     });
+    await this.env.DANE.get(this.env.DANE.idFromName(id)).skasuj();
     return ok();
   }
 }
@@ -280,6 +282,235 @@ export class Przekaz extends DurableObject {
   }
   webSocketClose(ws, kod) { try { ws.close(kod === 1005 || kod === 1006 ? 1000 : kod); } catch (e) { /* już zamknięte */ } }
   webSocketError(ws) { try { ws.close(1011); } catch (e) { /* już zamknięte */ } }
+}
+
+// Dane gracza: skończone gry (gra/<id>), mapa trafień (mapa/<id>), ustawienia (ust) i ostatnia gra (teraz). Jeden obiekt na konto.
+// Każdy wpis ma czas zmiany t (z telefonu) i numer n (kolejność na serwerze): telefon pyta tylko o wpisy nowsze niż ostatnio widziane.
+// v = null oznacza skasowany; taki wpis zostaje, żeby drugi telefon też go skasował.
+const WPIS = /^(gra|mapa)\/[a-z0-9]{1,40}$|^ust$|^teraz$/, WPIS_MAX = 300e3, PORCJA = 1.5e6, KONTO_MAX = 30e6;
+const odp = (kod, dane) => new Response(JSON.stringify(dane), { status: kod, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+export class Dane extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.tabele();
+  }
+  tabele() {
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS wpisy(k TEXT PRIMARY KEY, t INTEGER NOT NULL, n INTEGER NOT NULL, v TEXT);
+      CREATE UNIQUE INDEX IF NOT EXISTS wpisy_n ON wpisy(n);`);
+  }
+  async skasuj() { await this.ctx.storage.deleteAll(); this.tabele(); }
+  // Jedna wymiana w obie strony: { od, czysc: [początki nazw], wpisy: [{ k, t, v }] } -> { n, wpisy: [{ k, t, v }], odrzucone: [k], wiecej }.
+  async fetch(req) {
+    let d; try { d = await req.json(); } catch (e) { return odp(400, { blad: 'json' }); }
+    const od = Math.max(0, Math.floor(+d.od) || 0), czysc = (Array.isArray(d.czysc) ? d.czysc : []).filter(x => x === 'gra/' || x === 'mapa/');
+    const nowe = (Array.isArray(d.wpisy) ? d.wpisy : []).slice(0, 3000);
+    if (nowe.some(w => !w || !WPIS.test(w.k) || !Number.isFinite(w.t) || !(w.v === null || (typeof w.v === 'string' && w.v.length <= WPIS_MAX)))) return odp(400, { blad: 'wpis' });
+    if (this.sql.databaseSize > KONTO_MAX && nowe.some(w => w.v !== null)) return odp(413, { blad: 'pelne', tekst: 'Na koncie nie ma już miejsca.' });
+    return odp(200, this.ctx.storage.transactionSync(() => {
+      const zmiany = []; let bajty = 0, wiecej = false, n = od;
+      for (const w of this.sql.exec('SELECT k, t, n, v FROM wpisy WHERE n > ? ORDER BY n', od)) {
+        if (bajty > PORCJA) { wiecej = true; break; }
+        n = w.n;
+        if (w.v === null && !od) continue;   // nowy telefon nie musi wiedzieć, co skasowano wcześniej
+        zmiany.push(w); bajty += w.k.length + 30 + (w.v ? w.v.length : 0);
+      }
+      let max = this.sql.exec('SELECT MAX(n) AS n FROM wpisy').one().n || 0;
+      const moje = new Set(), odrzucone = [], teraz = Date.now();
+      for (const p of czysc) for (const w of this.sql.exec('SELECT k FROM wpisy WHERE k > ? AND k < ? AND v IS NOT NULL', p, p + '~').toArray()) {
+        this.sql.exec('UPDATE wpisy SET v = NULL, t = ?, n = ? WHERE k = ?', teraz, ++max, w.k); moje.add(w.k);
+      }
+      for (const w of nowe) {
+        const t = Math.min(Math.floor(w.t), teraz + 60e3), jest = this.sql.exec('SELECT t, n, v FROM wpisy WHERE k = ?', w.k).toArray()[0];
+        // Starsze nie nadpisuje nowszego, o którym ten telefon jeszcze nie wiedział.
+        if (jest && !moje.has(w.k) && jest.v !== w.v && (jest.n > od ? jest.t >= t : w.k === 'teraz' && jest.t > t)) {
+          odrzucone.push(w.k);
+          if (!zmiany.some(z => z.k === w.k)) zmiany.push({ k: w.k, t: jest.t, v: jest.v });
+          continue;
+        }
+        moje.add(w.k);
+        if (jest && jest.v === w.v) continue;
+        if (!jest && w.v === null) continue;
+        this.sql.exec('INSERT INTO wpisy VALUES(?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET t = excluded.t, n = excluded.n, v = excluded.v', w.k, t, ++max, w.v);
+      }
+      return { n: wiecej ? n : max, wpisy: zmiany.filter(z => !moje.has(z.k)).map(z => ({ k: z.k, t: z.t, v: z.v })), odrzucone, wiecej };
+    }));
+  }
+}
+
+// Lektor ElevenLabs dla wszystkich kont. Klucz API właściciela leży tylko tutaj i nigdy nie wychodzi do przeglądarki.
+// Każdy kawałek zdania danego głosu powstaje raz i zostaje: k = głos/jakość/tekst. Imiona graczy (dla = konto) dostaje tylko ich konto.
+// Nowe nagrania powstają wyłącznie na płatnym planie ElevenLabs: z darmowego nie wolno ich swobodnie udostępniać,
+// a darmowe konto używane z serwera może zostać na stałe zablokowane.
+const EL = 'https://api.elevenlabs.io/v1/', TEMPO = '1.05', NAGRANIA_MAX = 900e6, NARAZ = 3;
+const GLOS = /^[A-Za-z0-9]{1,40}$/, JAKOSC = new Set(['eleven_flash_v2_5', 'eleven_multilingual_v2']), IMIE = /^[\p{L}\p{M}\p{N} .'’-]{1,24}$/u;
+// Znaki na miesiąc, które gracze mogą dołożyć ponad to, co nagrał właściciel: jedno konto i wszystkie konta razem.
+const ZNAKI_KONTO = 1500, ZNAKI_RAZEM = 10000;
+const slowa = (t) => t.toLowerCase().split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+// Paczka nagrań: 4 bajty długości nagłówka, nagłówek JSON { n: [{ t, len }], tempo, … }, potem dźwięki po kolei.
+function paczka(naglowek, dzwieki) {
+  const h = enc.encode(JSON.stringify(naglowek)), out = new Uint8Array(4 + h.length + dzwieki.reduce((a, b) => a + b.byteLength, 0));
+  new DataView(out.buffer).setUint32(0, h.length, true); out.set(h, 4);
+  let p = 4 + h.length; for (const b of dzwieki) { out.set(new Uint8Array(b), p); p += b.byteLength; }
+  return new Response(out, { headers: { 'Content-Type': 'application/octet-stream' } });
+}
+export class Nagrania extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql; this.trwa = new Map(); this.przerwa = 0;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS nagrania(id INTEGER PRIMARY KEY, glos TEXT NOT NULL, t TEXT NOT NULL, dla TEXT NOT NULL, dodane INTEGER NOT NULL);
+      CREATE UNIQUE INDEX IF NOT EXISTS nag_t ON nagrania(glos, t, dla);
+      CREATE TABLE IF NOT EXISTS dzwieki(id INTEGER PRIMARY KEY, b BLOB NOT NULL);
+      CREATE TABLE IF NOT EXISTS glosy(glos TEXT PRIMARY KEY, nazwa TEXT NOT NULL, jawny INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS slowa(s TEXT PRIMARY KEY);
+      CREATE TABLE IF NOT EXISTS ust(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS zuzycie(konto TEXT, miesiac TEXT, znaki INTEGER NOT NULL, PRIMARY KEY(konto, miesiac));`);
+  }
+  jeden(q, ...a) { return this.sql.exec(q, ...a).toArray()[0] || null; }
+  ust(k) { const r = this.jeden('SELECT v FROM ust WHERE k = ?', k); return r ? r.v : ''; }
+  zapisz(k, v) { this.sql.exec('INSERT INTO ust VALUES(?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(v)); }
+  // Kto pyta, wpisuje strażnik strony (nagłówki X-Konto i X-Rola), nie przeglądarka.
+  async fetch(req) {
+    const url = new URL(req.url), co = req.method + ' ' + url.pathname.replace(/^\/api\/nagrania\/?/, ''), konto = req.headers.get('X-Konto') || '?', admin = req.headers.get('X-Rola') === 'admin';
+    let d = {};
+    if (req.method === 'POST') { try { d = await req.json(); } catch (e) { d = null; } if (!d || typeof d !== 'object') return odp(400, { blad: 'json' }); }
+    if (co === 'GET ') return this.stan(admin);
+    if (co === 'POST klucz' || co === 'GET glosy' || co === 'POST glos' || co === 'POST nagraj') {
+      if (!admin) return odp(403, { blad: 'rola', tekst: 'To może zrobić tylko właściciel.' });
+      try { return co === 'POST klucz' ? await this.klucz(d) : co === 'GET glosy' ? await this.glosy() : co === 'POST glos' ? this.glos(d) : await this.nagraj(d); }
+      catch (e) { return odp(502, { blad: 'elevenlabs', tekst: String(e && e.message || e) }); }
+    }
+    const glos = this.nazwaGlosu(d.g === undefined ? { g: url.searchParams.get('g'), m: url.searchParams.get('m') } : d);
+    const g = glos && this.jeden('SELECT * FROM glosy WHERE glos = ?', glos);
+    if (!g || !(g.jawny || admin)) return odp(404, { blad: 'glos', tekst: 'Nie ma takiego głosu.' });
+    if (co === 'GET lista') return odp(200, { lista: this.sql.exec("SELECT t FROM nagrania WHERE glos = ? AND (dla = '' OR dla = ?)", glos, konto).toArray().map(x => x.t) });
+    if (co === 'POST mow') return this.mow(glos, d, konto, admin);
+    return odp(404, { blad: 'polecenie' });
+  }
+  nazwaGlosu(d) { return GLOS.test(String(d.g)) && JAKOSC.has(d.m) ? d.g + '/' + d.m : ''; }
+  stan(admin) {
+    const ile = new Map(this.sql.exec("SELECT glos, COUNT(*) AS n FROM nagrania WHERE dla = '' GROUP BY glos").toArray().map(x => [x.glos, x.n]));
+    const glosy = this.sql.exec('SELECT * FROM glosy ORDER BY nazwa').toArray().filter(x => admin || (x.jawny && ile.get(x.glos)))
+      .map(x => ({ g: x.glos.split('/')[0], m: x.glos.split('/')[1], nazwa: x.nazwa, jawny: !!x.jawny, ile: ile.get(x.glos) || 0 }));
+    return odp(200, Object.assign({ admin, tempo: TEMPO, glosy }, admin ? { klucz: !!this.ust('klucz'), plan: JSON.parse(this.ust('plan') || 'null') } : {}));
+  }
+  nagranie(glos, t, konto) {
+    const r = this.jeden("SELECT d.b FROM nagrania n JOIN dzwieki d ON d.id = n.id WHERE n.glos = ? AND n.t = ? AND (n.dla = '' OR n.dla = ?) LIMIT 1", glos, t, konto);
+    return r && r.b;
+  }
+
+  // Gotowe kawałki od ręki; brakujące, jeśli wolno, nagrywa i oddaje w tej samej odpowiedzi.
+  async mow(glos, d, konto, admin) {
+    const n = [], b = []; let bajty = 0, nowe = 0;
+    const wez = (t, dane) => { n.push({ t, len: dane.byteLength }); b.push(dane); bajty += dane.byteLength; };
+    const brak = [];
+    for (const x of (Array.isArray(d.n) ? d.n : []).slice(0, 60)) {
+      const t = String(x && x.t || '').slice(0, 300), jest = t && this.nagranie(glos, t, konto);
+      if (jest) { wez(t, jest); if (bajty > 3e6) break; } else if (t && !d.gotowe) brak.push({ t, imie: !!x.imie });
+    }
+    let blad = '';
+    await Promise.all(brak.slice(0, 8).map(async (x) => {
+      if (nowe >= 8) return;
+      if (x.imie ? !IMIE.test(x.t) : !this.znane(x.t)) { blad = blad || 'tekst'; return; }
+      if (!admin && !this.miesci(konto, x.t.length)) { blad = 'limit'; return; }
+      nowe++;
+      try { wez(x.t, await this.nowe(glos, x.t, x.imie ? konto : '', x.imie, admin ? '' : konto)); } catch (e) { blad = String(e && e.message || e).slice(0, 200); }
+    }));
+    return paczka({ tempo: TEMPO, n, blad }, b);
+  }
+  // Gracz nie zamówi dowolnego tekstu: tylko słowa, które właściciel już nagrał w typowych zdaniach.
+  znane(t) { const s = slowa(t); return s.length > 0 && s.length <= 14 && !/\d/.test(t) && s.every(x => this.jeden('SELECT 1 FROM slowa WHERE s = ?', x)); }
+  miesiac() { return new Date().toISOString().slice(0, 7); }
+  miesci(konto, ile) {
+    const z = (k) => { const r = this.jeden('SELECT znaki FROM zuzycie WHERE konto = ? AND miesiac = ?', k, this.miesiac()); return r ? r.znaki : 0; };
+    return z(konto) + ile <= ZNAKI_KONTO && z('') + ile <= ZNAKI_RAZEM;
+  }
+  policz(konto, ile) { for (const k of [konto, '']) this.sql.exec('INSERT INTO zuzycie VALUES(?, ?, ?) ON CONFLICT(konto, miesiac) DO UPDATE SET znaki = znaki + excluded.znaki', k, this.miesiac(), ile); }
+
+  async el(sciezka, opcje, klucz) {
+    const r = await fetch((this.env.ELEVEN || EL) + sciezka, Object.assign({}, opcje, { headers: Object.assign({ 'xi-api-key': klucz || this.ust('klucz') }, opcje && opcje.headers) }));
+    if (r.ok) return r;
+    let m = ''; try { const j = await r.json(), x = j.detail || j; m = typeof x === 'string' ? x : (x.message || x.status || ''); } catch (e) { /* zostaje sam kod */ }
+    const e = new Error('ElevenLabs: błąd ' + r.status + (m ? ', ' + String(m).slice(0, 160) : '')); e.kod = r.status; throw e;
+  }
+  async plan(klucz) {
+    const j = await (await this.el('user/subscription', null, klucz)).json();
+    const p = { plan: String(j.tier || 'free'), platny: !!j.tier && j.tier !== 'free', uzyte: j.character_count || 0, limit: j.character_limit || 0, kiedy: Date.now() };
+    this.zapisz('plan', JSON.stringify(p));
+    return p;
+  }
+  async wolno() {
+    if (!this.ust('klucz')) throw new Error('Brak klucza ElevenLabs na serwerze.');
+    if (Date.now() < this.przerwa) throw new Error('ElevenLabs chwilowo nie odpowiada.');
+    if (this.sql.databaseSize > NAGRANIA_MAX) throw new Error('Na serwerze nie ma już miejsca na nagrania.');
+    let p = JSON.parse(this.ust('plan') || 'null');
+    if (!p || Date.now() - p.kiedy > (p.platny ? 12 : 1) * 3600e3) p = await this.plan();
+    if (!p.platny) throw new Error('Nowe nagrania powstają dopiero na płatnym planie ElevenLabs.');
+  }
+  // Jedno nowe nagranie. Dwa pytania naraz o to samo płacą raz.
+  nowe(glos, t, dla, imie, placi) {
+    const id = glos + '\n' + t + '\n' + dla;
+    let p = this.trwa.get(id);
+    if (!p) { p = this.nagrajJedno(glos, t, dla, imie, placi).finally(() => this.trwa.delete(id)); this.trwa.set(id, p); }
+    return p;
+  }
+  async nagrajJedno(glos, t, dla, imie, placi) {
+    await this.wolno();
+    const [g, m] = glos.split('/'), tresc = { text: /[!?.…]$/.test(t) ? t : t + (imie ? ',' : '.'), model_id: m, voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: +TEMPO } };
+    if (/flash/.test(m)) tresc.language_code = 'pl';
+    if (placi) this.policz(placi, t.length);   // przed pobraniem, więc wiele pytań naraz nie przekroczy limitu
+    let r;
+    for (let proba = 0; ; proba++) {
+      try { r = await this.el('text-to-speech/' + g + '?output_format=mp3_44100_64', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg' }, body: JSON.stringify(tresc) }); break; }
+      catch (e) {
+        if (e.kod === 429 && proba < 3) { await new Promise(ok => setTimeout(ok, 700 * (proba + 1))); continue; }
+        if (e.kod !== 429) this.przerwa = Date.now() + 60e3;
+        throw e;
+      }
+    }
+    const b = await r.arrayBuffer();
+    if (b.byteLength < 200) throw new Error('ElevenLabs: puste nagranie');
+    if (!this.nagranie(glos, t, dla || '?')) this.ctx.storage.transactionSync(() => {
+      const id = this.sql.exec('INSERT INTO nagrania(glos, t, dla, dodane) VALUES(?, ?, ?, ?) RETURNING id', glos, t, dla, Date.now()).one().id;
+      this.sql.exec('INSERT INTO dzwieki VALUES(?, ?)', id, b);
+    });
+    return b;
+  }
+
+  /* ---- tylko właściciel ---- */
+  async klucz(d) {
+    const k = String(d.klucz || '').trim();
+    if (!k) { this.sql.exec("DELETE FROM ust WHERE k IN ('klucz', 'plan')"); return odp(200, { klucz: false, plan: null }); }
+    if (!/^[\x21-\x7e]{10,200}$/.test(k)) return odp(400, { blad: 'klucz', tekst: 'To nie wygląda na klucz API.' });
+    const plan = await this.plan(k);   // zły klucz: wyjątek, nic się nie zapisuje
+    this.zapisz('klucz', k); this.przerwa = 0;
+    return odp(200, { klucz: true, plan });
+  }
+  async glosy() {
+    const j = await (await this.el('voices')).json();
+    return odp(200, { glosy: (j.voices || []).filter(v => GLOS.test(v.voice_id)).map(v => ({ g: v.voice_id, nazwa: czysty(v.name, 60) })).sort((a, b) => a.nazwa.localeCompare(b.nazwa)), plan: await this.plan() });
+  }
+  glos(d) {
+    const glos = this.nazwaGlosu(d);
+    if (!glos) return odp(400, { blad: 'glos', tekst: 'Wybierz głos.' });
+    this.sql.exec('INSERT INTO glosy VALUES(?, ?, ?) ON CONFLICT(glos) DO UPDATE SET nazwa = excluded.nazwa, jawny = excluded.jawny', glos, czysty(d.nazwa, 60) || 'Lektor', d.jawny ? 1 : 0);
+    return this.stan(true);
+  }
+  // Typowe zdania po kawałku: strona woła to po kilkanaście tekstów, aż skończy; można przerwać i wrócić.
+  async nagraj(d) {
+    const glos = this.nazwaGlosu(d), t = (Array.isArray(d.t) ? d.t : []).map(x => String(x).slice(0, 300)).filter(Boolean).slice(0, 15);
+    if (!glos || !this.jeden('SELECT 1 FROM glosy WHERE glos = ?', glos)) return odp(400, { blad: 'glos', tekst: 'Wybierz głos.' });
+    this.przerwa = 0; await this.wolno();
+    let nowe = 0, blad = ''; const kolejka = t.slice();
+    await Promise.all(Array.from({ length: NARAZ }, async () => {
+      while (kolejka.length && !blad) {
+        const x = kolejka.shift();
+        if (!this.nagranie(glos, x, '')) { try { await this.nowe(glos, x, '', false, ''); nowe++; } catch (e) { blad = String(e && e.message || e); return; } }
+        for (const s of slowa(x)) this.sql.exec('INSERT OR IGNORE INTO slowa VALUES(?)', s);
+      }
+    }));
+    return odp(200, { nowe, blad, plan: await this.plan().catch(() => null) });
+  }
 }
 
 export default { fetch() { return new Response('Oko Tarczy', { status: 404 }); } };
