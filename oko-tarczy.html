@@ -137,7 +137,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .tile small{display:block;font-weight:400;font-size:.8rem;color:var(--muted);margin-top:2px}
 .home-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
 .home-foot .btn{min-height:44px}
-.home-foot p{margin:0;color:var(--dim);font:500 .78rem/1 var(--body);letter-spacing:.06em}
+.home-foot p{margin:0;color:var(--muted);font:500 .78rem/1 var(--body);letter-spacing:.06em}
 @media (hover:hover){.qcard:hover,.tile:hover{border-color:var(--line-2)}.qcard.q-x01:hover{border-color:var(--red)}}
 @media (orientation:landscape) and (min-width:700px){
   /* Landscape: eye and logo on the left, everything to tap on the right. */
@@ -278,7 +278,20 @@ input[type=range]{accent-color:var(--cream);width:100%}
 #scr-stage.mode-cal .game-only{display:none!important}
 #scr-stage.mode-game .cal-only{display:none!important}
 #scr-stage.manual #stage{display:none}
-#scr-stage.manual .pad-inline{flex:1 1 auto}
+/* Manual counting: keypad full size right above Cofnij/Dalej (thumb reach), keys grow with a tall screen;
+   the score card takes the rest and scrolls on a short one (before: keypad at the top, empty space under it,
+   and on 360×640 Cricket the two halves scrolled into each other). Every dart is typed in: no "ręcznie" badge. */
+#scr-stage.manual .board-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#scr-stage.manual .board-panel>.active,#scr-stage.manual .board-panel::after{margin-top:auto}
+#scr-stage.manual .board-panel::after{content:"";flex:none}
+#scr-stage.manual .pad-inline{flex:0 0 auto;display:flex;flex-direction:column}
+#scr-stage.manual .pad-inline>.pad{margin-top:auto}
+#scr-stage.manual .pad-inline .mods button{min-height:clamp(42px, 5.6vh, 52px)}
+#scr-stage.manual .pad-inline .nums button{min-height:clamp(42px, 6.6vh, 64px);font-size:clamp(1.35rem, 3.2vh, 1.75rem)}
+#scr-stage.manual .slot .src{display:none}
+@media (orientation:portrait){
+  #scr-stage.manual .rem{font-size:clamp(3.4rem, min(26vw, 12vh), 7.5rem)}
+}
 #scr-stage.camhidden #stage{flex:0 0 2px;min-height:2px!important;opacity:.01}
 #scr-stage.camhidden .board-panel{flex:1 1 auto}
 #scr-stage.camhidden .rem{font-size:clamp(5.5rem, 31vw, 12rem)}
@@ -291,8 +304,23 @@ input[type=range]{accent-color:var(--cream);width:100%}
   #scr-stage.mode-game .board-panel::before{display:none}
   #scr-stage.mode-game .game-top,#scr-stage.mode-game .game-bottom{border-left:1px solid var(--line-2)}
   #scr-stage.mode-game .game-bottom{grid-column:2;grid-row:3}
+  #scr-stage.mode-cal{display:grid;grid-template-columns:1fr minmax(300px,40%);grid-template-rows:auto minmax(0,1fr)}
+  #scr-stage.mode-cal #stage{grid-column:1;grid-row:1 / span 2;min-height:0}
+  #scr-stage.mode-cal .cal-top{grid-column:2;grid-row:1;border-left:1px solid var(--line-2)}
+  #scr-stage.mode-cal .cal-bottom{grid-column:2;grid-row:2;align-content:end;overflow:auto;border-left:1px solid var(--line-2);border-top:0;box-shadow:none}
   #scr-stage.mode-game .pad-inline{grid-column:1;grid-row:1 / span 3}
   .rem{font-size:clamp(3.6rem, 9vw, 6.5rem)}
+}
+@media (max-height:700px) and (orientation:portrait){
+  /* short phones: keep the whole keypad and as much of the Cricket marks as fits */
+  .cr{font-size:1rem;margin-top:6px}
+  .cr th,.cr td{padding:1px 4px}
+  .cr thead th{font-size:.72rem}
+  .cr tfoot td{font-size:1.2rem}
+  #scr-stage.manual .pad-inline{padding-block:8px}
+  #scr-stage.manual .pad-inline .pad,#scr-stage.manual .pad-inline .nums{gap:6px}
+  #scr-stage.manual .pad-inline .mods button{min-height:38px}
+  #scr-stage.manual .pad-inline .nums button{min-height:38px;font-size:1.3rem}
 }
 @media (max-height:640px) and (orientation:portrait){
   .rem{font-size:clamp(3rem, 15vw, 4.4rem)}
@@ -303,10 +331,11 @@ input[type=range]{accent-color:var(--cream);width:100%}
 /* ---------- Sheets ---------- */
 .backdrop{position:fixed;inset:0;background:rgba(2,4,3,.62);backdrop-filter:blur(3px);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{position:relative;width:100%;max-width:560px;max-height:92%;overflow:auto;background:linear-gradient(180deg, var(--panel-2), var(--panel) 120px);border:1px solid var(--line-2);border-bottom:0;border-radius:22px 22px 0 0;
-  padding:22px var(--gutter-r) max(16px, env(safe-area-inset-bottom, 0px)) var(--gutter-l);display:grid;gap:14px;box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+  --sheet-pb:max(16px, env(safe-area-inset-bottom, 0px));padding:22px var(--gutter-r) var(--sheet-pb) var(--gutter-l);display:grid;gap:14px;box-shadow:0 -20px 50px rgba(0,0,0,.5)}
 .sheet::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line-2)}
 .sheet h3{display:flex;align-items:center;gap:10px;margin:0;font:700 1.65rem/1.05 var(--display);text-transform:uppercase;letter-spacing:.04em}
 .sheet h3::before{content:"";width:4px;height:.9em;border-radius:2px;background:var(--red);flex:none}
+.sheet h3 .ver{margin-left:auto;font:500 .8rem/1.2 var(--body);letter-spacing:.02em;text-transform:none;color:var(--muted);text-align:right}
 .sheet p{margin:0}
 .sheet .hint{color:var(--muted);font-size:.9rem}
 .fixwrap{position:relative;width:100%;max-width:380px;margin:0 auto;aspect-ratio:1;border-radius:var(--r);overflow:hidden;border:1px solid var(--line-2);touch-action:none;box-shadow:0 0 0 4px rgba(0,0,0,.35), var(--shadow);background:#000}
@@ -365,8 +394,8 @@ input[type=range]{accent-color:var(--cream);width:100%}
 #seg-mode button small{font:500 .72rem/1.1 var(--body);letter-spacing:0;color:var(--muted)}
 #seg-mode button[aria-pressed="true"] small{color:#5b5240}
 #sh-new .btn-row,#sh-stats .btn-row,#set-close{position:sticky;bottom:0;z-index:2}
-#sh-new .btn-row,#sh-stats .btn-row{margin:0 calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l));padding:12px var(--gutter-r) 2px var(--gutter-l);background:linear-gradient(180deg, rgba(14,22,17,0), var(--panel) 40%)}
-#set-close{min-height:52px;box-shadow:0 -14px 22px 4px var(--panel), 0 6px 20px rgba(233,220,186,.16)}
+#sh-new .btn-row,#sh-stats .btn-row{bottom:calc(-1 * var(--sheet-pb));margin:0 calc(-1 * var(--gutter-r)) calc(-1 * var(--sheet-pb)) calc(-1 * var(--gutter-l));padding:12px var(--gutter-r) var(--sheet-pb) var(--gutter-l);background:linear-gradient(180deg, rgba(14,22,17,0), var(--panel) 12px)}
+#set-close{min-height:52px;box-shadow:0 -14px 22px 4px var(--panel), 0 calc(var(--sheet-pb) + 6px) 0 10px var(--panel)}
 .slot.nohit{opacity:.5}
 /* Settings grouped in cards */
 .set-group{display:grid;gap:4px;padding:12px 14px;border-radius:var(--r);background:rgba(6,9,7,.45);border:1px solid var(--line)}
@@ -420,7 +449,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .ds-count{margin:0}
 .ds .toggle{color:var(--fg);font-size:1rem}
 .ds-count b{font:700 1.5rem/1 var(--display);color:var(--cream)}
-.toast{position:fixed;left:50%;bottom:max(90px, calc(env(safe-area-inset-bottom, 0px) + 90px));transform:translateX(-50%);background:rgba(14,22,17,.94);color:var(--fg);font-weight:600;padding:11px 18px 11px 16px;border-radius:999px;border:1px solid var(--line-2);border-left:4px solid var(--cream);
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top, 0px) + 60px);width:max-content;transform:translateX(-50%);pointer-events:none;background:rgba(14,22,17,.94);color:var(--fg);font-weight:600;padding:11px 18px 11px 16px;border-radius:14px;border:1px solid var(--line-2);border-left:4px solid var(--cream);
   z-index:30;max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.55);backdrop-filter:blur(8px)}
 
 /* ---------- Motion (only when the phone does not ask for less) ---------- */
@@ -447,7 +476,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
   @keyframes fadeIn{from{opacity:0}}
   @keyframes sheetUp{from{transform:translateY(40px);opacity:.4}}
   .toast{animation:pop .22s var(--ease)}
-  @keyframes pop{from{opacity:0;transform:translate(-50%,10px)}}
+  @keyframes pop{from{opacity:0;transform:translate(-50%,-10px)}}
   .chip[data-s="ready"] i::after,.home-cam[data-s="ok"] i::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:ping 2.2s ease-out infinite}
   .home-cam i{position:relative}
   .chip[data-s="motion"] i{animation:blinkDot .5s ease-in-out infinite alternate}
@@ -470,6 +499,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 #scr-stage:not(.camtel) .cam2-panel{display:none}
 #sh-tb .sheet,#sh-tb .set-group,#sh-tb .field{grid-template-columns:minmax(0,1fr)}
 #tb-in{width:100%;min-width:0}
+#tb-host{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 #sh-tb .btn-row .btn{padding:0 8px;min-width:0}
 .cam2-panel{padding:14px max(16px,var(--gutter-r)) calc(14px + env(safe-area-inset-bottom)) max(16px,var(--gutter-l));background:var(--felt);border-top:1px solid var(--line-2);display:grid;gap:8px;align-content:start}
 .cam2-panel h3{margin:0;font:700 1.5rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.05em}
@@ -583,7 +613,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
     </ol>
 
     <div id="secure-warn" class="alert" hidden>
-      <b>Kamera nie ruszy z tego adresu.</b> Przeglądarka daje dostęp do aparatu tylko stronom otwartym przez <b>https://</b>. Otwórz Oko Tarczy z adresu https (np. GitHub Pages). Do tego czasu możesz liczyć ręcznie.
+      <b>Kamera nie ruszy z tego adresu.</b> Przeglądarka daje dostęp do aparatu tylko stronom otwartym przez <b>https://</b>. Otwórz Oko Tarczy z adresu https. Do tego czasu możesz liczyć ręcznie.
     </div>
     <div id="cam-error" class="alert" hidden></div>
 
@@ -591,7 +621,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <button id="btn-start" class="btn primary">Włącz kamerę</button>
       <button id="btn-manual" class="btn ghost">Licz ręcznie, bez kamery</button>
       <button id="btn-intro-home" class="btn ghost">Menu główne</button>
-      <p class="note">Obraz z kamery zostaje na telefonie. Nic nie jest wysyłane.</p>
+      <p class="note">Obraz z kamery zostaje na telefonie. Wysyłane są tylko rzuty do nauki AI, jeśli to włączysz.</p>
     </div>
   </div>
 </section>
@@ -629,7 +659,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
         <button id="home-settings" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Ustawienia<small>Głos, AI, bateria</small></span></button>
         <button id="home-tb" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Drugi telefon<small>Tablica albo druga kamera</small></span></button>
         <button id="home-lek" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Lektor<small>Kto czyta wyniki</small></span></button>
-        <button id="home-intro" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Ustawienie<small>Gdzie postawić telefon</small></span></button>
+        <button id="home-intro" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Instrukcja<small>Jak ustawić telefon</small></span></button>
       </div>
 
       <div class="home-foot">
@@ -651,7 +681,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <button id="tb-full" class="btn ghost">Pełny ekran</button>
       <button id="tb-exit" class="btn ghost">Wyjdź</button>
     </header>
-    <div id="tb-wait" class="tb-wait"><b>Czekam na telefon</b><span id="tb-wait-t">Na telefonie otwórz Oko Tarczy, „Tablica wyników” i włącz „Udostępniaj wynik tablicy”.</span></div>
+    <div id="tb-wait" class="tb-wait"><b>Czekam na telefon</b><span id="tb-wait-t">Na telefonie, który liczy, otwórz Oko Tarczy, „Drugi telefon” i włącz „Połącz z drugim urządzeniem”.</span></div>
     <div id="tb-main" class="tb-main" hidden>
       <p class="tb-status" id="tb-status"></p>
       <div class="tb-players" id="tb-players"></div>
@@ -781,7 +811,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <button id="fix-save" class="btn primary">Zapisz</button>
       <button id="fix-del" class="btn warn">Usuń rzut</button>
     </div>
-    <p class="hint">Albo wybierz pole z klawiatury:</p>
+    <p class="hint" id="fix-pad-hint">Albo wybierz pole z klawiatury:</p>
     <div id="fix-pad"></div>
     <button id="fix-cancel" class="btn ghost">Anuluj</button>
   </div>
@@ -816,6 +846,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
     <div class="field" data-m="x01"><span class="lab">Start</span>
       <div class="seg" id="seg-start"><button data-v="301" aria-pressed="false">301</button><button data-v="501" aria-pressed="true">501</button><button data-v="701" aria-pressed="false">701</button></div>
     </div>
+    <label class="toggle" data-m="x01"><span>Kończenie na podwójnym (double out)</span><input type="checkbox" id="opt-dout" checked></label>
     <div class="field" data-m="atc"><span class="lab">Które pola</span>
       <div class="seg" id="seg-ring"><button data-v="any">Dowolne</button><button data-v="d">Podwójne</button><button data-v="t">Potrójne</button></div>
     </div>
@@ -831,7 +862,6 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <div class="seg" id="seg-players"><button data-v="1" aria-pressed="true">1</button><button data-v="2" aria-pressed="false">2</button><button data-v="3" aria-pressed="false">3</button><button data-v="4" aria-pressed="false">4</button></div>
     </div>
     <div class="names" id="names"></div>
-    <label class="toggle" data-m="x01"><span>Kończenie na podwójnym (double out)</span><input type="checkbox" id="opt-dout" checked></label>
     <div class="btn-row"><button id="new-go" class="btn primary">Zacznij</button><button id="new-cancel" class="btn ghost">Anuluj</button></div>
   </div>
 </div>
@@ -5014,13 +5044,13 @@ function gameLabel(g) {
   if (m === 'shanghai') return MODE_LABEL.shanghai + (C.roundsOf(g) !== 7 ? ' · ' + C.roundsOf(g) + ' rund' : '');
   return MODE_LABEL[m];
 }
-const fmt1 = (x) => x.toFixed(1);
+const fmt1 = (x) => x.toFixed(1).replace('.', ',');   // on screen only, Polish decimal comma
 const lotek = (n) => n + ' ' + plural(n, 'lotka', 'lotki', 'lotek');
 // Small line next to the player's name: the number this mode is judged by.
 function statLine(m, o) {
   if (!o || !o.turns) return '';
   if (m === 'x01') return 'śr. ' + fmt1(o.avg);
-  if (m === 'cricket') return 'MPR ' + o.mpr.toFixed(2);
+  if (m === 'cricket') return 'MPR ' + o.mpr.toFixed(2).replace('.', ',');
   if (m === 'atc') return 'trafienia ' + Math.round(o.rate * 100) + '%';
   if (m === 'score') return 'śr. ' + Math.round(o.ppr) + ' na turę';
   if (m === 'bob27') return 'trafienia ' + o.hits;
@@ -5126,7 +5156,7 @@ function winText(g, stats) {
   if (g.tie) return 'Remis';
   if (!solo) return 'Wygrywa ' + g.players[g.winner].name + (o.score != null && m !== 'cricket' ? ' · ' + o.score : '');
   if (m === 'x01') return 'Leg w ' + o.darts + ' lotkach · śr. ' + fmt1(o.avg);
-  if (m === 'cricket') return 'Zamknięte w ' + o.darts + ' lotkach · MPR ' + o.mpr.toFixed(2);
+  if (m === 'cricket') return 'Zamknięte w ' + o.darts + ' lotkach · MPR ' + o.mpr.toFixed(2).replace('.', ',');
   if (m === 'atc') return 'Koniec: ' + lotek(o.darts) + ' · trafienia ' + Math.round(o.rate * 100) + '%';
   if (m === 'bob27') return (o.out ? 'Koniec w rundzie ' + o.turns : 'Do końca!') + ' · wynik ' + o.score;
   if (m === 'shanghai' && C.currentView(g).state === 'win') return 'Shanghai! Wynik ' + o.score;
@@ -5526,6 +5556,7 @@ function openFix(i, rem) {
   fix.wide = !!(d && d.snap && !d.snap.canvas);
   fix.zoom = fix.wide ? 1 : 3; fix.vx = fix.vy = 0;   // close-up opens magnified ×3 around the tip (Piotr, 2026-10-28)
   $('#fix-photo').hidden = !hasSnap;
+  $('#fix-pad-hint').textContent = hasSnap || d ? 'Albo wybierz pole z klawiatury:' : 'Wybierz pole:';
   $('#fix-wide').hidden = !(d && d.snap && d.snap.canvas && d.snap.wide);
   $('#fix-actions').hidden = !d;
   $('#fix-cam').hidden = !(d && !fixFar() && d.c2 && (fix.rem || camOn()));
@@ -5694,8 +5725,8 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.24a';
-$('#menu-title').textContent = 'Menu · wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '');
+const APP_VERSION = '2026.12.25a';
+$('#menu-title').innerHTML = 'Menu <span class="ver">wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '') + '</span>';
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
   $('#ds-hint').textContent = 'Domyślnie wyłączone. Chcesz pomóc w nauce AI? Włącz, a źle policzone rzuty poprawiaj stuknięciem w grot. Po około 300 rzutach wyeksportuj plik (ZIP) i wyślij go autorowi aplikacji. Zdjęcia zostają w telefonie, dopóki sam ich nie wyślesz.';
@@ -6556,7 +6587,7 @@ const max = (a, f) => a.length ? Math.max(...a.map(f)) : 0;
 function resultOf(r, o) {
   const won = r.players.length > 1 ? (r.winner == null ? ' · remis' : o.won ? ' · wygrana' : '') : '';
   if (r.mode === 'x01') return 'śr. ' + fmt1(o.avg) + (o.co ? ' · zamknięcie ' + o.co : ' · zostało ' + o.rem) + won;
-  if (r.mode === 'cricket') return 'MPR ' + o.mpr.toFixed(2) + won;
+  if (r.mode === 'cricket') return 'MPR ' + o.mpr.toFixed(2).replace('.', ',') + won;
   if (r.mode === 'atc') return (o.done ? lotek(o.darts) : 'doszedł do ' + (o.pos + 1)) + ' · ' + Math.round(o.rate * 100) + '%' + won;
   return 'wynik ' + o.score + won;
 }
@@ -6591,7 +6622,7 @@ function renderStats(hist) {
   if (cr.length) {
     const d = sum(cr, x => x.o.darts);
     html += `<div class="st-card"><h4>Cricket</h4><div class="st-grid">` + tile('Gry', cr.length) + winsLine(cr)
-      + tile('MPR (znaczniki na turę)', d ? (sum(cr, x => x.o.marks) / d * 3).toFixed(2) : '–') + tile('Najlepszy MPR', max(cr, x => x.o.mpr).toFixed(2)) + `</div></div>`;
+      + tile('MPR (znaczniki na turę)', d ? (sum(cr, x => x.o.marks) / d * 3).toFixed(2).replace('.', ',') : '–') + tile('Najlepszy MPR', max(cr, x => x.o.mpr).toFixed(2).replace('.', ',')) + `</div></div>`;
   }
   const atc = mine.filter(x => x.r.mode === 'atc');
   if (atc.length) {
@@ -6808,7 +6839,7 @@ function openSettings() {
   elForm(); elInfo(); $('#acc-on').checked = S.settings.acc !== false; accInfo(); plOpen();
   $('#opt-torch').checked = !!S.settings.torch; $('#torch-info').textContent = '';
   $('#opt-lock').checked = S.settings.lock; $('#opt-mask').checked = S.settings.mask; $('#opt-diag').checked = S.settings.diag; $('#opt-grid').checked = S.settings.grid !== false;
-  $('#opt-off').textContent = S.point.mm.toFixed(1) + ' mm' + (S.point.samples.length ? ' (' + S.point.samples.length + ' popr.)' : '');
+  $('#opt-off').textContent = fmt1(S.point.mm) + ' mm' + (S.point.samples.length ? ' (' + S.point.samples.length + ' popr.)' : '');
   $('#opt-collect').checked = !!S.settings.collect;
   $('#opt-track').checked = !!S.settings.track;
   $('#opt-hitip').checked = S.settings.hiTip !== false;

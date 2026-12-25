@@ -1,4 +1,4 @@
-# Oko Tarczy – kontekst projektu (stan na 2026-12-24)
+# Oko Tarczy – kontekst projektu (stan na 2026-12-25)
 
 Aplikacja do automatycznego liczenia punktów w darta (501/301/701, Cricket, tryby treningowe) kamerą telefonu, w stylu Dartsmind.
 Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej tarczy i zgłasza wyniki.
@@ -110,6 +110,18 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
 - Ikony w Menu gry są w CSS (`::before` z `--ic` wg `data-act`), bo skrypt zmienia `textContent` tych przycisków i sprawdza `e.target.dataset.act` (dziecko w przycisku zepsułoby kliknięcie).
 - Stany: plakietka `#status` ma kolor i animację wg `data-s` (ready pulsuje na zielono, motion miga bursztynowo, pull/blocked czerwone, starting kręci się). Niepewna lotka: przerywana bursztynowa ramka z „?”. Animacje tylko przy `prefers-reduced-motion: no-preference`.
 - Sprawdzone w Playwright (`/tmp/pw` w sesji): ten sam przebieg kliknięć na starej i nowej wersji (6 trybów, 2 graczy, Cofnij, Dalej, wygrana, wszystkie przełączniki ustawień, statystyki) daje identyczne napisy na ekranie (57 stanów) i identyczny `localStorage`; obraz kamery ma tyle samo miejsca (412×915: 577 px, 360×640: 332 vs 331, poziom bez zmian). Zrzuty: `/mnt/project-files/oko-tarczy/redesign/`.
+
+## Przegląd wyglądu (2026.12.25a)
+- Piotr (2026-12-25): przegląd i poprawki umiejętnością „Senior Product Designer”. Zmienione tylko CSS, układ HTML i napisy; rdzeń identyczny co do bajta, liczenie i zapis bez zmian.
+- Liczenie ręczne: klawiatura w pełnym rozmiarze tuż nad Cofnij/Dalej (klawisze rosną z wysokością ekranu, 42–64 px), wynik w wolnym miejscu nad nią (przewija się na niskim ekranie), bez plakietek „ręcznie”.
+  Wcześniej klawiatura była u góry z pustym pół ekranu pod nią, a na 360×640 w Cricket tabela i klawiatura przewijały się w siebie (BULL schowany). Niski ekran (≤ 700 px): ciaśniejsza tabela Cricket i klawisze 38 px.
+- Komunikaty (`toast`) u góry ekranu, szerokie na tekst, bez przechwytywania stuknięć (wcześniej na dole na przyciskach, ściśnięte w 3 linie przez `left:50%`).
+- Okna: przyklejone przyciski na dole (Nowa gra, Statystyki, Ustawienia „Gotowe”) zasłaniają też pasek pod sobą (`--sheet-pb`), wcześniej prześwitywała treść.
+- Kalibracja w poziomie: obraz z lewej, opis i przyciski z prawej (jak w grze); wcześniej obraz był paskiem ok. 90 px.
+- Napisy: „Menu” z wersją małym drukiem obok (`.ver`), kafelek „Instrukcja / Jak ustawić telefon” (było „Ustawienie” obok „Ustawienia”), przecinek dziesiętny na ekranie (`fmt1`, MPR, długość grota), double out zaraz pod „Start”,
+  tablica czekająca podaje aktualne nazwy („Drugi telefon”, „Połącz z drugim urządzeniem”), strona logowania mówi, że gry i statystyki są też na koncie, kontrast wersji w stopce menu.
+- Sprawdzone (Playwright, 412×915, 360×640, 915×412, atrapa kamery ze zdjęciem tarczy): ten sam przebieg kliknięć na starej i nowej wersji daje te same napisy poza zmienionymi i ten sam `localStorage`, bez błędów strony; `dist` buduje się i liczy.
+  Zrzuty przed/po: `/mnt/project-files/oko-tarczy/przeglad-wygladu/`. Na S26 jeszcze nie oglądane.
 
 ## Tablica wyników na drugim urządzeniu (2026.11.01b)
 - Piotr (2026-11-01) pytał o dwa telefony; najpierw prostsze: duży wynik na tablecie/laptopie/TV. Kafelek „Tablica wyników” w menu głównym i „Tablica wyników na tablecie” w Menu gry otwierają okno `sh-tb`.
