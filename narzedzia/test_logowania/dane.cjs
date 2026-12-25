@@ -65,7 +65,7 @@ const strony = [];
   await a.reload(); await gotowe(a); await a.waitForTimeout(1500); t('A: dostaje dawną grę z C', (await L(a, 'history')).length === 3 && (await L(a, 'settings')).fun === true);
 
   /* lektor */
-  await klik(a, '#home-settings'); await a.waitForSelector('#pl-group:not([hidden])');
+  await klik(a, '#home-settings'); await klik(a, '#set-adv > summary'); await a.waitForSelector('#pl-group:not([hidden])');
   await a.fill('#pl-key', 'sk_zly_klucz_000'); await klik(a, '#pl-key-save'); await a.waitForFunction(() => /Nie wyszło/.test(document.querySelector('#pl-info').textContent)); t('zły klucz: komunikat', /401/.test(await a.textContent('#pl-info')));
   await a.fill('#pl-key', 'sk_dobry_klucz'); await klik(a, '#pl-key-save'); await a.waitForFunction(() => /Klucz działa/.test(document.querySelector('#pl-info').textContent)); console.log('     ' + await a.textContent('#pl-info'));
   t('pole klucza wyczyszczone, klucza nie ma w telefonie', (await a.inputValue('#pl-key')) === '' && !(await a.evaluate(() => JSON.stringify(localStorage))).includes('sk_dobry'));

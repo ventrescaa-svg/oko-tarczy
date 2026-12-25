@@ -79,7 +79,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 /* ---------- Home (main menu outside a game) ---------- */
 #scr-home{min-height:100%;overflow-x:clip;padding-block:0 max(24px, env(safe-area-inset-bottom, 0px));padding-left:var(--gutter-l);padding-right:var(--gutter-r);
   background:radial-gradient(120% 50% at 50% 0%, rgba(15,58,36,.55), transparent 70%), radial-gradient(80% 40% at 100% 100%, rgba(158,36,27,.12), transparent 70%), var(--bg)}
-.home{max-width:620px;margin:0 auto;display:grid;gap:16px}
+.home{max-width:620px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:env(safe-area-inset-top, 0px)}
 .hero-eye{position:relative;width:calc(100% + 32px);max-width:640px;margin:0 -16px;aspect-ratio:4 / 3;overflow:hidden}
 .hero-eye img{width:100%;height:100%;object-fit:cover;object-position:50% 43%;display:block;
@@ -97,13 +97,17 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .brand-mark .rule::after{transform:scaleX(-1)}
 .brand-mark .rule i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--green-deep), 0 0 0 4px var(--green)}
 .hero-sub{margin:0;color:var(--muted);font-size:.98rem}
-.home-main{display:grid;gap:14px;align-content:start}
+.home-main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
 .home-cam{display:inline-flex;align-items:center;gap:8px;justify-self:center;color:var(--fg);font-size:.88rem;margin:0;padding:6px 14px 6px 11px;border-radius:999px;background:var(--glass);border:1px solid var(--line-2);backdrop-filter:blur(6px)}
 .home-cam i{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
 .home-cam[data-s="ok"]{border-color:rgba(51,181,108,.45)}
 .home-cam[data-s="ok"] i{background:var(--green);box-shadow:0 0 0 4px rgba(51,181,108,.18)}
 .home-cam[data-s="warn"]{border-color:rgba(242,180,65,.45)}
 .home-cam[data-s="warn"] i{background:var(--amber);box-shadow:0 0 0 4px rgba(242,180,65,.16)}
+.upd{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px 12px 12px 16px;border-radius:var(--r);border:1px solid rgba(51,181,108,.6);background:rgba(51,181,108,.12);color:var(--fg)}
+.upd b{display:block;font-weight:600}
+.upd small{display:block;color:var(--muted);font-size:.86rem;margin-top:2px}
+.upd .go{flex:none;padding:9px 14px;border-radius:var(--r-sm);background:var(--green);color:#04130a;font-weight:600}
 .h-lab{display:flex;align-items:center;gap:10px;font:600 .8rem/1 var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:8px 0 -4px}
 .h-lab::after{content:"";flex:1;height:1px;background:var(--line)}
 .resume{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px;text-align:left;padding:16px 16px 16px 20px;border-radius:var(--r);border:1px solid var(--cream);
@@ -113,7 +117,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .resume small{grid-column:1;color:#4c4532;font-size:.92rem;font-weight:500}
 .resume .go{grid-row:1 / span 2;grid-column:2;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center}
 .resume .go svg{width:22px;height:22px;margin-left:3px}
-.quick{display:grid;grid-template-columns:repeat(3, 1fr);gap:10px}
+.quick{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:10px}
 .qcard{position:relative;overflow:hidden;text-align:left;min-height:118px;padding:14px 12px 12px;border-radius:var(--r);border:1px solid var(--line-2);background:linear-gradient(170deg, var(--panel-3), var(--panel) 70%);box-shadow:var(--hi);
   display:flex;flex-direction:column;justify-content:flex-end;gap:3px;color:var(--fg);transition:transform .14s var(--ease), border-color .2s}
 .qcard b{font:700 1.45rem/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
@@ -129,9 +133,9 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .qcard.q-x01 b{font-size:clamp(4.2rem, 21vw, 5.4rem);line-height:.82;letter-spacing:-.01em}
 .qcard.q-x01 small{font-size:.92rem;color:#c9bfa6}
 .qcard.q-x01 .qboard{position:absolute;right:-26px;top:50%;width:170px;height:170px;transform:translateY(-50%) rotate(-9deg);opacity:.5;z-index:0;-webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 55%);mask-image:linear-gradient(90deg, transparent 0%, #000 55%)}
-.qcard.q-x01 .qplay{position:absolute;right:16px;bottom:14px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--red);color:#fff;font:700 .85rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 6px 18px rgba(226,73,61,.35)}
+.qcard.q-x01 .qplay{position:absolute;right:16px;bottom:14px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#c5392e;color:#fff;font:700 .85rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 6px 18px rgba(226,73,61,.35)}
 .qcard:active,.tile:active,.resume:active{transform:scale(.985)}
-.tiles{display:grid;grid-template-columns:repeat(2, 1fr);gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:10px}
 .tile{display:flex;align-items:center;gap:12px;text-align:left;min-height:68px;padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--panel);color:var(--fg);font-weight:600;line-height:1.2;transition:transform .14s var(--ease), border-color .2s}
 .tile svg{width:22px;height:22px;flex:none;color:var(--cream);padding:9px;box-sizing:content-box;border-radius:10px;background:var(--panel-3);border:1px solid var(--line)}
 .tile small{display:block;font-weight:400;font-size:.8rem;color:var(--muted);margin-top:2px}
@@ -256,20 +260,26 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .slot.unsure::before{content:"?";position:absolute;top:4px;left:7px;font:700 .8rem/1 var(--body);color:var(--amber)}
 .slot.void{opacity:.4;text-decoration:line-through}
 .slot.bust{border-color:var(--amber)}
-.slot .src{position:absolute;top:5px;right:6px;padding:2px 5px;border-radius:5px;font:700 .56rem/1 var(--body);letter-spacing:.08em;color:var(--muted);background:rgba(233,220,186,.08);text-transform:uppercase}
+/* typed-in or corrected dart: a small line under the number (it used to lie on top of it) */
+.slot.tag{padding-bottom:14px;font-size:1.85rem}
+.slot .src{position:absolute;bottom:6px;left:0;right:0;font:600 .68rem/1 var(--body);letter-spacing:.02em;color:var(--muted);text-align:center}
 .sum{display:grid;place-items:center;min-width:66px;padding:0 6px;border-radius:var(--r-sm);background:rgba(233,220,186,.06);box-shadow:inset 0 0 0 1px var(--line);font:700 2.1rem/1 var(--display);color:var(--cream)}
-.sum small{display:block;font:600 .64rem/1 var(--body);letter-spacing:.14em;color:var(--muted);text-transform:uppercase;text-align:center;margin-bottom:4px}
+.sum span{display:block;text-align:center}
+.sum small{display:block;font:600 .7rem/1 var(--body);letter-spacing:.14em;color:var(--muted);text-transform:uppercase;text-align:center;margin-bottom:4px}
 .co{min-height:24px;margin:2px 0 8px;font:600 1.1rem/1.25 var(--display);letter-spacing:.05em;color:var(--muted)}
 .co b{display:inline-block;color:var(--ink);background:var(--cream);font-weight:700;padding:1px 8px;border-radius:6px;margin-left:2px;letter-spacing:.06em}
-.others{display:flex;gap:8px;margin-top:8px;overflow-x:auto}
+.others{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px}
 .others:empty{display:none}
-.other{flex:1 0 auto;min-width:100px;padding:6px 10px;border-radius:var(--r-sm);background:rgba(6,9,7,.55);border:1px solid var(--line)}
-.other .n{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.other .r{font:700 1.8rem/1 var(--display);font-variant-numeric:tabular-nums;color:var(--fg)}
+.other{min-width:0;padding:6px 10px;border-radius:var(--r-sm);background:rgba(6,9,7,.55);border:1px solid var(--line)}
+.other .n{font-size:.86rem;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.other .m{font-size:.76rem;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.other .m:empty{display:none}
+.other .r small{font:600 .76rem/1 var(--body);color:var(--green);white-space:nowrap}
+.other .r{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font:700 1.8rem/1 var(--display);font-variant-numeric:tabular-nums;color:var(--fg)}
 .win{position:relative;overflow:hidden;display:grid;gap:10px;margin-top:10px;padding:14px;border-radius:var(--r);border:1px solid var(--green);background:radial-gradient(120% 140% at 0% 0%, rgba(51,181,108,.25), rgba(15,58,36,.35) 60%);box-shadow:0 0 0 4px rgba(51,181,108,.08), var(--shadow)}
 .win::before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;opacity:.25;
   background:radial-gradient(circle, var(--red) 0 8%, var(--green) 8% 16%, transparent 16% 44%, var(--green) 44% 50%, transparent 50% 84%, var(--green) 84% 92%, transparent 92%)}
-.win h3{position:relative;margin:0;font:700 2rem/1 var(--display);text-transform:uppercase;letter-spacing:.04em;color:#7ee3a8}
+.win h3{position:relative;margin:0;font:700 clamp(1.35rem, 6vw, 2rem)/1.05 var(--display);text-wrap:balance;text-transform:uppercase;letter-spacing:.04em;color:#7ee3a8}
 .game-bottom{display:flex;gap:8px;padding-block:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
 .game-bottom .btn{flex:1}
 .pad-inline{padding:10px var(--gutter-r) 10px var(--gutter-l);background:var(--bg-2);overflow:auto}
@@ -289,12 +299,23 @@ input[type=range]{accent-color:var(--cream);width:100%}
 #scr-stage.manual .pad-inline .mods button{min-height:clamp(42px, 5.6vh, 52px)}
 #scr-stage.manual .pad-inline .nums button{min-height:clamp(42px, 6.6vh, 64px);font-size:clamp(1.35rem, 3.2vh, 1.75rem)}
 #scr-stage.manual .slot .src{display:none}
+#scr-stage.manual .slot.tag{padding-bottom:0;font-size:2.15rem}
 @media (orientation:portrait){
   #scr-stage.manual .rem{font-size:clamp(3.4rem, min(26vw, 12vh), 7.5rem)}
 }
+/* A finished leg: only its own two buttons („Następny leg”, „Cofnij”); the bottom row and the keypad would do nothing. */
+#scr-stage.won .game-bottom{display:none}
+#scr-stage.won .pad-inline{opacity:.3;pointer-events:none}
 #scr-stage.camhidden #stage{flex:0 0 2px;min-height:2px!important;opacity:.01}
 #scr-stage.camhidden .board-panel{flex:1 1 auto}
 #scr-stage.camhidden .rem{font-size:clamp(5.5rem, 31vw, 12rem)}
+/* Cricket: the marks table matters most, so name, label and points share one line above it (before: the bull row and the points were cut off). */
+#scr-stage .cr-on .active{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"who co rem" "darts darts darts" "cr cr cr" "win win win";align-items:center}
+#scr-stage .cr-on .who{align-self:center;padding-bottom:4px}
+#scr-stage .cr-on .co{min-height:0;margin:0}
+#scr-stage .cr-on .rem{font-size:clamp(2.4rem, 12vw, 3.2rem);margin:0 0 6px}
+#scr-stage.camhidden .cr-on .rem{font-size:clamp(3.4rem, 18vw, 7rem)}
+#scr-stage.camhidden .cr{font-size:1.6rem}
 @media (orientation:landscape) and (min-width:640px){
   /* Landscape: camera on the left, top bar + score card + buttons on the right. */
   #scr-stage.mode-game{display:grid;grid-template-columns:1fr minmax(300px,38%);grid-template-rows:auto 1fr auto}
@@ -310,6 +331,13 @@ input[type=range]{accent-color:var(--cream);width:100%}
   #scr-stage.mode-cal .cal-bottom{grid-column:2;grid-row:2;align-content:end;overflow:auto;border-left:1px solid var(--line-2);border-top:0;box-shadow:none}
   #scr-stage.mode-game .pad-inline{grid-column:1;grid-row:1 / span 3}
   .rem{font-size:clamp(3.6rem, 9vw, 6.5rem)}
+  #scr-stage .cr-on .rem{font-size:clamp(2.4rem, 5vw, 3.6rem)}
+  /* typing in landscape: the keys take the whole left side */
+  #scr-stage.manual .pad-inline>.pad{margin-top:0;flex:1;grid-template-rows:auto minmax(0,1fr)}
+  #scr-stage.manual .pad-inline .nums{grid-auto-rows:minmax(42px,1fr)}
+  .win h3{font-size:clamp(1.2rem, 2.4vw, 2rem)}
+  /* messages over the camera, not over the player's name */
+  #scr-stage:not([hidden])~.toast{left:30%;max-width:54vw}
 }
 @media (max-height:700px) and (orientation:portrait){
   /* short phones: keep the whole keypad and as much of the Cricket marks as fits */
@@ -365,6 +393,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .menu .btn[data-act="close"]{justify-content:center}
 .menu .btn[data-act="close"]::before{display:none}
 .menu .btn[data-act="home"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
+.menu .btn[data-act="update"]{border-color:rgba(51,181,108,.6);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6'/%3E%3C/svg%3E")}
 .menu .btn[data-act="newgame"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v8M8 12h8'/%3E%3C/svg%3E")}
 .menu .btn[data-act="stats"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M22 20H2'/%3E%3C/svg%3E")}
 .menu .btn[data-act="calib"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 1v4M12 19v4M1 12h4M19 12h4'/%3E%3C/svg%3E")}
@@ -426,6 +455,18 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .cr td.c3{color:#5fd892}
 .cr tr.dead td,.cr tr.dead th{opacity:.3}
 .cr tfoot td{font-size:1.55rem;border-top:1px solid var(--line-2);border-bottom:0}
+/* lying table (short screens): fields in columns, players in rows */
+.cr.flat{table-layout:fixed;font-size:1.15rem}
+.cr.flat th,.cr.flat td{padding:0 2px;height:32px;vertical-align:middle}
+.cr.flat thead th{height:24px;font:700 1rem/1 var(--display);color:var(--cream);text-overflow:clip}
+.cr.flat .nm{width:27%;padding-left:9px;text-align:left;font:600 .84rem/1.1 var(--body);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr.flat tr.cur th,.cr.flat tr.cur td{background:rgba(233,220,186,.09)}
+.cr.flat tr.cur .nm{color:var(--fg);box-shadow:inset 3px 0 0 var(--red)}
+.cr.flat .pk{width:52px;padding-right:9px;text-align:right;font-size:1.25rem;color:var(--cream)}
+.cr.flat thead .pk{font-size:.8rem;font-family:var(--body);font-weight:600;color:var(--muted)}
+.cr.flat .dead{opacity:.3}
+@media (min-height:860px){.cr.flat{font-size:1.35rem}.cr.flat th,.cr.flat td{height:38px}}
+@media (max-height:700px){.cr.flat th,.cr.flat td{height:25px}.cr.flat thead th{height:19px}#scr-stage .cr-on .slot{min-height:44px}#scr-stage .cr-on .cr{margin-top:6px}}
 /* Statistics */
 #stats-who{padding:4px;border-radius:var(--r-sm);background:var(--bg-2);border:1px solid var(--line)}
 #stats-who button{min-height:40px;border-color:transparent;background:transparent}
@@ -651,6 +692,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
     <div class="home-main">
       <p class="home-cam" id="home-cam" data-s="off"><i></i><span id="home-cam-t">Kamera wyłączona</span></p>
 
+      <button id="home-upd" class="upd" type="button" hidden><span><b>Jest nowa wersja</b><small id="home-upd-t"></small></span><span class="go">Odśwież</span></button>
       <div id="home-move" class="alert move" hidden><b>Oko Tarczy ma nowy adres.</b> <span id="home-move-t"></span><div class="btn-row"><button id="home-move-go" class="btn primary" type="button">Zapisz nagrania i statystyki do pliku</button></div></div>
       <button id="home-continue" class="resume" hidden><b>Kontynuuj grę</b><small id="home-continue-t"></small><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></span></button>
 
@@ -831,6 +873,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">
     <h3 id="menu-title">Menu</h3>
     <div class="menu">
+      <button class="btn" data-act="update" hidden>Odśwież do nowej wersji</button>
       <button class="btn" data-act="home">Menu główne (przerwa w liczeniu)</button>
       <button class="btn" data-act="newgame">Nowa gra</button>
       <button class="btn" data-act="stats">Statystyki</button>
@@ -3770,9 +3813,18 @@ function toast(msg, ms) {
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms || 2600);
 }
-function openSheet(id) { $(id).hidden = false; }
-function closeSheet(id) { $(id).hidden = true; }
-$$('.backdrop').forEach(b => b.addEventListener('click', (e) => { if (e.target === b) b.hidden = true; }));
+// Android „Wstecz” (and Esc) closes the open window instead of leaving the app; in a game it goes to the main menu (2026.12.25c).
+// CloseWatcher: Chrome 126+; elsewhere „Wstecz” works as before.
+const watchers = {};
+function onBack(id, run) {
+  if (!window.CloseWatcher || watchers[id]) return;
+  try { const w = new CloseWatcher(); w.onclose = () => { delete watchers[id]; run(); }; watchers[id] = w; } catch (e) { /* no permission: as before */ }
+}
+function offBack(id) { const w = watchers[id]; delete watchers[id]; if (w) w.destroy(); }
+function openSheet(id) { $(id).hidden = false; onBack(id, () => dismissSheet(id)); }
+function closeSheet(id) { $(id).hidden = true; offBack(id); }
+function dismissSheet(id) { if (id === '#sh-fix' && fix.rem) tbCloseFix(); else closeSheet(id); }
+$$('.backdrop').forEach(b => b.addEventListener('click', (e) => { if (e.target === b) dismissSheet('#' + b.id); }));
 
 const STATUS_TEXT = {
   idle: 'Gotowe', ready: 'Czekam na rzut', motion: 'Ruch…', pull: 'Wyjmij lotki', blocked: 'Coś zasłania tarczę',
@@ -3791,6 +3843,7 @@ function showScreen(which) {
   $('#scr-stage').hidden = which === 'intro' || which === 'home' || which === 'tb';
   $('#scr-tb').hidden = which !== 'tb';
   if (which === 'home') renderHome();
+  if ((which === 'game' && !TB.cam) || which === 'intro') onBack('screen', leaveToHome); else offBack('screen');
   S.mode = which;
   const st = $('#scr-stage');
   st.classList.toggle('mode-cal', which === 'cal');
@@ -3800,7 +3853,7 @@ function showScreen(which) {
   $('#pad-inline').hidden = !(which === 'game' && S.manual);
   $('#btn-key').hidden = S.manual;
   if (which === 'cal') { updateReadout(); $('#cal-done').textContent = S.afterCal === 'home' || TB.cam ? 'Gotowe' : 'Gotowe, gramy'; }
-  requestAnimationFrame(sizeOverlay);
+  requestAnimationFrame(() => { fitCricket(); sizeOverlay(); });
   tbPush();
 }
 
@@ -5182,6 +5235,22 @@ function winText(g, stats) {
   return 'Wynik ' + o.score;
 }
 const MARK = ['', '/', 'X', '⊗'];
+// The marks table stands like on a pub board; when it does not fit above the buttons (short phone, landscape) it lies down,
+// so the bull row and the points are always on screen.
+let crLast = null;
+function fitCricket() {
+  if (!crLast || $('#cricket').hidden) return;
+  const bp = $('#board-panel');
+  renderCricket(crLast[0], crLast[1], crLast[2]);
+  if (bp.scrollHeight > bp.clientHeight + 1) renderCricketFlat(crLast[0], crLast[1], crLast[2]);
+}
+function renderCricketFlat(g, live, p) {
+  const multi = g.players.length > 1, dead = (n) => live.every(s => s.m[n] >= 3) ? ' dead' : '';
+  const head = C.CRICKET_NUMS.map(n => `<th class="${dead(n)}">${n === 25 ? 'B' : n}</th>`).join('');
+  const rows = g.players.map((pl, i) => `<tr class="${i === p ? 'cur' : ''}">` + (multi ? `<th class="nm">${escapeHtml(pl.name)}</th>` : '')
+    + C.CRICKET_NUMS.map(n => `<td class="${live[i].m[n] >= 3 ? 'c3' : ''}${dead(n)}">${MARK[Math.min(3, live[i].m[n])]}</td>`).join('') + (multi ? `<td class="num pk">${live[i].s}</td>` : '') + '</tr>').join('');
+  $('#cricket').innerHTML = `<table class="cr flat"><thead><tr>${multi ? '<th class="nm"></th>' : ''}${head}${multi ? '<th class="pk">Pkt</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>`;
+}
 function renderCricket(g, live, p, host) {
   host = host || $('#cricket');
   const names = g.players.map((pl, i) => `<th class="${i === p ? 'cur' : ''}">${escapeHtml(pl.name)}</th>`).join('');
@@ -5203,7 +5272,7 @@ function bigOf(g, s, round) {
 }
 // One dart box of the current turn (phone and the scoreboard on another device).
 function fillSlot(el, d, f, i) {
-  el.className = 'slot ' + slotClass(d) + (d && d.unsure ? ' unsure' : '') + (f === 'void' ? ' void' : '') + (f === 'bust' ? ' bust' : '') + (f === 'nohit' ? ' nohit' : '');
+  el.className = 'slot ' + slotClass(d) + (d && d.unsure ? ' unsure' : '') + (f === 'void' ? ' void' : '') + (f === 'bust' ? ' bust' : '') + (f === 'nohit' ? ' nohit' : '') + (d && (!d.auto || d.fixed) ? ' tag' : '');
   el.innerHTML = d ? (d.pts === 0 ? '0' : escapeHtml(d.label)) + (!d.auto ? '<span class="src">ręcznie</span>' : d.fixed ? '<span class="src">poprawka</span>' : '') : '–';
   el.setAttribute('aria-label', 'Rzut ' + (i + 1) + (d ? ': ' + d.label : ''));
 }
@@ -5228,7 +5297,7 @@ function hintHtml(g, v, live, p) {
     return 'Cel: <b>' + t.label + '</b>' + (m === 'bob27' ? ' · trafienie ' + (t.num === 25 ? 50 : t.num * 2) : '');
   }
   if (m === 'score') return 'Punkty';
-  if (m === 'cricket') return g.players.length > 1 ? 'Punkty' : 'Zamknięte pola';
+  if (m === 'cricket') return g.players.length > 1 ? 'Punkty' : 'Zamknięte';
   return '';
 }
 function renderGame() {
@@ -5251,16 +5320,18 @@ function renderGame() {
   co.innerHTML = hintHtml(g, v, live, p);
   const crk = $('#cricket');
   crk.hidden = m !== 'cricket';
-  if (m === 'cricket') renderCricket(g, live, p);
+  $('#board-panel').classList.toggle('cr-on', m === 'cricket');
+  crLast = m === 'cricket' ? [g, live, p] : null;
   const others = $('#others'); others.innerHTML = '';
   if (g.players.length > 1 && m !== 'cricket') {
     g.players.forEach((pl, i) => {
       if (i === p) return;
       const el = document.createElement('div'); el.className = 'other';
-      el.innerHTML = `<div class="n"></div><div class="r num"></div>`;
-      const sl = statLine(m, stats[i]);
-      el.querySelector('.n').textContent = pl.name + (sl ? ' · ' + sl : '') + (g.legs && g.legs[i] ? ' · wygrane ' + g.legs[i] : '');
-      el.querySelector('.r').textContent = bigOf(g, live[i], v.played[i]);
+      el.innerHTML = `<div class="n"></div><div class="r num"><span></span><small></small></div><div class="m num"></div>`;
+      el.querySelector('.n').textContent = pl.name;
+      el.querySelector('.m').textContent = statLine(m, stats[i]);
+      el.querySelector('.r small').textContent = g.legs && g.legs[i] ? 'wygr. ' + g.legs[i] : '';
+      el.querySelector('.r span').textContent = bigOf(g, live[i], v.played[i]);
       others.appendChild(el);
     });
   }
@@ -5272,6 +5343,8 @@ function renderGame() {
     co.textContent = '';
   } else win.hidden = true;
   $('#btn-next').disabled = g.winner != null;
+  $('#scr-stage').classList.toggle('won', g.winner != null);
+  fitCricket();
   tbPush();
 }
 
@@ -5327,7 +5400,7 @@ function sizeOverlay() {
   ovEl.width = Math.max(1, Math.round(r.width * dpr)); ovEl.height = Math.max(1, Math.round(r.height * dpr));
   ovEl.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-window.addEventListener('resize', () => requestAnimationFrame(sizeOverlay));
+window.addEventListener('resize', () => requestAnimationFrame(() => { fitCricket(); sizeOverlay(); }));
 
 // Draw rings, sector wires and numbers of the board through a board->canvas mapping.
 function drawBoard(ctx, H, map, opts) {
@@ -5744,7 +5817,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.25b';
+const APP_VERSION = '2026.12.25c';
 $('#menu-title').innerHTML = 'Menu <span class="ver">wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '') + '</span>';
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -6078,7 +6151,7 @@ if (ACC.on) {
 if (location.origin === OLD_ORIGIN) {
   const home = NEW_HOME + (FRIENDS ? 'znajomi' : ''), say = (t) => { $('#home-move-t').textContent = t; };
   $('#home-move').hidden = false;
-  $('#home-move-t').innerHTML = 'Otwieraj <a href="' + home + '">' + home.replace('https://', '') + '</a>, bo ten niedługo zniknie. Nagrania lektora i statystyki przeniesie plik: zapisz go tutaj, a na nowej stronie wczytaj w Ustawieniach, część „Lektor ElevenLabs”.';
+  $('#home-move-t').innerHTML = 'Otwieraj <a href="' + home + '">' + home.replace('https://', '') + '</a>, bo ten niedługo zniknie. Nagrania lektora i statystyki przeniesie plik: zapisz go tutaj, a na nowej stronie wczytaj w Ustawieniach, „Zaawansowane”, część „Własny klucz ElevenLabs”.';
   $('#home-move-go').addEventListener('click', () => packSave(say));
 }
 
@@ -6517,8 +6590,10 @@ $('#sh-menu').addEventListener('click', async (e) => {
   else if (act === 'full') { try { await document.documentElement.requestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock(screen.orientation.type).catch(() => {}); } catch (err) { toast('Pełny ekran niedostępny.'); } }
   else if (act === 'intro') showScreen('intro');
   else if (act === 'board') openTb();
-  else if (act === 'home') { setStatus('idle'); hideStageMsg(); showScreen('home'); }
+  else if (act === 'home') leaveToHome();
+  else if (act === 'update') updGo();
 });
+function leaveToHome() { setStatus('idle'); hideStageMsg(); showScreen('home'); }
 
 // New game (the last choices are remembered)
 let ng = Object.assign({ mode: 'x01', start: 501, n: 1, ring: 'any', bull: true, skip: false, rScore: 8, rShanghai: 7 }, store.get('newgame', {}));
@@ -6588,6 +6663,7 @@ function openStats() {
   who.innerHTML = '';
   who.hidden = names.length < 2;
   names.forEach(n => { const b = document.createElement('button'); b.dataset.v = n; b.textContent = n; who.appendChild(b); });
+  $('#stats-clear').hidden = !hist.length && !heatAll().some(e => e.d.length);
   syncSeg('#stats-who', statsWho);
   openSheet('#sh-stats');   // first, so the heat map knows its width
   renderStats(hist);
@@ -7647,6 +7723,36 @@ function tbOpen(h) {
   if (h.kind === 'kamera') { if (!TB.cam) camView(h.code); } else tbView(h.code);
 }
 window.addEventListener('hashchange', () => { const h = tbHash(); if (h) tbOpen(h); else tbLeave(); });
+
+/* ---------------- New version (2026.12.25c) ----------------
+   Piotr: the installed app did not update. The page itself is never cached (the guard sends no-store), but the installed app
+   has no refresh button, pulling down is switched off, and Android keeps the app in memory for days: tapping the icon brought
+   back the page loaded long ago. Now it asks for the deployed version (wersja.txt): in the main menu, right after coming back
+   to the app, it refreshes by itself; otherwise there is a bar in the main menu and a button in the game menu. */
+const UPD = { ver: '', at: 0, told: '' };
+async function updCheck(back) {
+  if (document.hidden || Date.now() - UPD.at < 60e3) return;
+  UPD.at = Date.now();
+  let v = '';
+  try { const r = await fetch((FRIENDS ? 'wersja-znajomi.txt' : 'wersja.txt') + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) v = (await r.text()).trim(); } catch (e) { return; }
+  if (!/^\d{4}\.\d\d\.\d\d[a-z]?$/.test(v)) return;   // another answer (old address, no page): nothing to say
+  UPD.ver = v === APP_VERSION ? '' : v;
+  updShow();
+  if (!UPD.ver) return;
+  // By itself only from the main menu with nothing open, and once per version (a page still in delivery must not loop).
+  if (back && S.mode === 'home' && !$$('.backdrop').some(b => !b.hidden) && store.get('upd', '') !== v) updGo();
+  else if (S.mode === 'game' && !TB.cam && UPD.told !== v) { UPD.told = v; toast('Jest nowa wersja aplikacji. Odświeżysz ją w Menu.', 5000); }
+}
+function updShow() {
+  $('#home-upd').hidden = !UPD.ver;
+  $('#sh-menu [data-act="update"]').hidden = !UPD.ver;
+  if (UPD.ver) $('#home-upd-t').textContent = UPD.ver + ' (masz ' + APP_VERSION + ')';
+}
+function updGo() { store.set('upd', UPD.ver); location.reload(); }
+$('#home-upd').addEventListener('click', updGo);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(true); });
+setInterval(() => updCheck(false), 30 * 60e3);
+setTimeout(() => updCheck(false), 5000);
 
 /* ---------------- Boot ---------------- */
 if (!window.isSecureContext) $('#secure-warn').hidden = false;

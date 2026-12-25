@@ -1,7 +1,7 @@
 // Strażnik strony (Cloudflare Pages Functions): bez zalogowania wydaje tylko stronę logowania.
 // Kod aplikacji i modele AI dostaje dopiero ważna sesja; konta i sesje trzyma Worker „oko-serwer” (serwer/serwer.js).
 // Wszystko, czego nie ma na liście JAWNE, jest domyślnie zamknięte.
-const JAWNE = new Set(['/robots.txt', '/wersja.txt', '/logowanie', '/manifest.webmanifest', '/znajomi.webmanifest', '/grafika/oko.jpg', '/grafika/ikona-192.png', '/grafika/ikona-512.png']);
+const JAWNE = new Set(['/robots.txt', '/wersja.txt', '/wersja-znajomi.txt', '/logowanie', '/manifest.webmanifest', '/znajomi.webmanifest', '/grafika/oko.jpg', '/grafika/ikona-192.png', '/grafika/ikona-512.png']);
 const DLA_ZNAJOMYCH = new Set(['/znajomi', '/znajomi.html', '/konto', '/konto.html', '/model/znajomi.onnx']);
 const CIASTKO = '__Host-oko';
 // Miejsca na znak konta, wstawione przy budowaniu (narzedzia/zbuduj.mjs): wprost i od tyłu.

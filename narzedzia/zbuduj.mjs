@@ -73,7 +73,8 @@ const a = await build('oko-tarczy.html', ['index.html', 'oko-tarczy.html']);
 const b = await build('znajomi.html', ['znajomi.html']);
 await page('logowanie.html');
 await page('konto.html');
-writeFileSync(join(dist, 'wersja.txt'), /const APP_VERSION = '([^']+)'/.exec(readFileSync(join(root, 'oko-tarczy.html'), 'utf8'))[1] + '\n');
+// The installed app compares its own version with these and refreshes itself.
+for (const [txt, html] of [['wersja.txt', 'oko-tarczy.html'], ['wersja-znajomi.txt', 'znajomi.html']]) writeFileSync(join(dist, txt), /const APP_VERSION = '([^']+)'/.exec(readFileSync(join(root, html), 'utf8'))[1] + '\n');
 for (const f of ['model/grot.onnx', 'model/znajomi.onnx', 'grafika/oko.jpg', 'grafika/ikona-192.png', 'grafika/ikona-512.png', 'manifest.webmanifest', 'znajomi.webmanifest']) copyFileSync(join(root, f), join(dist, f));
 writeFileSync(join(dist, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n/model/*\n  Cache-Control: public, max-age=86400\n');
 writeFileSync(join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
