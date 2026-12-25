@@ -120,6 +120,15 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
 - Tablica na drugim urządzeniu (`.tb-*`) w tym samym stylu; w Crickecie na poziomym ekranie tabela stoi z prawej. Logowanie i konto: `strona/styl.css` (te same kolory). `znajomi.html` ma stary wygląd do najbliższego odświeżenia kopii.
 - Sprawdzone (Playwright, 320×568 do 1280×800, atrapa kamery): ten sam przebieg kliknięć na 25c i 25d daje te same napisy poza skróconymi w menu i tę samą grę w pamięci, rdzeń identyczny co do bajta, `test_logowania strona` dobrze. Na S26 niesprawdzone.
 
+## Język angielski do wyboru (2026.12.25e)
+- Piotr (2026-12-25): „Fajnie by było wprowadzić jeszcze język angielski”, „Do wyboru”. Domyślnie zawsze polski (także w telefonie ustawionym na angielski). Wybór: PL/EN w rogu menu głównego i strony logowania, w Ustawieniach na górze i na dole „Moje konto”.
+  `localStorage` `oko-lang` = `en` (bez wpisu polski, wspólny dla aplikacji i stron logowania), mały skrypt `#jezyk` w `<head>` wpisuje go do `<html lang>`. Zmiana odświeża stronę, gra zostaje („Kontynuuj grę”). Ustawienie jest na urządzeniu, nie na koncie.
+- Kod i znaczniki zostają po polsku. `EN` (słownik, klucz = polski tekst co do znaku) i `TR('…')` w 2. skrypcie, znaczniki tłumaczone raz przy starcie. **Każdy nowy napis na ekranie: `TR('…')` + wiersz w `EN`, potem `node narzedzia/test_jezyka.js`** (wypisuje brakujące i nieużywane). Strony logowania, konto, strażnik i odpowiedzi serwera kont: `strona/jezyk.js` (`po('…')`), wklejany przez `zbuduj.mjs`.
+- Po polsku zostają zawsze: dziennik, panel „Lektor dla graczy (tylko właściciel)” (po angielsku schowany) i to, co się zapisuje: „Gracz 1” (`nameOf`/`rawName` tylko pokazują „Player 1”) i nazwy trybów w historii (`labelPl`, na ekranie `labelIn`), więc statystyki są wspólne dla obu języków.
+- Głos: `sayDart`, `numEn` („one hundred and forty”), `u.lang` = `en-GB`, osobno pamiętany głos (`S.settings.voiceEn`), własne żarty w `FUN`. Nagrania ElevenLabs z serwera są tylko po polsku, więc po angielsku mówi lektor telefonu albo własny klucz (całe zdania, `language_code: 'en'`).
+- Dwa urządzenia w różnych językach: wiadomości `state` i `say` mają `l`; tablica tłumaczy napisy z telefonu (`trPeer`), a zdania czyta w języku telefonu.
+- Sprawdzone: ten sam przebieg kliknięć po polsku na 25d i 25e daje te same napisy, mowę i zapis; angielski bez polskich resztek i uciętych napisów na 320–915 px; `test_logowania` strona (z częścią angielską), dane i serwer dobrze; rdzeń identyczny co do bajta. Prawdziwy angielski głos na telefonie niesprawdzony. `znajomi.html` angielskiego jeszcze nie ma (dostanie przy odświeżeniu kopii).
+
 ## Przegląd wyglądu (2026.12.25a)
 - Piotr (2026-12-25): przegląd i poprawki umiejętnością „Senior Product Designer”. Zmienione tylko CSS, układ HTML i napisy; rdzeń identyczny co do bajta, liczenie i zapis bez zmian.
 - Liczenie ręczne: klawiatura w pełnym rozmiarze tuż nad Cofnij/Dalej (klawisze rosną z wysokością ekranu, 42–64 px), wynik w wolnym miejscu nad nią (przewija się na niskim ekranie), bez plakietek „ręcznie”.

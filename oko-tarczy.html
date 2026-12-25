@@ -8,6 +8,7 @@
 <link rel="icon" href="grafika/ikona-192.png">
 <link rel="apple-touch-icon" href="grafika/ikona-192.png">
 <title>Oko Tarczy</title>
+<script id="jezyk">try { if (localStorage.getItem('oko-lang') === 'en') document.documentElement.lang = 'en'; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -123,6 +124,9 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .tile{display:flex;align-items:center;gap:14px;text-align:left;min-height:64px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);font-weight:600;line-height:1.2;transition:transform .14s var(--ease), border-color .2s}
 .tile svg{width:24px;height:24px;flex:none}
 .tile small{display:block;font-weight:400;font-size:.82rem;color:var(--muted);margin-top:2px}
+.home-langs{position:absolute;z-index:2;top:max(8px,env(safe-area-inset-top));right:8px;display:flex;gap:2px}
+.home-langs button{min-width:44px;height:44px;border:0;border-radius:var(--r-sm);background:rgba(11,11,12,.78);color:var(--fg);font:700 1.05rem/1 var(--display);letter-spacing:.04em}
+.home-langs button[aria-pressed="true"]{background:var(--cream);color:var(--ink)}
 .home-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 .home-foot .btn{min-height:44px}
 .home-foot p{margin:0;color:var(--muted);font:500 .78rem/1.3 var(--body);letter-spacing:.02em}
@@ -727,6 +731,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
   <div class="home">
     <div class="hero">
       <div class="hero-eye" id="home-board"></div>
+      <div class="home-langs" role="group" aria-label="Język / Language"><button type="button" data-lang="pl" lang="pl" aria-label="Polski">PL</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div>
       <div class="brand-mark">
         <h1>Oko <span>Tarczy</span></h1>
         <span class="rule" aria-hidden="true"><i></i></span>
@@ -1011,6 +1016,10 @@ input[type=range]{accent-color:var(--cream);width:100%}
 <div id="sh-set" class="backdrop" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="set-title">
     <h3 id="set-title">Ustawienia</h3>
+    <div class="set-group">
+      <p class="set-h">Język</p>
+      <div class="seg langs" role="group" aria-label="Język / Language"><button type="button" data-lang="pl" lang="pl">Polski</button><button type="button" data-lang="en" lang="en">English</button></div>
+    </div>
     <div class="set-group">
       <p class="set-h">Głos</p>
       <label class="toggle"><span>Czytaj każdą lotkę (wyłączone: tylko wynik tury)</span><input type="checkbox" id="opt-sayeach" checked></label>
@@ -3574,10 +3583,163 @@ const store = {
     try { localStorage.setItem(KEY + k, JSON.stringify(v)); }
     catch (e) {
       try { logNote('!! zapis „' + k + '” nie udał się: ' + String(e && e.name || e)); } catch (e2) {}
-      if (!store.warned) { store.warned = true; setTimeout(() => { try { toast('Nie udało się zapisać (' + k + '). Pamięć przeglądarki może być pełna.', 6000); } catch (e3) {} }, 0); }
+      if (!store.warned) { store.warned = true; setTimeout(() => { try { toast(TR('Nie udało się zapisać (') + k + TR('). Pamięć przeglądarki może być pełna.'), 6000); } catch (e3) {} }, 0); }
     }
   }
 };
+
+/* ---------------- Language (2026.12.25e, Piotr: „do wyboru”) ----------------
+   Polish is the language of the code and of the markup. In English TR() looks the same text up in EN, and the markup is
+   translated once, here. localStorage 'oko-lang' ('en' or nothing) is shared with the sign-in and account pages; the small
+   script in <head> puts it into <html lang>. Changing the language reloads the page (the game is saved).
+   Every new text needs its line in EN: node narzedzia/test_jezyka.js lists what is missing. The log stays Polish. */
+const LANG = document.documentElement.lang === 'en' ? 'en' : 'pl', LOC = LANG === 'en' ? 'en-GB' : 'pl-PL';
+const EN = {
+  // main menu and instruction
+  'Licznik do darta (501, Cricket, trening), który patrzy na tarczę aparatem telefonu.': 'A darts scorer (501, Cricket, practice) that watches the board through your phone camera.',
+  'Widok z góry: telefon z boku tarczy pod kątem 45 stopni': 'Top view: the phone beside the board at a 45 degree angle',
+  'Ustawienie telefonu – widok z góry': 'Phone position, top view',
+  'ŚCIANA': 'WALL', 'linia rzutu': 'throw line', 'telefon': 'phone', 'na statywie,': 'on a tripod,', 'obiektyw 173 cm': 'lens at 173 cm',
+  '20 na górze, na czarnym polu.': '20 at the top, on a black segment.',
+  'Standardowa tarcza sizalowa pod rzutki stalowe.': 'A standard sisal board for steel-tip darts.',
+  'Statyw z boku tarczy, poza linią rzutu.': 'Tripod beside the board, out of the throwing line.',
+  'Obiektyw mniej więcej na wysokości bulla (173 cm).': 'Lens at about bull height (173 cm).',
+  'Kąt około 45°.': 'Angle of about 45°.',
+  'Tarcza lekko spłaszczona, a między lotką a tarczą widać grot. Aplikacja sama znajdzie tarczę i zmierzy kąt.': 'The board looks slightly squashed and you can see the dart point where it meets the board. The app finds the board and measures the angle by itself.',
+  'Tarcza wypełnia prawie cały kadr.': 'The board fills almost the whole picture.',
+  'Cały pierścień podwójnych w kadrze. Zoom ustawisz w aplikacji.': 'The whole double ring is in the picture. You can set the zoom in the app.',
+  'Równe światło bez cieni.': 'Even light without shadows.',
+  'Najlepiej ring light. Żadnej lampy świecącej w obiektyw.': 'A ring light works best. No lamp shining into the lens.',
+  'Ładowarka podłączona, telefon nieruchomo.': 'Charger plugged in, phone kept still.',
+  'Każde przesunięcie telefonu wymaga ponownej kalibracji.': 'If the phone is moved, calibrate again.',
+  'Kamera nie ruszy z tego adresu.': 'The camera will not start from this address.',
+  'Przeglądarka daje dostęp do aparatu tylko stronom otwartym przez': 'The browser gives camera access only to pages opened with',
+  '. Otwórz Oko Tarczy z adresu https. Do tego czasu możesz liczyć ręcznie.': '. Open Oko Tarczy from an https address. Until then you can score by hand.',
+  'Włącz kamerę': 'Turn on the camera', 'Licz ręcznie, bez kamery': 'Score by hand', 'Menu główne': 'Main menu',
+  'Obraz z kamery zostaje na telefonie. Wysyłane są tylko rzuty do nauki AI, jeśli to włączysz.': 'The camera picture stays on your phone. Only throws for AI training are sent, and only if you turn that on.',
+  'Telefon patrzy na tarczę i liczy za Ciebie.': 'Your phone watches the board and scores for you.',
+  'Kamera wyłączona': 'Camera off', 'Jest nowa wersja': 'New version available', 'Odśwież': 'Refresh',
+  'Oko Tarczy ma nowy adres.': 'Oko Tarczy has a new address.', 'Zapisz nagrania i statystyki do pliku': 'Save recordings and statistics to a file',
+  'Kontynuuj grę': 'Continue game', 'Zagraj': 'Play', 'Graj': 'Play', 'Gra główna': 'Main game', 'Klasyka, podwójne na koniec': 'Finish on a double', '15–20 i bull': '15–20 and bull',
+  'Dookoła': 'Around', 'Trening 1–20': 'Practice 1–20', 'Więcej': 'More', '301 i treningi': '301 and practice', 'Narzędzia': 'Tools',
+  'Statystyki': 'Statistics', 'Średnie, historia': 'Averages, history', 'Kalibracja': 'Calibration', 'Siatka, zoom': 'Grid, zoom',
+  'Ustawienia': 'Settings', 'Głos, AI, bateria': 'Voice, AI, battery', 'Drugi telefon': 'Second phone', 'Tablica, kamera': 'Scoreboard, camera',
+  'Lektor': 'Caller', 'Kto czyta wyniki': 'Who calls the scores', 'Instrukcja': 'Guide', 'Jak ustawić telefon': 'Phone setup',
+  'Kamera włączona, tarcza skalibrowana': 'Camera on, board calibrated', 'Kamera włączona, potrzebna kalibracja': 'Camera on, calibration needed', 'Kamera wyłączona (włączy się przy grze)': 'Camera off (turns on when you play)',
+  'wersja dla znajomych · ': 'friends’ version · ', 'wersja ': 'version ', ' · © 2026 Oko Tarczy, wszelkie prawa zastrzeżone': ' · © 2026 Oko Tarczy, all rights reserved', ' (znajomi)': ' (friends)', ' · runda ': ' · round ', 'Moje konto': 'My account',
+  // second device: score board and second camera
+  'Łączę…': 'Connecting…', 'Pełny ekran': 'Full screen', 'Wyjdź': 'Exit', 'Czekam na telefon': 'Waiting for the phone',
+  'Na telefonie, który liczy, otwórz Oko Tarczy, „Drugi telefon” i włącz „Połącz z drugim urządzeniem”.': 'On the scoring phone open Oko Tarczy, “Second phone” and turn on “Connect to a second device”.',
+  'Tura': 'Turn', 'Stuknij lotkę, żeby ją poprawić na zdjęciu.': 'Tap a dart to correct it on the photo.', 'Cofnij': 'Undo', 'Wpisz': 'Add dart', 'Dalej': 'Next', 'Następny leg': 'Next leg', 'Jeszcze raz': 'Play again',
+  'Druga kamera': 'Second camera', 'Ten telefon patrzy na tarczę z drugiej strony i podpowiada telefonowi, który liczy. Zostaw stronę na ekranie i nie ruszaj telefonem.': 'This phone watches the board from the other side and helps the scoring phone. Keep this page on screen and do not move the phone.', 'Zakończ': 'Finish',
+  'Drugi telefon: tablica lub kamera': 'Second phone: scoreboard, camera',
+  'Drugie urządzenie może być tablicą z dużym wynikiem albo drugą kamerą, która widzi lotkę zasłoniętą przez inną. Oba muszą mieć internet i być zalogowane. Dane idą zaszyfrowane.': 'The second device can be a large scoreboard, or a second camera that sees a dart hidden behind another one. Both need internet and must be signed in. The data is sent encrypted.',
+  'Ten telefon liczy': 'This phone keeps score', 'Połącz z drugim urządzeniem': 'Connect to a second device', 'Tablica': 'Scoreboard', 'Pozwól poprawiać i cofać rzuty z tablicy': 'Allow corrections and undo from the scoreboard',
+  'Nowy kod (odłącza urządzenia)': 'New code (disconnects devices)', 'To urządzenie jest drugie': 'This is the second device', 'Kod z telefonu, który liczy': 'Code from the scoring phone', 'Pokaż tablicę': 'Show scoreboard', 'Bądź drugą kamerą': 'Use as camera',
+  'Przerwa': 'Paused', 'Telefon nie pozwala poprawiać z tablicy.': 'The phone does not allow corrections from the scoreboard.', 'Gra na telefonie jest przerwana. Wróć na nim do gry.': 'The game on the phone is paused. Return to the game there.', 'Tura już się zmieniła.': 'The turn has already changed.',
+  'Nie ma czego cofnąć.': 'Nothing to undo.', 'Tej lotki nie ma już w turze.': 'That dart is no longer in this turn.', 'Zły wynik lotki.': 'Wrong dart score.',
+  'Uwaga: ': 'Note: ', 'Brak połączenia z serwerem. Próbuję dalej.': 'No connection to the server. Still trying.', 'Łączę z serwerem…': 'Connecting to the server…', 'Połączone tablice: ': 'Scoreboards connected: ',
+  'Druga kamera działa.': 'Second camera is working.', 'Druga kamera połączona, czeka na kalibrację.': 'Second camera connected, waiting for calibration.', 'Gotowe, czekam na drugie urządzenie.': 'Ready, waiting for the second device.',
+  'Ustaw drugi telefon po przeciwnej stronie tarczy niż ten (ten z prawej, tamten z lewej), zeskanuj nim kod QR, a potem skalibruj go tak samo jak ten. Gdy jedna kamera nie widzi lotki, pokazuje ją druga.': 'Place the second phone on the opposite side of the board (this one on the right, the other on the left), scan the QR code with it, then calibrate it the same way as this one. When one camera cannot see a dart, the other one shows it.',
+  'Na tablecie zeskanuj kod QR aparatem albo otwórz Oko Tarczy, „Drugi telefon” i wpisz kod.': 'On the tablet, scan the QR code with its camera, or open Oko Tarczy, “Second phone” and enter the code.',
+  'Kod QR niedostępny (brak internetu?). Wpisz kod na tablecie.': 'QR code unavailable (no internet?). Enter the code on the tablet.', 'Kod ma 6 znaków, np. ABC234.': 'The code has 6 characters, e.g. ABC234.',
+  'Połączono': 'Connected', 'Łączę ponownie…': 'Reconnecting…', 'Brak połączenia z serwerem': 'No connection to the server', 'Telefon nie odpowiada': 'The phone is not responding', 'Szukam telefonu…': 'Looking for the phone…',
+  'Telefon z kodem ': 'The phone with code ', ' nie odpowiada. Na telefonie otwórz Oko Tarczy, „Drugi telefon”, włącz „Połącz z drugim urządzeniem” i zostaw stronę na ekranie. Próbuję dalej.': ' is not responding. On the phone open Oko Tarczy, “Second phone”, turn on “Connect to a second device” and keep the page on screen. Still trying.', ' nie odpowiada': ' is not responding',
+  'Głos: ': 'Voice: ', 'Głos: wył.': 'Voice: off', 'wł.': 'on', 'wył.': 'off', 'Ta przeglądarka nie obsługuje połączenia': 'This browser does not support the connection', 'ta przeglądarka nie obsługuje połączenia (': 'this browser does not support the connection (', 'Brak połączenia z telefonem.': 'No connection to the phone.',
+  'Telefon nie przysłał zdjęcia. Spróbuj jeszcze raz.': 'The phone did not send the photo. Try again.', 'Wczytuję zdjęcie…': 'Loading the photo…', 'Zapisuję…': 'Saving…', 'Telefon nie potwierdził. Sprawdź wynik i spróbuj jeszcze raz.': 'The phone did not confirm. Check the score and try again.',
+  'Zapisane': 'Saved', 'Kod ': 'Code ', ' · Runda ': ' · Round ', 'wygrane ': 'won ',
+  'Druga kamera działa': 'Second camera is working', 'Druga kamera rozłączona. Liczę dalej sam.': 'Second camera disconnected. Scoring continues with this phone.', 'Druga kamera widzi chyba lotkę: ': 'The second camera probably sees a dart: ', '. Jeśli to prawda, dopisz ją.': '. If that is right, add it.',
+  'Druga kamera nie jest połączona.': 'The second camera is not connected.', 'Druga kamera nie ma już tego zdjęcia.': 'The second camera no longer has that photo.', 'Inny telefon jest już drugą kamerą': 'Another phone is already the second camera', 'Połączono z telefonem, który liczy': 'Connected to the scoring phone',
+  // game screen, corrections, new game
+  'Aplikacja sama szuka tarczy i rysuje na niej siatkę. Telefonem nie ruszaj. Jeśli siatka nie leży na drutach, wybierz punkt przyciskiem na dole i przesuń palcem w dowolnym miejscu obrazu.': 'The app finds the board by itself and draws a grid on it. Do not move the phone. If the grid is not on the wires, pick a point with a button below and drag anywhere on the picture.',
+  'Gotowe': 'Done', 'Gotowe, gramy': 'Done, let’s play', 'Głos': 'Voice', '501 · Runda 1': '501 · Round 1', '2 kamery': '2 cameras', 'Powiększ tarczę': 'Enlarge the board', 'Powiększ tarczę / cały obraz': 'Enlarge the board / whole picture', 'Pokaż cały obraz': 'Show the whole picture',
+  'Coś zasłania tarczę albo telefon się poruszył.': 'Something is covering the board or the phone has moved.', 'Ustaw nowe tło': 'Set a new background', 'Kalibruj': 'Calibrate',
+  'Gracz 1': 'Player 1', 'Gracz ': 'Player ', 'Rzut 1': 'Dart 1', 'Rzut 2': 'Dart 2', 'Rzut 3': 'Dart 3', 'Rzut ': 'Dart ', 'Dodaj rzut': 'Add a dart', 'Wygrana': 'Winner', 'Punkty kalibracji': 'Calibration points', 'Znajdź tarczę': 'Find the board',
+  'Popraw rzut': 'Correct the dart',
+  'Stuknij dokładnie tam, gdzie grot wchodzi w tarczę. Czarny grot na czarnym polu: „Jasność” rozjaśnia ciemne miejsca, „Lupa” przybliża wokół zielonego kółka, „Siatka” chowa żółte linie. Nie widzisz rzutki? „Pokaż całą tarczę”.': 'Tap exactly where the point enters the board. Black point on a black segment: “Brightness” lightens dark areas, “Zoom” magnifies around the green circle, “Grid” hides the yellow lines. Can’t see the dart? “Show the whole board”.',
+  'Jasność 0': 'Brightness 0', 'Jasność ': 'Brightness ', 'Lupa ×1': 'Zoom ×1', 'Lupa ×': 'Zoom ×', 'Siatka wł.': 'Grid on', 'Siatka ': 'Grid ', 'Pokaż całą tarczę': 'Show the whole board', 'Pokaż zbliżenie': 'Show the close-up', 'Zdjęcie z drugiej kamery': 'Photo from the second camera', 'Zdjęcie z tego telefonu': 'Photo from this phone', 'Wczytuję całą tarczę…': 'Loading the whole board…',
+  'Wynik': 'Score', 'Zapisz': 'Save', 'Usuń rzut': 'Remove the dart', 'Albo wybierz pole z klawiatury:': 'Or pick the segment on the keypad:', 'Wybierz pole:': 'Pick the segment:', 'Anuluj': 'Cancel', 'Pojedyncze': 'Single', 'Podwójne': 'Double', 'Potrójne': 'Treble', 'Pudło': 'Miss', 'Tura jest pełna. Stuknij Dalej.': 'This turn is full. Tap Next.',
+  'Odśwież do nowej wersji': 'Refresh to the new version', 'Menu główne (przerwa w liczeniu)': 'Main menu (pauses scoring)', 'Nowa gra': 'New game', 'Kalibracja kamery': 'Camera calibration', 'Ukryj obraz z kamery': 'Hide the camera picture', 'Pokaż obraz z kamery': 'Show the camera picture', 'Instrukcja ustawienia': 'Setup guide', 'Zamknij': 'Close',
+  'Gra': 'Game', 'Dookoła tarczy': 'Around the Clock', 'trening 1–20': 'practice 1–20', 'podwójne': 'doubles', 'Wysoki wynik': 'High score', 'punkty w rundach': 'points in rounds', 'pole rundy': 'round number', 'Kończenie na podwójnym (double out)': 'Finish on a double (double out)', 'Które pola': 'Which segments', 'Dowolne': 'Any', 'Na końcu bull': 'Bull at the end', 'Podwójne przeskakuje o 2, potrójne o 3': 'A double skips 2, a treble skips 3', 'Liczba rund': 'Number of rounds', '7 (pola 1–7)': '7 (numbers 1–7)', 'Liczba graczy': 'Number of players', 'Zacznij': 'Start game',
+  'Klasyka: od 501 (albo 301, 701) do zera. Z „double out” ostatnia lotka musi trafić w podwójne pole.': 'The classic: from 501 (or 301, 701) down to zero. With “double out” the last dart must hit a double.',
+  'Zamknij pola 15–20 i bull: każde trzema trafieniami (pojedyncze = 1, podwójne = 2, potrójne = 3). Dalsze trafienia w pole, które Ty zamknąłeś, a rywal jeszcze nie, dają punkty. Wygrywa ten, kto zamknie wszystko i ma najwięcej punktów. W grze solo liczy się tylko zamykanie.': 'Close 15–20 and the bull with three hits each (single = 1, double = 2, treble = 3). Further hits on a number you have closed and your opponent has not score points. Whoever closes everything and has the most points wins. Playing solo, only closing counts.',
+  'Trening: trafiaj po kolei 1, 2, 3… aż do 20 (i bulla). Liczą się tylko trafienia w aktualne pole. Wynik to liczba lotek.': 'Practice: hit 1, 2, 3… in order up to 20 (and the bull). Only hits on the current number count. Your score is the number of darts.',
+  'Trening podwójnych: start z 27 punktami, w rundzie 1 celujesz w D1, w rundzie 2 w D2… na końcu bull. Trafienie dodaje wartość podwójnego, runda bez trafienia ją odejmuje. Przy 0 lub mniej koniec gry.': 'Doubles practice: start with 27 points, aim at D1 in round 1, D2 in round 2… and the bull at the end. A hit adds the value of the double, a round without a hit takes it away. At 0 or less the game is over.',
+  'Trening punktowania: ustalona liczba rund, liczy się suma punktów (jak najwięcej w T20).': 'Scoring practice: a set number of rounds, the total counts (aim for T20).',
+  'Runda 1 = pole 1, runda 2 = pole 2 itd. Liczą się tylko trafienia w pole rundy. Pojedyncze, podwójne i potrójne tego pola w jednej turze („Shanghai”) od razu wygrywa.': 'Round 1 = number 1, round 2 = number 2 and so on. Only hits on the round’s number count. A single, a double and a treble of that number in one turn (“Shanghai”) wins at once.',
+  // game texts and speech
+  ' rund': ' rounds', 'potrójne': 'trebles', 'bez bulla': 'no bull', 'z przeskokiem': 'with skips',
+  'lotka': 'dart', 'lotki': 'darts', 'lotek': 'darts', 'rzut': 'throw', 'rzuty': 'throws', 'rzutów': 'throws', 'punkt': 'point', 'punkty': 'points', 'punktów': 'points', 'znacznik': 'mark', 'znaczniki': 'marks', 'znaczników': 'marks', '0 rzutów': '0 throws',
+  'śr. ': 'avg ', 'trafienia ': 'hits ', ' na turę': ' per turn', 'środek bulla': 'bullseye', 'podwójne ': 'double ', 'potrójne ': 'treble ', 'pudło': 'miss',
+  '. Przerzut': '. Bust', '. Remis': '. It’s a tie', '. Leg wygrywa ': '. Game shot and the leg, ', '. Wygrywa ': '. The winner is ', '. Wygrana!': '. Game shot!', '. Shanghai!': '. Shanghai!', '. Koniec gry': '. Game over', '. Teraz ': '. Now ', '. Zostało ': '. You require ', 'Bez punktów': 'No score', '. Minus ': '. Minus ', '. Plus ': '. Plus ',
+  'zostało ': 'you require ', 'cel ': 'aim at ', ', masz ': ', you have ', 'runda ': 'round ', 'Otwarte: ': 'Open: ', 'dalej': 'next', 'Remis': 'Tie', 'Wygrywa ': 'Winner: ', 'Leg w ': 'Leg in ', ' lotkach · śr. ': ' darts · avg ', 'Zamknięte w ': 'Closed in ', ' lotkach · MPR ': ' darts · MPR ', 'Koniec: ': 'Finished: ', ' · trafienia ': ' · hits ', 'Koniec w rundzie ': 'Out in round ', 'Do końca!': 'All the way!', ' · wynik ': ' · score ', 'Shanghai! Wynik ': 'Shanghai! Score ', 'Wynik ': 'Score ',
+  'Pkt': 'Pts', 'Cel: <b>': 'Target: <b>', 'trafienie ': 'hit: ', 'Punkty': 'Points', 'Zamknięte': 'Closed', 'Trafienia': 'Hits', 'PRZERZUT': 'BUST', '<small>PRZERZUT</small>': '<small>BUST</small>', 'Zamknij: <b>': 'Finish: <b>', 'Znaczn.': 'Marks', 'Traf.': 'Hits', ' w ': ' in ', '<span class="src">poprawka</span>': '<span class="src">corrected</span>', 'wygr. ': 'won ', 'Gra ': 'Game ', 'Poprawka: ': 'Correction: ', ', zaczynasz': ', you start', ', zaczynasz. ': ', you start. ', 'Potrójne 20. 180!': 'Treble 20. 180!', 'Potrójne 20. 180! ': 'Treble 20. 180! ', 'potrójne 20. Razem 180': 'treble 20. Total 180', 'Głos włączony': 'Voice on',
+  // voice settings
+  'Tempo i komentarze': 'Speed and comments', 'Czytaj każdą lotkę (wyłączone: tylko wynik tury)': 'Call every dart (off: only the turn total)', 'Mów podpowiedź zakończenia (X01)': 'Say the checkout route (X01)', 'Śmieszne komentarze po turach': 'Funny comments after turns', 'Tempo mowy:': 'Speech speed:', 'Posłuchaj': 'Listen', 'Test głosu': 'Voice test', 'Nagrany głos z serwera wybierasz w menu, „Lektor”.': 'The recorded voice from the server speaks Polish only. In English the phone’s voice calls the scores.',
+  'Domyślny polski': 'Default English', 'Polskie głosy w telefonie: ': 'English voices on this phone: ', '. Nowe dochodzą po instalacji innego silnika mowy w Androidzie.': '. Installing another speech engine in Android adds more.', 'Przeglądarka nie podaje listy głosów; użyty będzie domyślny.': 'The browser does not list its voices; the default one will be used.',
+  'błąd ': 'error ', 'ostatni błąd: ': 'last error: ', 'Lektor ElevenLabs nie odpowiada (': 'The ElevenLabs voice is not responding (', 'brak sieci': 'no network', '). Mówi lektor telefonu.': '). The phone’s voice takes over.', 'odpowiedź wolniejsza niż 2,5 s (następnym razem zdanie będzie z pamięci)': 'the answer took longer than 2.5 s (next time the sentence comes from memory)', 'telefon nie odtworzył nagrania': 'the phone did not play the recording',
+  'Uwaga, ': 'Note, ', 'Włączony: ': 'On: ', ' (bez klucza mówi tylko zapamiętane zdania). ': ' (without a key it says only stored sentences). ', 'Wpisz klucz i stuknij „Sprawdź klucz”.': 'Enter the key and tap “Check the key”.', 'Wybierz głos (najpierw „Sprawdź klucz”).': 'Pick a voice (first “Check the key”).', 'Wyłączony.': 'Off.', ' Zapamiętane zdania w telefonie: ': ' Sentences stored on this phone: ',
+  'Najpierw włącz „Lektor ElevenLabs” (przełącznik wyżej).': 'First turn on “ElevenLabs voice” (the switch above).', 'ElevenLabs nie dał nagrania (': 'ElevenLabs gave no recording (', 'Brakuje nagrania tego zdania': 'There is no recording of this sentence', ', więc mówi lektor telefonu.': ', so the phone’s voice speaks.', 'z pamięci telefonu': 'from the phone’s memory', 'pobrane w ': 'downloaded in ', 'Mówi ElevenLabs (': 'ElevenLabs is speaking (', 'Nagranie przyszło, ale telefon go nie odtworzył.': 'The recording arrived but the phone did not play it.', '(brak głosów)': '(no voices)', 'Sprawdzam…': 'Checking…', 'Wykorzystane w tym okresie: ': 'Used in this period: ', ' kredytów.': ' credits.', ' z ': ' of ', 'Klucz działa, głosów: ': 'The key works, voices: ', 'Nie działa (': 'Not working (',
+  'Włączam…': 'Turning on…', 'Lektor telefonu': 'Phone voice', 'Działa zawsze, także bez internetu': 'Always works, even without internet', 'Mówi lektor telefonu.': 'The phone’s voice is speaking.', ', szybki': ', fast', ', najlepsza jakość': ', best quality', ' · tylko Ty go widzisz': ' · only you can see it', 'Głos ElevenLabs': 'ElevenLabs voice', 'ElevenLabs, Twój własny klucz': 'ElevenLabs, your own key', 'ElevenLabs, tylko nagrania zapamiętane w telefonie': 'ElevenLabs, only recordings stored on this phone', 'Stuknij, żeby wybrać i posłuchać.': 'Tap to choose and listen.',
+  'Własny klucz ElevenLabs': 'Your own ElevenLabs key', 'Lektor ElevenLabs (własny klucz, przez internet)': 'ElevenLabs voice (your own key, over the internet)', 'Klucz API ElevenLabs (zostaje tylko w tym telefonie)': 'ElevenLabs API key (stays only on this phone)', 'Jakość': 'Quality', 'Szybki (zużywa o połowę mniej)': 'Fast (uses half as much)', 'Najlepsza jakość': 'Best quality', 'Sprawdź klucz': 'Check the key', 'Zapisz nagrania do pliku': 'Save recordings to a file', 'Wczytaj nagrania z pliku': 'Load recordings from a file', 'Usuń zapamiętane nagrania': 'Delete stored recordings',
+  'Każde zdanie jest pobierane raz i zapamiętane w telefonie. Nowe zdanie bez internetu, po wyczerpaniu limitu albo gdy odpowiedź trwa ponad 2,5 s, mówi zwykły lektor telefonu.': 'Each sentence is downloaded once and stored on the phone. Without internet, with the limit used up, or when the answer takes longer than 2.5 s, a new sentence is spoken by the phone’s own voice.',
+  'Plik przenosi nagrania i statystyki (skończone gry, mapę trafień) do innej przeglądarki albo telefonu. To, co tam już jest, zostaje. Klucza API nie ma w pliku.': 'The file moves recordings and statistics (finished games, hit map) to another browser or phone. What is already there stays. The API key is not in the file.',
+  'Lektor dla graczy (tylko właściciel)': 'Caller for players (owner only)', 'Klucz API ElevenLabs (trafia tylko na serwer, gracze go nie zobaczą)': 'ElevenLabs API key (goes only to the server, players will not see it)', 'Zapisz klucz na serwerze': 'Save the key on the server', 'Nagraj typowe zdania': 'Record common phrases', 'Udostępnij ten głos graczom': 'Share this voice with players',
+  // settings
+  'Język': 'Language', 'Język / Language': 'Language / Język',
+  'Usuń historię': 'Delete history', 'W grze': 'During the game', 'Następna tura po wyjęciu lotek': 'Next turn when the darts are pulled out', 'Siatka tarczy na obrazie w grze': 'Board grid on the picture during the game', 'Latarka telefonu (światło od strony aparatu, mniej cieni)': 'Phone torch (light from the camera side, fewer shadows)', 'Oszczędzanie baterii (wolniej, gdy nic się nie dzieje; kamera 20 kl/s)': 'Battery saving (slower when nothing happens; camera 20 fps)',
+  'Dane na koncie': 'Data on your account', 'Zapisuj gry, statystyki i ustawienia na koncie': 'Save games, statistics and settings on the account', 'Po zalogowaniu w innej przeglądarce albo telefonie masz to samo. Kalibracja, ustawienia kamery i klucze zostają tylko tutaj.': 'Sign in with another browser or phone and you have the same data. Calibration, camera settings and keys stay only here.',
+  'Zaawansowane': 'Advanced', 'Wykrywanie, model AI, kamera, własny klucz ElevenLabs, diagnostyka, Nauka AI': 'Detection, AI model, camera, your own ElevenLabs key, diagnostics, AI training', 'Wykrywanie rzutów': 'Dart detection', 'Czułość:': 'Sensitivity:', '(niżej = czulej)': '(lower = more sensitive)', 'Ignoruj cienie lotek': 'Ignore dart shadows', 'Śledź tarczę (chwiejący się statyw)': 'Track the board (wobbly tripod)', 'Dociągaj siatkę do drutów na początku tury': 'Snap the grid to the wires at the start of a turn', 'Grot na ostrym obrazie (pełna rozdzielczość)': 'Dart point on the sharp picture (full resolution)', 'Długość grota nad tarczą (uczy się z Twoich poprawek):': 'Point length above the board (learns from your corrections):', 'Przywróć 14 mm': 'Reset to 14 mm', 'Sztuczna inteligencja': 'Artificial intelligence', 'Model AI grota': 'AI model for the dart point', 'Wyłączony': 'Off', 'W tle (tylko zapisuje swoją odpowiedź do nauki)': 'In the background (only stores its answer for training)', 'Poprawia wynik, gdy jest pewny': 'Corrects the score when it is sure',
+  'Kamera i wydajność': 'Camera and performance', 'Obraz przez kartę graficzną (szybciej, zwłaszcza w 4K)': 'Picture through the graphics chip (faster, especially in 4K)', 'Oszczędne śledzenie (bez liczenia tej samej klatki dwa razy)': 'Economical tracking (never processes the same frame twice)', 'Kamera 4K (więcej szczegółów, większe obciążenie)': '4K camera (more detail, heavier load)', 'Blokuj ekspozycję i ostrość aparatu': 'Lock camera exposure and focus', 'Podgląd i diagnostyka': 'Preview and diagnostics', 'Pokaż, co widzi wykrywanie (różowe)': 'Show what the detection sees (pink)', 'Pokaż diagnostykę (liczby na obrazie)': 'Show diagnostics (numbers on the picture)',
+  'Nauka AI': 'AI training', 'Nauka AI · ': 'AI training · ', 'Zebrane rzuty do nauki AI': 'Throws collected for AI training', 'Zbieraj rzuty do nauki AI': 'Collect throws for AI training', 'Zebrane:': 'Collected:', 'Każdy rzut zapisuje się na telefonie jako mały wycinek obrazu z wynikiem. Źle policzone rzuty popraw stuknięciem w grot na zdjęciu, bo to najlepsza nauka. Po około 300 rzutach wyeksportuj plik i wyślij go w rozmowie.': 'Every throw is stored on the phone as a small piece of the picture with its score. Correct wrong scores by tapping the dart point on the photo, that teaches the model best. After about 300 throws export the file and send it in the chat.',
+  'Domyślnie wyłączone. Chcesz pomóc w nauce AI? Włącz, a źle policzone rzuty poprawiaj stuknięciem w grot. Po około 300 rzutach wyeksportuj plik (ZIP) i wyślij go autorowi aplikacji. Zdjęcia zostają w telefonie, dopóki sam ich nie wyślesz.': 'Off by default. Want to help train the AI? Turn it on and correct wrong scores by tapping the dart point. After about 300 throws export the file (ZIP) and send it to the author of the app. The photos stay on your phone until you send them yourself.',
+  'Eksportuj (ZIP)': 'Export (ZIP)', 'Usuń dane': 'Delete data', 'Wysyłaj rzuty na GitHub (co 15 rzutów)': 'Send throws to GitHub (every 15 throws)', 'Wysyłaj też przez dane komórkowe (ok. 1–2 MB na paczkę)': 'Also send over mobile data (about 1–2 MB per package)', 'Token GitHub (zostaje tylko w tym telefonie)': 'GitHub token (stays only on this phone)', 'Repozytorium na dane': 'Repository for the data', 'Sprawdź połączenie': 'Check the connection', 'Wyślij teraz': 'Send now',
+  'Zebrano ': 'Collected ', ' do nauki AI.': ' for AI training.', ', poprawionych stuknięciem: ': ', corrected by tapping: ', ', zdjęć z kalibracji: ': ', calibration photos: ', '(pamięć niedostępna)': '(storage unavailable)', 'Pakuję…': 'Packing…', 'Nie ma jeszcze zebranych rzutów.': 'No throws collected yet.', 'Zapisano ': 'Saved ', ' w Pobranych w ': ' in Downloads in ', ' plikach (razem ': ' files (total ', '). Wyślij wszystkie w rozmowie.': '). Send all of them in the chat.', ' w Pobranych (': ' in Downloads (', '). Wyślij ten plik w rozmowie.': '). Send this file in the chat.', 'Nie udało się wyeksportować danych.': 'The data could not be exported.',
+  'Wpisz token, potem „Sprawdź połączenie”.': 'Enter the token, then tap “Check the connection”.', 'Wysyłam…': 'Sending…', 'Błąd: ': 'Error: ', 'Włączone.': 'On.', 'Wyłączone.': 'Off.', 'zły albo wygasły token': 'wrong or expired token', 'brak repozytorium albo token go nie widzi': 'no such repository, or the token cannot see it', 'token nie ma prawa zapisu (Contents: Read and write)': 'the token has no write access (Contents: Read and write)', 'Połączono z ': 'Connected to ', ' (prywatne)': ' (private)', ' (UWAGA: publiczne!)': ' (WARNING: public!)', ', ale bez prawa zapisu': ', but without write access', 'Wszystko już wysłane (': 'Everything is already sent (', 'Wysłano ': 'Sent ', ' i ': ' and ', ' zdjęć z kalibracji': ' calibration photos', 'Nie udało się wysłać: ': 'Sending failed: ', 'Na pewno usunąć?': 'Really delete?', 'Dane usunięte.': 'Data deleted.', 'Nie udało się usunąć danych.': 'The data could not be deleted.',
+  'Nie udało się zapisać (': 'Saving failed (', '). Pamięć przeglądarki może być pełna.': '). The browser’s storage may be full.',
+  'W tej przeglądarce nie ma tu żadnych nagrań ani statystyk.': 'This browser has no recordings or statistics here.', 'Zapisany plik ': 'Saved file ', ', w folderze Pobrane): nagrań ': ', in the Downloads folder): recordings ', ', skończonych gier ': ', finished games ', 'Nie udało się zapisać pliku (': 'The file could not be saved (', 'to nie jest cały plik ZIP': 'this is not a complete ZIP file', 'inny rodzaj pliku ZIP': 'a different kind of ZIP file', 'Wczytuję…': 'Loading…', 'to nie jest plik z nagraniami z Oka Tarczy': 'this is not a recordings file from Oko Tarczy', ' Ustawiony głos ': ' Voice set to ', 'z pliku': 'from the file', ', tempo ': ', speed ', ', takie jak w nagraniach.': ', the same as in the recordings.', ' Nagrania z pliku są dla głosu ': ' The recordings in the file are for the voice ', '; zagrają po jego wybraniu.': '; they play once you choose it.', 'Wczytane: nowych nagrań ': 'Loaded: new recordings ', ' (z ': ' (of ', '), skończonych gier ': '), finished games ', 'Nie udało się wczytać pliku (': 'The file could not be loaded (', 'Usunięte z telefonu.': 'Deleted from the phone.', ' Nagrania z serwera wrócą same.': ' Recordings from the server come back by themselves.',
+  'Wyłączone: dane zostają tylko w tej przeglądarce.': 'Off: the data stays only in this browser.', 'Zapisane na koncie o ': 'Saved on the account at ', ', skończone gry: ': ', finished games: ', 'Jeszcze niezapisane.': 'Not saved yet.', ' Ostatnia próba nie wyszła (': ' The last attempt failed (', '), następna za chwilę.': '), the next one is coming soon.',
+  'Otwieraj <a href="': 'Use <a href="', '</a>, bo ten niedługo zniknie. Nagrania lektora i statystyki przeniesie plik: zapisz go tutaj, a na nowej stronie wczytaj w Ustawieniach, „Zaawansowane”, część „Własny klucz ElevenLabs”.': '</a>, because this one will disappear soon. A file moves the recordings and statistics: save it here and load it on the new page in Settings, “Advanced”, section “Your own ElevenLabs key”.',
+  'nie wczytano ': 'could not load ', 'brak silnika': 'no engine', 'Działa (': 'Working (', ', średnio ': ', on average ', ' ms na rzut, rzutów ': ' ms per throw, throws ', 'Nie działa: ': 'Not working: ', 'Wczyta się przy pierwszym rzucie (ok. 1–3 MB z internetu, potem z pamięci przeglądarki).': 'Loads with the first throw (about 1–3 MB from the internet, later from the browser’s memory).', 'Kamera wyłączona.': 'Camera off.', 'Obraz: ': 'Picture: ', ', kamera ': ', camera ', ' kl/s': ' fps', ', wykrywanie ': ', detection ', ', przez kartę graficzną': ', through the graphics chip', ', karta graficzna nie działa (canvas)': ', graphics chip not working (canvas)', 'Przełączam kamerę…': 'Switching the camera…', 'Ten telefon nie daje 4K w przeglądarce (': 'This phone gives no 4K in the browser (', 'Zablokowano: ': 'Locked: ', 'Automatyka aparatu włączona': 'Automatic camera control on', 'ekspozycja': 'exposure', 'ostrość': 'focus', 'balans bieli': 'white balance',
+  'kamera nie działa': 'the camera is not working', 'ta kamera nie ma latarki dostępnej dla przeglądarki': 'this camera has no torch the browser can use', 'latarka włączona': 'torch on', 'latarka wyłączona': 'torch off', 'nie udało się: ': 'failed: ', ' popr.)': ' corr.)', 'Pełny ekran niedostępny.': 'Full screen is not available.', 'Jest nowa wersja aplikacji. Odświeżysz ją w Menu.': 'A new version of the app is available. Refresh it in the Menu.', ' (masz ': ' (you have ',
+  // calibration and camera
+  '<b>Brak zgody na aparat.</b> Stuknij ikonę kłódki obok adresu strony, zezwól na aparat i spróbuj ponownie.': '<b>No permission to use the camera.</b> Tap the lock icon next to the page address, allow the camera and try again.', '<b>Nie znaleziono aparatu.</b>': '<b>No camera found.</b>', '<b>Nie udało się włączyć aparatu.</b> ': '<b>The camera could not be turned on.</b> ',
+  'Zmieniła się rozdzielczość kamery. Szukam tarczy od nowa.': 'The camera resolution has changed. Looking for the board again.', 'Obraz się obrócił. Szukam tarczy od nowa.': 'The picture has rotated. Looking for the board again.',
+  '<span class="bad">Punkty ułożone nieprawidłowo. Sprawdź kolejność: 20|1 u góry, 6|10 z prawej, 3|19 na dole, 11|14 z lewej.</span>': '<span class="bad">The points are in the wrong places. Check the order: 20|1 at the top, 6|10 on the right, 3|19 at the bottom, 11|14 on the left.</span>',
+  'za bardzo na wprost, przesuń telefon w bok': 'too much from the front, move the phone to the side', 'trochę za płasko, celuj w 45°': 'a bit too flat, aim for 45°', 'dobrze': 'good', 'za bardzo z boku, obróć telefon do tarczy': 'too much from the side, turn the phone towards the board', 'z prawej': 'on the right', 'z lewej': 'on the left',
+  'Kąt': 'Angle', 'Telefon': 'Phone', 'Linia 20–3': 'Line 20–3', 'od pionu': 'off vertical', 'Tarcza jest mała w kadrze, użyj zoomu albo przysuń telefon.': 'The board is small in the picture, use the zoom or move the phone closer.',
+  'Nie widzę czerwono-zielonych pierścieni. Sprawdź, czy cała tarcza jest w kadrze i czy jest dość światła.': 'No red and green rings found. Check that the whole board is in the picture and that there is enough light.', 'Nie udało się dopasować kształtu tarczy. Popraw światło albo ustaw punkty ręcznie.': 'The shape of the board could not be matched. Improve the light or set the points by hand.', 'Za mało widać pierścieni. Przybliż tarczę albo popraw światło.': 'Too little of the rings is visible. Zoom in or improve the light.', 'Dopasowanie jest niepewne. Sprawdź siatkę i popraw punkty ręcznie.': 'The match is uncertain. Check the grid and correct the points by hand.', 'Nie udało się dopasować tarczy. Ustaw punkty ręcznie.': 'The board could not be matched. Set the points by hand.', '<span class="busy">Szukam tarczy…</span>': '<span class="busy">Looking for the board…</span>', 'Znalazłem tarczę. Sprawdź, czy siatka leży na drutach.': 'Board found. Check that the grid lies on the wires.', 'Popraw punkty, zanim zaczniesz.': 'Correct the points before you start.', 'Wyjmij lotki z tarczy. Uczę się pustej tarczy.': 'Pull your darts. Learning the empty board.',
+  'Czekam na rzut': 'Ready for your throw', 'Ruch…': 'Movement…', 'Wyjmij lotki': 'Pull your darts', 'Coś zasłania tarczę': 'Something covers the board', 'Liczenie ręczne': 'Scoring by hand', 'Koniec lega': 'Leg finished', 'Uczę się tła…': 'Learning the background…',
+  'Nowe tło zapisane.': 'New background saved.', 'Kamera stanęła. Wznawiam…': 'The camera has stopped. Resuming…', 'Kamera nadal stoi. Włączam ją od nowa.': 'The camera is still stuck. Restarting it.', 'Nie mogę złapać tarczy. Jeśli telefon się przesunął, stuknij Kalibruj.': 'Lost track of the board. If the phone has moved, tap Calibrate.', 'Obraz ciągle się zmienia. Postaw telefon nieruchomo (statyw albo oparcie) i sprawdź, czy w kadrze nic nie miga ani się nie rusza.': 'The picture keeps changing. Keep the phone still (tripod or support) and check that nothing in the picture flickers or moves.', 'Telefon drgnął. Nie liczę tego jako rzut.': 'The phone was bumped. This is not counted as a throw.',
+  // diagnostics on the picture
+  'brak lotki': 'no dart', 'brak zmian': 'no change', 'zasłonięte': 'covered', 'wyjęcie lotek': 'darts pulled out', 'nowe tło (ktoś przy tarczy)': 'new background (someone at the board)', 'lotka wyjęta': 'dart pulled out', 'tura pełna': 'turn full',
+  'Ruch: ': 'Motion: ', '  (RUCH ': '  (MOTION ', '  (spokój)': '  (still)', 'Zmiana: ': 'Change: ', ' px  (lotka ': ' px  (dart ', 'Szum: ': 'Noise: ', '   próg ruchu: ': '   motion limit: ', '   przesunięcie: ': '   shift: ', 'Wynik: ': 'Result: ', '   lotek w turze: ': '   darts in the turn: ', ' kl/s   ': ' fps   ', 'Śledzenie: ': 'Tracking: ', ' px  obrót ': ' px  rotation ', '°  zgodność ': '°  match ', '  ZGUBIONA': '  LOST', 'Siatka dopasowana do startu: ': 'Grid fitted to the start: ', 'Śledzenie tarczy: ': 'Board tracking: ', 'wyłączone': 'off',
+  // statistics and hit map
+  'Usunąć całą historię gier i statystyki': 'Delete the whole game history and statistics', ', także z konta': ', also from the account', '? Tego nie da się cofnąć.': '? This cannot be undone.', ' · remis': ' · tie', ' · wygrana': ' · won', ' · zamknięcie ': ' · checkout ', ' · zostało ': ' · left ', 'doszedł do ': 'reached ', 'wynik ': 'score ',
+  '<p class="hint">Tu pojawią się statystyki skończonych gier: średnie, najlepsze wyniki, ostatnie gry. Zagraj pierwszą grę do końca.</p>': '<p class="hint">Statistics of finished games appear here: averages, best results, recent games. Play your first game to the end.</p>',
+  'Wygrane z rywalem': 'Wins against an opponent', 'Legi': 'Legs', 'Średnia': 'Average', 'Najlepsza średnia': 'Best average', 'Pierwsze 9 lotek': 'First 9 darts', 'Najwyższe zamknięcie': 'Highest checkout', 'Najlepsza tura': 'Best turn', 'Średnia w ostatnich {0} legach': 'Average in the last {0} legs', 'Gry': 'Games', 'MPR (znaczniki na turę)': 'MPR (marks per round)', 'Najlepszy MPR': 'Best MPR', 'dowolne pola': 'any segment', 'Najmniej lotek': 'Fewest darts', 'Średnio lotek': 'Average darts', 'Najlepszy wynik': 'Best score', 'Średni wynik': 'Average score', 'Do końca': 'Completed', 'Ostatnie gry': 'Recent games',
+  'Ta gra': 'This game', '7 dni': '7 days', '30 dni': '30 days', 'Wszystko': 'All', 'Poza tarczą': 'Off the board', '). Stuknij jeszcze raz, żeby odznaczyć.': '). Tap again to clear.', ' na mapie': ' on the map', ' bez miejsca (wpisane ręcznie albo odbite)': ' without a position (entered by hand or bounced out)', '. Stuknij pole, żeby zobaczyć liczbę trafień.': '. Tap a segment to see the number of hits.', 'Mapa trafień: ': 'Hit map: ', '. Najczęściej: ': '. Most hit: ', '<div style="cursor:default"><span>Najczęściej trafiane pola</span><span>lotki</span></div>': '<div style="cursor:default"><span>Most hit segments</span><span>darts</span></div>', '<h4>Mapa trafień</h4>': '<h4>Hit map</h4>', 'Wszystkie gry': 'All games', 'W tej grze nie ma jeszcze lotek policzonych kamerą.': 'No darts scored by the camera in this game yet.', 'Brak lotek w tym czasie.': 'No darts in this period.', ' Mapa pokazuje miejsca lotek policzonych kamerą (także poprawionych stuknięciem), zbierane od wersji 2026.11.07a. Lotki wpisane ręcznie nie mają miejsca.': ' The map shows where the darts scored by the camera landed (also those corrected by tapping). Darts entered by hand have no position.',
+  '<div class="heat-key"><span>rzadko</span><i></i><span>często</span></div>': '<div class="heat-key"><span>rarely</span><i></i><span>often</span></div>', 'Cała tarcza': 'Whole board', 'Zbliżenie': 'Close-up', 'Ukryj lotki': 'Hide darts', 'Pokaż lotki': 'Show darts',
+  '<span class="src">ręcznie</span>': '<span class="src">by hand</span>', 'Brak zamknięcia trzema lotkami': 'No three-dart checkout', 'Najkrótszy leg (lotki): ': 'Shortest leg (darts): ',
+  // messages from the server
+  'Zaloguj się.': 'Please sign in.', 'Brak dostępu.': 'No access.', 'Serwer kont chwilowo nie odpowiada. Spróbuj za chwilę.': 'The account server is not responding right now. Try again in a moment.', 'To może zrobić tylko właściciel.': 'Only the owner can do that.', 'Nie ma takiego głosu.': 'There is no such voice.', 'Na serwerze nie ma już miejsca na nagrania.': 'The server has no more room for recordings.', 'Nowe nagrania powstają dopiero na płatnym planie ElevenLabs.': 'New recordings need a paid ElevenLabs plan.', 'To nie wygląda na klucz API.': 'This does not look like an API key.', 'Wybierz głos.': 'Pick a voice.', 'Na koncie nie ma już miejsca.': 'The account is out of space.'
+};
+const TR = (t) => LANG === 'en' && EN[t] !== undefined ? EN[t] : t;
+// A text that came from the other device, which may use the other language.
+const trPeer = (t) => LANG === 'en' ? TR(t) : (Object.entries(EN).find(e => e[1] === t) || [t])[0];
+// „Gracz 1” is stored in every language, so a player's statistics stay together; it is only shown and typed as "Player 1".
+const nameOf = (n) => LANG === 'en' ? String(n).replace(/^Gracz (\d)$/, 'Player $1') : n, rawName = (n) => LANG === 'en' ? n.replace(/^Player (\d)$/i, 'Gracz $1') : n;
+function setLang(l) {
+  if (l === LANG) return;
+  try { if (l === 'en') localStorage.setItem('oko-lang', l); else localStorage.removeItem('oko-lang'); } catch (e) { return; }
+  location.reload();
+}
+if (LANG === 'en') {
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), norm = (t) => t.replace(/\s+/g, ' ').trim();
+  for (let n; (n = walk.nextNode());) { const k = norm(n.data); if (k && EN[k] !== undefined && n.parentNode.nodeName !== 'SCRIPT') n.data = n.data.replace(n.data.trim(), () => EN[k]); }
+  $$('[aria-label],[title],[placeholder]').forEach(el => ['aria-label', 'title', 'placeholder'].forEach(a => { const v = el.getAttribute(a); if (v && EN[norm(v)] !== undefined) el.setAttribute(a, EN[norm(v)]); }));
+}
+$$('[data-lang]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)); b.addEventListener('click', () => setLang(b.dataset.lang)); });
 
 const S = {
   video: $('#vid'), stream: null, track: null, vw: 0, vh: 0,
@@ -3617,15 +3779,16 @@ const TB = { viewer: false, cam: false, code: '', line: null, run: 0, tm: 0, tab
 let voices = [];
 function loadVoices() { try { voices = speechSynthesis.getVoices(); } catch (e) {} }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = () => { loadVoices(); if (!$('#sh-set').hidden) fillVoices(); }; }
-// Polish voices installed on the phone (other engines, e.g. Google, RHVoice, Acapela, show up here too).
+// Voices of the chosen language installed on the phone (other engines, e.g. Google, RHVoice, Acapela, show up here too).
+const VOICE_KEY = LANG === 'en' ? 'voiceEn' : 'voiceName';   // each language remembers its own voice
 function fillVoices() {
-  const sel = $('#opt-voicename'), pl = voices.filter(v => /^pl/i.test(v.lang));
+  const sel = $('#opt-voicename'), pl = voices.filter(v => (LANG === 'en' ? /^en/i : /^pl/i).test(v.lang));
   sel.innerHTML = '';
   const add = (val, txt) => { const o = document.createElement('option'); o.value = val; o.textContent = txt; sel.appendChild(o); };
-  add('', 'Domyślny polski');
+  add('', TR('Domyślny polski'));
   pl.forEach(v => add(v.voiceURI, v.name + (v.localService ? '' : ' (internet)')));
-  sel.value = pl.some(v => v.voiceURI === S.settings.voiceName) ? S.settings.voiceName : '';
-  $('#voice-info').textContent = pl.length ? 'Polskie głosy w telefonie: ' + pl.length + '. Nowe dochodzą po instalacji innego silnika mowy w Androidzie.' : 'Przeglądarka nie podaje listy głosów; użyty będzie domyślny.';
+  sel.value = pl.some(v => v.voiceURI === S.settings[VOICE_KEY]) ? S.settings[VOICE_KEY] : '';
+  $('#voice-info').textContent = pl.length ? TR('Polskie głosy w telefonie: ') + pl.length + TR('. Nowe dochodzą po instalacji innego silnika mowy w Androidzie.') : TR('Przeglądarka nie podaje listy głosów; użyty będzie domyślny.');
 }
 // Numbers as Polish words before speaking: the speech engine reads "1." (digit + full stop) as an ordinal ("pierwsze").
 const NUM_PL = {
@@ -3642,24 +3805,34 @@ function numPl(n) {
   else if (r) w.push(NUM_PL.one[r]);
   return w.join(' ');
 }
-const sayNums = (t) => String(t).replace(/\d+/g, (x) => numPl(+x));
+const NUM_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'],
+  TEN_EN = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function numEn(n) {
+  if (!(n >= 0 && n < 1000)) return String(n);
+  const h = Math.floor(n / 100), r = n % 100, low = r < 20 ? NUM_EN[r] : TEN_EN[Math.floor(r / 10)] + (r % 10 ? '-' + NUM_EN[r % 10] : '');
+  return h ? NUM_EN[h] + ' hundred' + (r ? ' and ' + low : '') : low;
+}
+const sayNums = (t, lang = LANG) => String(t).replace(/\d+/g, (x) => (lang === 'en' ? numEn : numPl)(+x));
+// A dart in words; the core has the Polish ones.
+const sayDart = LANG !== 'en' ? C.sayDart : (d) => !d || d.pts === 0 ? 'miss' : d.num === 25 ? (d.mult === 2 ? 'bullseye' : '25') : (d.mult === 3 ? 'treble ' : d.mult === 2 ? 'double ' : '') + d.num;
 // speak('') after a tap unlocks speech on Android, so the empty text still goes to the phone's voice.
-function speak(text) {
+function speak(text, lang = LANG) {
   if (TB.cam) return;   // the second camera is silent
   if (text) tbSay(text);   // the scoreboard on another device may speak too
   if (!S.settings.voice) return;
-  const t = sayNums(text || '');
-  if (t && elActive()) { EL.q = EL.q.then(() => elSay(t)).catch(() => {}); return; }
-  sysSpeak(t);
+  const t = sayNums(text || '', lang);
+  if (t && lang === LANG && elActive()) { EL.q = EL.q.then(() => elSay(t)).catch(() => {}); return; }
+  sysSpeak(t, lang);
 }
 // The phone's own voice; resolves when it has finished (or after a safe time).
-function sysSpeak(text) {
+function sysSpeak(text, lang = LANG) {
   return new Promise((res) => {
     if (!('speechSynthesis' in window)) return res();
     try {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'pl-PL'; u.rate = S.settings.rate || 1.05;
-      const v = (S.settings.voiceName && voices.find(v => v.voiceURI === S.settings.voiceName)) || voices.find(v => /^pl/i.test(v.lang));
+      u.lang = lang === 'en' ? 'en-GB' : 'pl-PL'; u.rate = S.settings.rate || 1.05;
+      const pick = S.settings[lang === 'en' ? 'voiceEn' : 'voiceName'];
+      const v = (pick && voices.find(v => v.voiceURI === pick)) || (lang === 'en' ? voices.find(v => /^en[-_]GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) : voices.find(v => /^pl/i.test(v.lang)));
       if (v) u.voice = v;
       const t = setTimeout(res, 1500 + text.length * 120);
       u.onend = u.onerror = () => { clearTimeout(t); res(); };
@@ -3712,21 +3885,21 @@ async function elReq(c, path, opt) {
   if (!r.ok) {
     let m = '';
     try { const j = await r.json(), d = j.detail || j; m = typeof d === 'string' ? d : (d.message || d.status || ''); } catch (e) {}
-    const er = new Error('błąd ' + r.status + (m ? ': ' + m : '')); er.status = r.status; throw er;
+    const er = new Error(TR('błąd ') + r.status + (m ? ': ' + m : '')); er.status = r.status; throw er;
   }
   return r;
 }
 async function elFetch(c, text) {
   const body = { text, model_id: c.model, voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: elSpeed() } };
-  if (/flash|turbo/.test(c.model)) body.language_code = 'pl';
+  if (/flash|turbo/.test(c.model)) body.language_code = LANG;
   const r = await elReq(c, 'text-to-speech/' + encodeURIComponent(c.voice) + '?output_format=mp3_44100_64', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg' }, body: JSON.stringify(body) });
   return r.blob();
 }
 function elFail(e) {
-  EL.last = 'ostatni błąd: ' + ((e && e.message) || e);
+  EL.last = TR('ostatni błąd: ') + ((e && e.message) || e);
   logNote('!! lektor ElevenLabs: ' + ((e && e.message) || e));
   EL.offUntil = Date.now() + (e && (e.status === 401 || e.status === 403) ? 3600e3 : 120e3);
-  if (!EL.warned) { EL.warned = true; toast('Lektor ElevenLabs nie odpowiada (' + (e && e.status ? 'błąd ' + e.status : 'brak sieci') + '). Mówi lektor telefonu.', 4000); }
+  if (!EL.warned) { EL.warned = true; toast(TR('Lektor ElevenLabs nie odpowiada (') + (e && e.status ? TR('błąd ') + e.status : TR('brak sieci')) + TR('). Mówi lektor telefonu.'), 4000); }
 }
 function elPlay(x) {
   return new Promise((res) => {
@@ -3765,7 +3938,7 @@ function elTypical() {
   range(0, 60, n => n + ' ' + plural(n, 'punkt', 'punkty', 'punktów')); range(1, 9, n => n + ' ' + plural(n, 'znacznik', 'znaczniki', 'znaczników'));
   range(1, 4, n => 'gracz ' + n);
   say.push('bez punktów', 'przerzut', 'remis', 'leg wygrywa', 'wygrywa', 'wygrana!', 'shanghai!', 'koniec gry', 'otwarte', 'dalej', 'zaczynasz', 'nowa gra', 'poprawka', 'głos włączony', 'razem 180',
-    '301', '501', '701', ...Object.values(MODE_LABEL).slice(1));
+    '301', '501', '701', ...Object.values(MODE_PL).slice(1));
   return Array.from(new Set(say.map(t => sayNums(t).toLowerCase()).concat(elFun())));
 }
 let elKnown = null;
@@ -3778,7 +3951,7 @@ function elParts(text) {
 async function elClips(c, text) {
   const whole = await elLocal(c, text);
   if (whole) { EL.hit++; return [whole]; }
-  const parts = elParts(text), got = new Map(), miss = [];
+  const parts = LANG === 'en' ? [{ t: text }] : elParts(text), got = new Map(), miss = [];   // the pieces (and the server's recordings) are Polish
   for (const p of parts) { const x = await elLocal(c, p.t); if (x) got.set(p.t, x); else if (!miss.some(m => m.t === p.t)) miss.push(p); }
   if (!miss.length) EL.hit++;
   else if (poolHas(c)) { for (const x of await poolTake(c, miss)) { got.set(x.t, x); EL.got++; } }
@@ -3795,13 +3968,13 @@ async function elSay(text) {
   let late = false;
   const list = await Promise.race([elClips(c, text).catch(e => { elFail(e); return null; }), new Promise(r => setTimeout(() => { late = true; r(null); }, EL_WAIT))]);
   if (run !== EL.run) return;
-  if (!list) { if (late) EL.last = 'odpowiedź wolniejsza niż 2,5 s (następnym razem zdanie będzie z pamięci)'; await sysSpeak(text); return; }
+  if (!list) { if (late) EL.last = TR('odpowiedź wolniejsza niż 2,5 s (następnym razem zdanie będzie z pamięci)'); await sysSpeak(text); return; }
   await elPlayAll(list, text, run);
 }
 async function elPlayAll(list, text, run) {
   for (let i = 0; i < list.length; i++) {
     if (list[i].say) { await sysSpeak(list[i].say); }
-    else if (!await elPlay(list[i])) { EL.last = 'telefon nie odtworzył nagrania'; if (!i) await sysSpeak(text); return false; }
+    else if (!await elPlay(list[i])) { EL.last = TR('telefon nie odtworzył nagrania'); if (!i) await sysSpeak(text); return false; }
     if (run !== EL.run) return true;
   }
   EL.last = '';
@@ -3810,36 +3983,36 @@ async function elPlayAll(list, text, run) {
 function elStop() { EL.run++; try { if (EL.audio) EL.audio.pause(); } catch (e) {} if (EL.done) EL.done(true); EL.q = Promise.resolve(); }
 async function elInfo(msg) {
   const c = elCfg(), n = (await elIndex()).size, pool = poolHas(c);
-  $('#el-info').textContent = (msg ? msg + ' ' : EL.last ? 'Uwaga, ' + EL.last + '. ' : '') + (c.on && c.voice && (c.key || pool || n) ? 'Włączony: ' + (c.vname || c.voice) + (c.key || pool ? '. ' : ' (bez klucza mówi tylko zapamiętane zdania). ') : '')
-    + (!c.key && !pool ? 'Wpisz klucz i stuknij „Sprawdź klucz”.' : !c.voice ? 'Wybierz głos (najpierw „Sprawdź klucz”).' : c.on ? '' : 'Wyłączony.') + ' Zapamiętane zdania w telefonie: ' + n + '.';
+  $('#el-info').textContent = (msg ? msg + ' ' : EL.last ? TR('Uwaga, ') + EL.last + '. ' : '') + (c.on && c.voice && (c.key || pool || n) ? TR('Włączony: ') + (c.vname || c.voice) + (c.key || pool ? '. ' : TR(' (bez klucza mówi tylko zapamiętane zdania). ')) : '')
+    + (!c.key && !pool ? TR('Wpisz klucz i stuknij „Sprawdź klucz”.') : !c.voice ? TR('Wybierz głos (najpierw „Sprawdź klucz”).') : c.on ? '' : TR('Wyłączony.')) + TR(' Zapamiętane zdania w telefonie: ') + n + '.';
 }
 // "Posłuchaj" for ElevenLabs: waits for the recording (no 2.5 s fallback) and says what happened.
 async function elListen(say) {
   say = typeof say === 'function' ? say : elInfo;
   elStop(); try { speechSynthesis.cancel(); } catch (e) {}
   const c = elCfg(), run = EL.run;
-  if (!c.on) { say('Najpierw włącz „Lektor ElevenLabs” (przełącznik wyżej).'); return; }
+  if (!c.on) { say(TR('Najpierw włącz „Lektor ElevenLabs” (przełącznik wyżej).')); return; }
   if (!c.voice) { say(''); return; }
-  const text = sayNums('Potrójne 20. 180!'), t0 = performance.now(), had = EL.got;
+  const text = sayNums(TR('Potrójne 20. 180!')), t0 = performance.now(), had = EL.got;
   let list = null;
   EL.offUntil = 0; EL.last = '';
-  try { list = await elClips(c, text); } catch (e) { say('ElevenLabs nie dał nagrania (' + ((e && e.message) || e) + ').'); return; }
+  try { list = await elClips(c, text); } catch (e) { say(TR('ElevenLabs nie dał nagrania (') + ((e && e.message) || e) + ').'); return; }
   if (run !== EL.run) return;
-  if (!list) { say('Brakuje nagrania tego zdania' + (EL.last ? ' (' + EL.last + ')' : '') + ', więc mówi lektor telefonu.'); sysSpeak(text); return; }
-  const how = EL.got === had ? 'z pamięci telefonu' : 'pobrane w ' + Math.round(performance.now() - t0) + ' ms', ok = await elPlayAll(list, text, run);
-  if (run === EL.run) say(ok ? 'Mówi ElevenLabs (' + how + ').' : 'Nagranie przyszło, ale telefon go nie odtworzył.');
+  if (!list) { say(TR('Brakuje nagrania tego zdania') + (EL.last ? ' (' + EL.last + ')' : '') + TR(', więc mówi lektor telefonu.')); sysSpeak(text); return; }
+  const how = EL.got === had ? TR('z pamięci telefonu') : TR('pobrane w ') + Math.round(performance.now() - t0) + ' ms', ok = await elPlayAll(list, text, run);
+  if (run === EL.run) say(ok ? TR('Mówi ElevenLabs (') + how + ').' : TR('Nagranie przyszło, ale telefon go nie odtworzył.'));
 }
 function elFillVoices(list, keep) {
   const sel = $('#el-voice'); sel.innerHTML = '';
   const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
-  if (!list.length) add('', '(brak głosów)');
+  if (!list.length) add('', TR('(brak głosów)'));
   list.forEach(v => add(v.voice_id, v.name + (v.category && v.category !== 'premade' ? ' (' + v.category + ')' : '')));
   sel.value = list.some(v => v.voice_id === keep) ? keep : (list[0] ? list[0].voice_id : '');
 }
 async function elTest() {
   const c = elCfg();
   if (!c.key) { elInfo(); return; }
-  $('#el-info').textContent = 'Sprawdzam…';
+  $('#el-info').textContent = TR('Sprawdzam…');
   try {
     const j = await (await elReq(c, 'voices')).json(), list = (j.voices || []).slice().sort((a, b) => a.name.localeCompare(b.name));
     store.set('elvoices', list.map(v => ({ voice_id: v.voice_id, name: v.name, category: v.category })));
@@ -3847,9 +4020,9 @@ async function elTest() {
     const v = list.find(x => x.voice_id === $('#el-voice').value);
     elSave({ voice: v ? v.voice_id : '', vname: v ? v.name : '' });
     let use = '';
-    try { const u = await (await elReq(c, 'user/subscription')).json(); if (u.character_limit) use = 'Wykorzystane w tym okresie: ' + u.character_count + ' z ' + u.character_limit + ' kredytów.'; } catch (e) {}
-    elInfo('Klucz działa, głosów: ' + list.length + '.' + (use ? ' ' + use : ''));
-  } catch (e) { elInfo('Nie działa (' + ((e && e.message) || e) + ').'); }
+    try { const u = await (await elReq(c, 'user/subscription')).json(); if (u.character_limit) use = TR('Wykorzystane w tym okresie: ') + u.character_count + TR(' z ') + u.character_limit + TR(' kredytów.'); } catch (e) {}
+    elInfo(TR('Klucz działa, głosów: ') + list.length + '.' + (use ? ' ' + use : ''));
+  } catch (e) { elInfo(TR('Nie działa (') + ((e && e.message) || e) + ').'); }
 }
 
 /* ---------------- UI helpers ---------------- */
@@ -3872,8 +4045,8 @@ function dismissSheet(id) { if (id === '#sh-fix' && fix.rem) tbCloseFix(); else 
 $$('.backdrop').forEach(b => b.addEventListener('click', (e) => { if (e.target === b) dismissSheet('#' + b.id); }));
 
 const STATUS_TEXT = {
-  idle: 'Gotowe', ready: 'Czekam na rzut', motion: 'Ruch…', pull: 'Wyjmij lotki', blocked: 'Coś zasłania tarczę',
-  manual: 'Liczenie ręczne', win: 'Koniec lega', starting: 'Uczę się tła…'
+  idle: LANG === 'en' ? 'Ready' : 'Gotowe', ready: TR('Czekam na rzut'), motion: TR('Ruch…'), pull: TR('Wyjmij lotki'), blocked: TR('Coś zasłania tarczę'),
+  manual: TR('Liczenie ręczne'), win: TR('Koniec lega'), starting: TR('Uczę się tła…')
 };
 function setStatus(s) {
   if (S.status === s) return;
@@ -3897,7 +4070,7 @@ function showScreen(which) {
   st.classList.toggle('camhidden', S.camHidden && which === 'game' && !S.manual);
   $('#pad-inline').hidden = !(which === 'game' && S.manual);
   $('#btn-key').hidden = S.manual;
-  if (which === 'cal') { updateReadout(); $('#cal-done').textContent = S.afterCal === 'home' || TB.cam ? 'Gotowe' : 'Gotowe, gramy'; }
+  if (which === 'cal') { updateReadout(); $('#cal-done').textContent = S.afterCal === 'home' || TB.cam ? TR('Gotowe') : TR('Gotowe, gramy'); }
   requestAnimationFrame(() => { fitCricket(); sizeOverlay(); });
   tbPush();
 }
@@ -3929,9 +4102,9 @@ async function startCamera() {
     return true;
   } catch (e) {
     err.hidden = false;
-    if (e && e.name === 'NotAllowedError') err.innerHTML = '<b>Brak zgody na aparat.</b> Stuknij ikonę kłódki obok adresu strony, zezwól na aparat i spróbuj ponownie.';
-    else if (e && e.name === 'NotFoundError') err.innerHTML = '<b>Nie znaleziono aparatu.</b>';
-    else err.innerHTML = '<b>Nie udało się włączyć aparatu.</b> ' + (e && e.message ? e.message : '');
+    if (e && e.name === 'NotAllowedError') err.innerHTML = TR('<b>Brak zgody na aparat.</b> Stuknij ikonę kłódki obok adresu strony, zezwól na aparat i spróbuj ponownie.');
+    else if (e && e.name === 'NotFoundError') err.innerHTML = TR('<b>Nie znaleziono aparatu.</b>');
+    else err.innerHTML = TR('<b>Nie udało się włączyć aparatu.</b> ') + (e && e.message ? e.message : '');
     return false;
   }
 }
@@ -3964,13 +4137,13 @@ async function applyLocks(on) {
   const done = [];
   const tryC = async (c, name) => { try { await S.track.applyConstraints({ advanced: [c] }); done.push(name); } catch (e) {} };
   if (on) {
-    if (caps.exposureMode && caps.exposureMode.includes('manual') && set.exposureTime) await tryC({ exposureMode: 'manual', exposureTime: set.exposureTime }, 'ekspozycja');
-    if (caps.focusMode && caps.focusMode.includes('manual') && set.focusDistance != null) await tryC({ focusMode: 'manual', focusDistance: set.focusDistance }, 'ostrość');
-    if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('manual') && set.colorTemperature) await tryC({ whiteBalanceMode: 'manual', colorTemperature: set.colorTemperature }, 'balans bieli');
+    if (caps.exposureMode && caps.exposureMode.includes('manual') && set.exposureTime) await tryC({ exposureMode: 'manual', exposureTime: set.exposureTime }, TR('ekspozycja'));
+    if (caps.focusMode && caps.focusMode.includes('manual') && set.focusDistance != null) await tryC({ focusMode: 'manual', focusDistance: set.focusDistance }, TR('ostrość'));
+    if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('manual') && set.colorTemperature) await tryC({ whiteBalanceMode: 'manual', colorTemperature: set.colorTemperature }, TR('balans bieli'));
   } else {
-    if (caps.exposureMode && caps.exposureMode.includes('continuous')) await tryC({ exposureMode: 'continuous' }, 'ekspozycja');
-    if (caps.focusMode && caps.focusMode.includes('continuous')) await tryC({ focusMode: 'continuous' }, 'ostrość');
-    if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('continuous')) await tryC({ whiteBalanceMode: 'continuous' }, 'balans bieli');
+    if (caps.exposureMode && caps.exposureMode.includes('continuous')) await tryC({ exposureMode: 'continuous' }, TR('ekspozycja'));
+    if (caps.focusMode && caps.focusMode.includes('continuous')) await tryC({ focusMode: 'continuous' }, TR('ostrość'));
+    if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('continuous')) await tryC({ whiteBalanceMode: 'continuous' }, TR('balans bieli'));
   }
   return done.length ? done.join(', ') : 'brak';
 }
@@ -3990,12 +4163,12 @@ document.addEventListener('visibilitychange', () => {
 // Light from the camera's side hides the dart's shadow behind the dart (since 2026.10.26b).
 async function applyTorch(on) {
   try {
-    if (!S.track || S.track.readyState !== 'live') return 'kamera nie działa';
+    if (!S.track || S.track.readyState !== 'live') return TR('kamera nie działa');
     const caps = S.track.getCapabilities ? S.track.getCapabilities() : {};
-    if (!caps.torch) return 'ta kamera nie ma latarki dostępnej dla przeglądarki';
+    if (!caps.torch) return TR('ta kamera nie ma latarki dostępnej dla przeglądarki');
     await S.track.applyConstraints({ advanced: [{ torch: !!on }] });
-    return on ? 'latarka włączona' : 'latarka wyłączona';
-  } catch (e) { return 'nie udało się: ' + String(e && e.message || e).slice(0, 80); }
+    return on ? TR('latarka włączona') : TR('latarka wyłączona');
+  } catch (e) { return TR('nie udało się: ') + String(e && e.message || e).slice(0, 80); }
 }
 async function restoreCam(why, all) {
   if (!S.track || S.track.readyState !== 'live' || document.hidden) return;
@@ -4024,7 +4197,7 @@ S.video.addEventListener('resize', () => {
     S.pts = same && S.pts ? S.pts.map(p => [p[0] * S.vw / ow, p[1] * S.vh / oh]) : defaultPoints();
     S.cal = C.makeCalibration(S.pts); S.proc = null; S.det = null; S.stab = null; S.calShot = null;
     if (S.mode === 'cal' && same) autoCalSoon();
-    if (S.mode === 'game' && !S.manual) { toast(same ? 'Zmieniła się rozdzielczość kamery. Szukam tarczy od nowa.' : 'Obraz się obrócił. Szukam tarczy od nowa.'); showScreen('cal'); autoCalSoon(); }
+    if (S.mode === 'game' && !S.manual) { toast(same ? TR('Zmieniła się rozdzielczość kamery. Szukam tarczy od nowa.') : TR('Obraz się obrócił. Szukam tarczy od nowa.')); showScreen('cal'); autoCalSoon(); }
   }
   sizeOverlay();
 });
@@ -4068,18 +4241,18 @@ $$('.pt').forEach(b => b.addEventListener('click', () => selectPoint(+b.dataset.
 function updateReadout() {
   S.cal = S.pts ? C.makeCalibration(S.pts) : null;
   const r = $('#readout');
-  if (!S.cal) { r.innerHTML = '<span class="bad">Punkty ułożone nieprawidłowo. Sprawdź kolejność: 20|1 u góry, 6|10 z prawej, 3|19 na dole, 11|14 z lewej.</span>'; return; }
+  if (!S.cal) { r.innerHTML = TR('<span class="bad">Punkty ułożone nieprawidłowo. Sprawdź kolejność: 20|1 u góry, 6|10 z prawej, 3|19 na dole, 11|14 z lewej.</span>'); return; }
   const a = S.cal.viewAngle, cov = (S.cal.pxPerMm * 340) / Math.min(S.vw, S.vh);
   let aTxt, aCls = 'ok';
-  if (a < 25) { aTxt = 'za bardzo na wprost, przesuń telefon w bok'; aCls = 'bad'; }
-  else if (a < 33) { aTxt = 'trochę za płasko, celuj w 45°'; aCls = 'bad'; }
-  else if (a <= 58) aTxt = 'dobrze';
-  else { aTxt = 'za bardzo z boku, obróć telefon do tarczy'; aCls = 'bad'; }
-  const side = S.cal.side === 'right' ? 'z prawej' : 'z lewej';
-  let html = `<span>Kąt: <b class="num">${a.toFixed(0)}°</b> <span class="${aCls}">${aTxt}</span></span>`;
-  html += `<span>Telefon: <b>${side}</b></span>`;
-  html += `<span>Linia 20–3: <b class="num">${Math.abs(S.cal.tilt).toFixed(0)}°</b> od pionu</span>`;
-  if (cov < 0.5) html += `<span class="bad">Tarcza jest mała w kadrze, użyj zoomu albo przysuń telefon.</span>`;
+  if (a < 25) { aTxt = TR('za bardzo na wprost, przesuń telefon w bok'); aCls = 'bad'; }
+  else if (a < 33) { aTxt = TR('trochę za płasko, celuj w 45°'); aCls = 'bad'; }
+  else if (a <= 58) aTxt = TR('dobrze');
+  else { aTxt = TR('za bardzo z boku, obróć telefon do tarczy'); aCls = 'bad'; }
+  const side = S.cal.side === 'right' ? TR('z prawej') : TR('z lewej');
+  let html = `<span>${TR('Kąt')}: <b class="num">${a.toFixed(0)}°</b> <span class="${aCls}">${aTxt}</span></span>`;
+  html += `<span>${TR('Telefon')}: <b>${side}</b></span>`;
+  html += `<span>${TR('Linia 20–3')}: <b class="num">${Math.abs(S.cal.tilt).toFixed(0)}°</b> ${TR('od pionu')}</span>`;
+  if (cov < 0.5) html += `<span class="bad">${TR('Tarcza jest mała w kadrze, użyj zoomu albo przysuń telefon.')}</span>`;
   r.innerHTML = html;
 }
 
@@ -4110,18 +4283,18 @@ function grabFrame(maxD, src) {
   return { data: ctx.getImageData(0, 0, w, h).data, w, h, s, canvas: c };
 }
 const AUTO_FAIL = {
-  nocolor: 'Nie widzę czerwono-zielonych pierścieni. Sprawdź, czy cała tarcza jest w kadrze i czy jest dość światła.',
-  noellipse: 'Nie udało się dopasować kształtu tarczy. Popraw światło albo ustaw punkty ręcznie.',
-  noedges: 'Za mało widać pierścieni. Przybliż tarczę albo popraw światło.',
-  quality: 'Dopasowanie jest niepewne. Sprawdź siatkę i popraw punkty ręcznie.',
-  singular: 'Nie udało się dopasować tarczy. Ustaw punkty ręcznie.',
-  error: 'Nie udało się dopasować tarczy. Ustaw punkty ręcznie.'
+  nocolor: TR('Nie widzę czerwono-zielonych pierścieni. Sprawdź, czy cała tarcza jest w kadrze i czy jest dość światła.'),
+  noellipse: TR('Nie udało się dopasować kształtu tarczy. Popraw światło albo ustaw punkty ręcznie.'),
+  noedges: TR('Za mało widać pierścieni. Przybliż tarczę albo popraw światło.'),
+  quality: TR('Dopasowanie jest niepewne. Sprawdź siatkę i popraw punkty ręcznie.'),
+  singular: TR('Nie udało się dopasować tarczy. Ustaw punkty ręcznie.'),
+  error: TR('Nie udało się dopasować tarczy. Ustaw punkty ręcznie.')
 };
 let autoBusy = false;
 async function runAutoCal(quiet) {
   if (!S.vw || autoBusy || S.video.readyState < 2) return false;
   autoBusy = true;
-  $('#readout').innerHTML = '<span class="busy">Szukam tarczy…</span>';
+  $('#readout').innerHTML = TR('<span class="busy">Szukam tarczy…</span>');
   $('#cal-auto').disabled = true;
   await new Promise(r => setTimeout(r, 40));
   let res, shot = null;
@@ -4151,7 +4324,7 @@ async function runAutoCal(quiet) {
     gridShot('kalibracja', 'rms ' + (res.rms || 0).toFixed(2) + '  wzór ' + (res.pattern || 0).toFixed(2) + (res.ok ? '' : '  (niepewne)') +
       (wr ? '  druty: ' + (wr.ok && wr.move < 40 ? 'dociągnięte o ' + wr.move.toFixed(1) + ' px, błąd ' + wr.rms.toFixed(2) + ' mm' : 'nie (' + (wr.reason || '') + (wr.rms ? ' ' + wr.rms.toFixed(2) + ' mm' : '') + ')') : '') +
       '  pierścienie ' + C.RING.trebleIn.toFixed(1) + '/' + C.RING.trebleOut.toFixed(1) + '/' + C.RING.doubleIn.toFixed(1));
-    if (res.ok) toast('Znalazłem tarczę. Sprawdź, czy siatka leży na drutach.', 3200);
+    if (res.ok) toast(TR('Znalazłem tarczę. Sprawdź, czy siatka leży na drutach.'), 3200);
     else toast(AUTO_FAIL.quality, 4000);
     return res.ok;
   }
@@ -4168,7 +4341,7 @@ function autoCalSoon() {
 $('#cal-auto').addEventListener('click', () => runAutoCal(false));
 $('#cal-done').addEventListener('click', () => {
   S.cal = C.makeCalibration(S.pts);
-  if (!S.cal) { toast('Popraw punkty, zanim zaczniesz.'); return; }
+  if (!S.cal) { toast(TR('Popraw punkty, zanim zaczniesz.')); return; }
   savePoints();
   setupProc();
   if (S.afterCal === 'home' && !TB.cam) { S.afterCal = null; showScreen('home'); } else enterGame();
@@ -4179,7 +4352,7 @@ function enterGame() {
   showScreen('game');
   setStatus('starting');
   S.resetPending = true; S.busyAt = performance.now();
-  toast('Wyjmij lotki z tarczy. Uczę się pustej tarczy.', 3200);
+  toast(TR('Wyjmij lotki z tarczy. Uczę się pustej tarczy.'), 3200);
   renderGame();
   // Grid as used in play, once the tripod has settled after the tap (no touching needed later).
   clearTimeout(S.shotTimer);
@@ -4190,7 +4363,7 @@ function enterGame() {
    ends in the main menu and only "Nowa gra" / "Kontynuuj grę" start counting. The camera stays on
    in the menu (no new calibration needed), but no frame is processed there. */
 function renderHome() {
-  $('#home-ver').textContent = (FRIENDS ? 'wersja dla znajomych · ' : 'wersja ') + APP_VERSION + ' · © 2026 Oko Tarczy, wszelkie prawa zastrzeżone';
+  $('#home-ver').textContent = (FRIENDS ? TR('wersja dla znajomych · ') : TR('wersja ')) + APP_VERSION + TR(' · © 2026 Oko Tarczy, wszelkie prawa zastrzeżone');
   if (!$('#home-board').firstChild) {
     // Picture made by Piotr (KlingAI, 2026-10-30); the drawn eye stays as a fallback when the file does not load.
     const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = 'grafika/oko.jpg';
@@ -4199,10 +4372,10 @@ function renderHome() {
   }
   const on = !!(S.stream && S.cal && S.det), hc = $('#home-cam');
   hc.dataset.s = on ? 'ok' : S.stream ? 'warn' : 'off';
-  $('#home-cam-t').textContent = on ? 'Kamera włączona, tarcza skalibrowana' : S.stream ? 'Kamera włączona, potrzebna kalibracja' : 'Kamera wyłączona (włączy się przy grze)';
+  $('#home-cam-t').textContent = on ? TR('Kamera włączona, tarcza skalibrowana') : S.stream ? TR('Kamera włączona, potrzebna kalibracja') : TR('Kamera wyłączona (włączy się przy grze)');
   const g = S.game, any = g && (g.turns.length || g.cur.darts.length);
   $('#home-continue').hidden = !(any && g.winner == null);
-  if (any) $('#home-continue-t').textContent = (C.modeOf(g) === 'x01' ? g.start : MODE_LABEL[C.modeOf(g)]) + ' · ' + g.players.map(p => p.name).join(', ') + ' · runda ' + (Math.floor(g.turns.length / g.players.length) + 1);
+  if (any) $('#home-continue-t').textContent = (C.modeOf(g) === 'x01' ? g.start : MODE_LABEL[C.modeOf(g)]) + ' · ' + g.players.map(p => nameOf(p.name)).join(', ') + TR(' · runda ') + (Math.floor(g.turns.length / g.players.length) + 1);
 }
 // Start counting: with the camera when it can be had, calibrating first if needed.
 async function playFromHome() {
@@ -4713,7 +4886,7 @@ function watchVideo(now) {
   if (dt > 3000 && wd.stalled < 1) {
     wd.stalled = 1;
     logNote('obraz stoi od 3 s (stan ' + v.readyState + ', paused ' + v.paused + ', ścieżka ' + (S.track ? S.track.readyState + (S.track.muted ? ' wyciszona' : '') : '?') + '), wznawiam');
-    toast('Kamera stanęła. Wznawiam…', 3000);
+    toast(TR('Kamera stanęła. Wznawiam…'), 3000);
     v.play().catch(() => {});
   } else if (dt > 7000 && wd.stalled < 2) {
     wd.stalled = 2;
@@ -4722,7 +4895,7 @@ function watchVideo(now) {
 }
 async function restartCamera() {
   logNote('restart kamery');
-  toast('Kamera nadal stoi. Włączam ją od nowa.', 3500);
+  toast(TR('Kamera nadal stoi. Włączam ją od nowa.'), 3500);
   try { if (S.stream) S.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
   S.stream = null;
   const ok = await startCamera();
@@ -4753,7 +4926,7 @@ function processFrame(now) {
   perfAdd('kopiowanie klatki', performance.now() - t); t = performance.now();
   if (T) { S.det.stabPatch(data, T.M, S.vw, S.vh, 2); perfAdd('wyrównanie', performance.now() - t); }
   if (T && T.lost && now - T.lastOk > 8000 && !S.blockedShown && S.status !== 'blocked') {
-    $('#stage-msg-t').textContent = 'Nie mogę złapać tarczy. Jeśli telefon się przesunął, stuknij Kalibruj.';
+    $('#stage-msg-t').textContent = TR('Nie mogę złapać tarczy. Jeśli telefon się przesunął, stuknij Kalibruj.');
     showStageMsg(); S.stabMsg = true;
   } else if (T && !T.lost && S.stabMsg) { S.stabMsg = false; hideStageMsg(); }
   S.frameData = data;
@@ -4774,7 +4947,7 @@ function processFrame(now) {
   if (evs.length || S.det.moving || (T && T.lost) || S.blockedShown || (S.status !== 'ready' && S.status !== 'pull')) S.busyAt = now;
   // The picture keeps changing for a long time with nobody at the board: tell the player.
   if (S.det.moving && now - S.det.motionStart > 8000 && !S.blockedShown) {
-    $('#stage-msg-t').textContent = 'Obraz ciągle się zmienia. Postaw telefon nieruchomo (statyw albo oparcie) i sprawdź, czy w kadrze nic nie miga ani się nie rusza.';
+    $('#stage-msg-t').textContent = TR('Obraz ciągle się zmienia. Postaw telefon nieruchomo (statyw albo oparcie) i sprawdź, czy w kadrze nic nie miga ani się nie rusza.');
     showStageMsg();
   }
   t = performance.now();
@@ -4818,7 +4991,7 @@ function handleEvent(e) {
   }
   if (e.type === 'blocked') {
     setStatus('blocked');
-    if (e.ms > 2500 && !S.blockedShown) { $('#stage-msg-t').textContent = 'Coś zasłania tarczę albo telefon się poruszył.'; showStageMsg(); }
+    if (e.ms > 2500 && !S.blockedShown) { $('#stage-msg-t').textContent = TR('Coś zasłania tarczę albo telefon się poruszył.'); showStageMsg(); }
     return;
   }
   if (e.type === 'ignored') {
@@ -4828,7 +5001,7 @@ function handleEvent(e) {
     setStatus('pull'); return;
   }
   if (e.type === 'quiet') { if (S.status === 'motion') setStatus(S.game.winner != null ? 'win' : (C.turnOpen(S.game) ? 'ready' : 'pull')); return; }
-  if (e.type === 'shifted') { toast('Telefon drgnął. Nie liczę tego jako rzut.', 2500); }
+  if (e.type === 'shifted') { toast(TR('Telefon drgnął. Nie liczę tego jako rzut.'), 2500); }
   if (e.type === 'removed' || e.type === 'rebased' || e.type === 'shifted') { hideStageMsg(); setStatus(S.game.winner != null ? 'win' : (C.turnOpen(S.game) ? 'ready' : 'pull')); }
 }
 
@@ -4844,7 +5017,7 @@ const AI_W = 384, AI_H = 256, AI_S = 2, AI_TRUST = 0.6;   // 0.6: best on the 5-
 // Default 'on' since 2026.10.28a: on 146 new throws (28.10, never seen in training) rules 123, model 144, rules + model at 0.6: 144, none made worse.
 const AI = { p: null, sess: null, backend: null, err: null, n: 0, ms: 0, q: Promise.resolve() };
 function aiLoadScript(src, sri) {
-  return new Promise((res, rej) => { const el = document.createElement('script'); if (sri) { el.integrity = sri; el.crossOrigin = 'anonymous'; } el.src = src; el.onload = res; el.onerror = () => rej(new Error('nie wczytano ' + src)); document.head.appendChild(el); });
+  return new Promise((res, rej) => { const el = document.createElement('script'); if (sri) { el.integrity = sri; el.crossOrigin = 'anonymous'; } el.src = src; el.onload = res; el.onerror = () => rej(new Error(TR('nie wczytano ') + src)); document.head.appendChild(el); });
 }
 function aiLoad() {
   if (AI.p) return AI.p;
@@ -4865,7 +5038,7 @@ function aiLoad() {
       } catch (e) { AI.err = String(e && e.message || e).slice(0, 120); logNote('model AI ' + ep + ': ' + AI.err); }
     }
     if (AI.sess) AI.err = null;
-    if (!AI.sess) throw new Error(AI.err || 'brak silnika');
+    if (!AI.sess) throw new Error(AI.err || TR('brak silnika'));
     logNote('model AI gotowy (' + AI.backend + ')'); aiInfo();
     return AI.sess;
   })().catch((e) => { AI.err = String(e && e.message || e).slice(0, 160); logNote('model AI: ' + AI.err); aiInfo(); AI.p = null; AI.failAt = Date.now(); throw e; });
@@ -4874,8 +5047,8 @@ function aiLoad() {
 function aiInfo() {
   const el = $('#ai-info'); if (!el) return;
   const m = S.settings.ai || 'on';
-  el.textContent = m === 'off' ? 'Wyłączony.' : AI.sess ? 'Działa (' + AI.backend + (AI.n ? ', średnio ' + Math.round(AI.ms / AI.n) + ' ms na rzut, rzutów ' + AI.n : '') + ').'
-    : AI.err ? 'Nie działa: ' + AI.err : 'Wczyta się przy pierwszym rzucie (ok. 1–3 MB z internetu, potem z pamięci przeglądarki).';
+  el.textContent = m === 'off' ? TR('Wyłączony.') : AI.sess ? TR('Działa (') + AI.backend + (AI.n ? TR(', średnio ') + Math.round(AI.ms / AI.n) + TR(' ms na rzut, rzutów ') + AI.n : '') + ').'
+    : AI.err ? TR('Nie działa: ') + AI.err : TR('Wczyta się przy pierwszym rzucie (ok. 1–3 MB z internetu, potem z pamięci przeglądarki).');
 }
 // Crop before/after (RGBA, w x h, processing-picture px) -> { tip: [x, y] crop px, conf 0..1, ms }.
 // flip: camera on the LEFT of the board. The model has only seen the right side (point to the right of the picture),
@@ -4972,7 +5145,7 @@ async function aiDart(d, e, Hpi, g) {
       if (relabel) d.ai.used = true; else d.ai.moved = true;
       const nd = Object.assign({}, d, relabel ? sc : {}, { tip: tipV, board: b.slice(), aiTip: tipV.slice(), unsure: relabel ? false : d.unsure });
       if (C.setDart(g, i, nd)) {
-        if (relabel && (!d.say || d.say.done)) speak('Poprawka: ' + C.sayDart(nd));   // score already said: correct it aloud
+        if (relabel && (!d.say || d.say.done)) speak(TR('Poprawka: ') + sayDart(nd));   // score already said: correct it aloud
         afterChange();
       }
     }
@@ -5011,7 +5184,7 @@ function onDart(e) {
       if (say.done) return; say.done = true;
       if (g !== S.game) return;
       const cur = g.cur.darts[k - 1];
-      if (!cur || cur.say !== say) { if (S.settings.sayEach !== false) speak(C.sayDart(d)); return; }   // turn already moved on
+      if (!cur || cur.say !== say) { if (S.settings.sayEach !== false) speak(sayDart(d)); return; }   // turn already moved on
       speak(dartLine(cur, C.currentView(g), k));
     };
     q.then(go); setTimeout(go, AI_SAY_WAIT);
@@ -5055,7 +5228,7 @@ function captureWide() {
   } catch (err) { return null; }
 }
 
-const legLabel = (g) => C.modeOf(g) === 'x01' || (C.modeOf(g) === 'cricket' && g.players.length > 1) ? 'Następny leg' : 'Jeszcze raz';
+const legLabel = (g) => C.modeOf(g) === 'x01' || (C.modeOf(g) === 'cricket' && g.players.length > 1) ? TR('Następny leg') : TR('Jeszcze raz');
 function nextTurn(manual) {
   if (S.game.winner != null) return;
   camTurn();
@@ -5086,7 +5259,7 @@ function recordGame() {
     g.rec = null;
   } else {
     const players = C.gameStats(g);
-    const rec = { id: g.rec || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: at >= 0 ? hist[at].t : Date.now(), mode: C.modeOf(g), label: gameLabel(g), start: g.start, opts: g.opts || {}, winner: g.tie ? null : g.winner, players, cam: !S.manual };
+    const rec = { id: g.rec || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: at >= 0 ? hist[at].t : Date.now(), mode: C.modeOf(g), label: labelPl(g), start: g.start, opts: g.opts || {}, winner: g.tie ? null : g.winner, players, cam: !S.manual };
     if (at >= 0) hist[at] = rec; else hist.push(rec);
     while (hist.length > 1000) hist.shift();
     g.rec = rec.id;
@@ -5144,46 +5317,51 @@ function slotClass(d) {
   return d.mult === 3 ? 't' : d.mult === 2 ? 'd' : '';
 }
 /* ---------------- Game modes: labels, speech ---------------- */
-const MODE_LABEL = { x01: 'X01', cricket: 'Cricket', atc: 'Dookoła tarczy', bob27: "Bob's 27", score: 'Wysoki wynik', shanghai: 'Shanghai' };
+const MODE_PL = { x01: 'X01', cricket: 'Cricket', atc: 'Dookoła tarczy', bob27: "Bob's 27", score: 'Wysoki wynik', shanghai: 'Shanghai' };
+const MODE_LABEL = Object.fromEntries(Object.entries(MODE_PL).map(([k, v]) => [k, TR(v)]));
 const MODE_DESC = {
-  x01: 'Klasyka: od 501 (albo 301, 701) do zera. Z „double out” ostatnia lotka musi trafić w podwójne pole.',
-  cricket: 'Zamknij pola 15–20 i bull: każde trzema trafieniami (pojedyncze = 1, podwójne = 2, potrójne = 3). Dalsze trafienia w pole, które Ty zamknąłeś, a rywal jeszcze nie, dają punkty. Wygrywa ten, kto zamknie wszystko i ma najwięcej punktów. W grze solo liczy się tylko zamykanie.',
-  atc: 'Trening: trafiaj po kolei 1, 2, 3… aż do 20 (i bulla). Liczą się tylko trafienia w aktualne pole. Wynik to liczba lotek.',
-  bob27: 'Trening podwójnych: start z 27 punktami, w rundzie 1 celujesz w D1, w rundzie 2 w D2… na końcu bull. Trafienie dodaje wartość podwójnego, runda bez trafienia ją odejmuje. Przy 0 lub mniej koniec gry.',
-  score: 'Trening punktowania: ustalona liczba rund, liczy się suma punktów (jak najwięcej w T20).',
-  shanghai: 'Runda 1 = pole 1, runda 2 = pole 2 itd. Liczą się tylko trafienia w pole rundy. Pojedyncze, podwójne i potrójne tego pola w jednej turze („Shanghai”) od razu wygrywa.'
+  x01: TR('Klasyka: od 501 (albo 301, 701) do zera. Z „double out” ostatnia lotka musi trafić w podwójne pole.'),
+  cricket: TR('Zamknij pola 15–20 i bull: każde trzema trafieniami (pojedyncze = 1, podwójne = 2, potrójne = 3). Dalsze trafienia w pole, które Ty zamknąłeś, a rywal jeszcze nie, dają punkty. Wygrywa ten, kto zamknie wszystko i ma najwięcej punktów. W grze solo liczy się tylko zamykanie.'),
+  atc: TR('Trening: trafiaj po kolei 1, 2, 3… aż do 20 (i bulla). Liczą się tylko trafienia w aktualne pole. Wynik to liczba lotek.'),
+  bob27: TR('Trening podwójnych: start z 27 punktami, w rundzie 1 celujesz w D1, w rundzie 2 w D2… na końcu bull. Trafienie dodaje wartość podwójnego, runda bez trafienia ją odejmuje. Przy 0 lub mniej koniec gry.'),
+  score: TR('Trening punktowania: ustalona liczba rund, liczy się suma punktów (jak najwięcej w T20).'),
+  shanghai: TR('Runda 1 = pole 1, runda 2 = pole 2 itd. Liczą się tylko trafienia w pole rundy. Pojedyncze, podwójne i potrójne tego pola w jednej turze („Shanghai”) od razu wygrywa.')
 };
-function gameLabel(g) {
+// Finished games keep the Polish label, so the statistics group them the same way in both languages; labelIn shows it.
+function labelPl(g) {
   const m = C.modeOf(g), o = g.opts || {};
   if (m === 'x01') return String(g.start);
-  if (m === 'atc') return MODE_LABEL.atc + (o.ring === 'd' ? ' · podwójne' : o.ring === 't' ? ' · potrójne' : '') + (o.bull === false ? ' · bez bulla' : '') + (o.skip && (!o.ring || o.ring === 'any') ? ' · z przeskokiem' : '');
-  if (m === 'score') return MODE_LABEL.score + ' · ' + C.roundsOf(g) + ' rund';
-  if (m === 'shanghai') return MODE_LABEL.shanghai + (C.roundsOf(g) !== 7 ? ' · ' + C.roundsOf(g) + ' rund' : '');
-  return MODE_LABEL[m];
+  if (m === 'atc') return MODE_PL.atc + (o.ring === 'd' ? ' · podwójne' : o.ring === 't' ? ' · potrójne' : '') + (o.bull === false ? ' · bez bulla' : '') + (o.skip && (!o.ring || o.ring === 'any') ? ' · z przeskokiem' : '');
+  if (m === 'score') return MODE_PL.score + ' · ' + C.roundsOf(g) + ' rund';
+  if (m === 'shanghai') return MODE_PL.shanghai + (C.roundsOf(g) !== 7 ? ' · ' + C.roundsOf(g) + ' rund' : '');
+  return MODE_PL[m];
 }
-const fmt1 = (x) => x.toFixed(1).replace('.', ',');   // on screen only, Polish decimal comma
+const dec = (t) => LANG === 'en' ? t : t.replace('.', ',');   // on screen only: Polish decimal comma
+const labelIn = (t) => LANG === 'en' ? t.split(' · ').map(x => /^\d+ rund$/.test(x) ? x.replace('rund', 'rounds') : TR(x)).join(' · ') : t;
+const gameLabel = (g) => labelIn(labelPl(g));
+const fmt1 = (x) => dec(x.toFixed(1));
 const lotek = (n) => n + ' ' + plural(n, 'lotka', 'lotki', 'lotek');
 // Small line next to the player's name: the number this mode is judged by.
 function statLine(m, o) {
   if (!o || !o.turns) return '';
-  if (m === 'x01') return 'śr. ' + fmt1(o.avg);
-  if (m === 'cricket') return 'MPR ' + o.mpr.toFixed(2).replace('.', ',');
-  if (m === 'atc') return 'trafienia ' + Math.round(o.rate * 100) + '%';
-  if (m === 'score') return 'śr. ' + Math.round(o.ppr) + ' na turę';
-  if (m === 'bob27') return 'trafienia ' + o.hits;
+  if (m === 'x01') return TR('śr. ') + fmt1(o.avg);
+  if (m === 'cricket') return 'MPR ' + dec(o.mpr.toFixed(2));
+  if (m === 'atc') return TR('trafienia ') + Math.round(o.rate * 100) + '%';
+  if (m === 'score') return TR('śr. ') + Math.round(o.ppr) + TR(' na turę');
+  if (m === 'bob27') return TR('trafienia ') + o.hits;
   return '';
 }
 function sayTarget(g, t) {
   if (!t) return '';
   const ring = (g.opts && g.opts.ring) || 'any';
-  if (t.num === 25) return ring === 'd' ? 'środek bulla' : 'bull';
-  return (ring === 'd' ? 'podwójne ' : ring === 't' ? 'potrójne ' : '') + t.num;
+  if (t.num === 25) return ring === 'd' ? TR('środek bulla') : 'bull';
+  return (ring === 'd' ? TR('podwójne ') : ring === 't' ? TR('potrójne ') : '') + t.num;
 }
 // Spoken checkout route (X01), e.g. "potrójne 19, podwójne 12"; '' when there is none or the hint is off.
 function sayRoute(g, rem, left) {
   if (C.modeOf(g) !== 'x01' || S.settings.coVoice === false || left < 1) return '';
   const route = C.checkout(rem, left, g.doubleOut);
-  return route ? route.map(C.sayDart).join(', ') : '';
+  return route ? route.map(sayDart).join(', ') : '';
 }
 // Spoken after a dart: end of turn / game, or the checkout for the darts still in hand.
 function turnSay(v, k) { const t = turnSayBase(v, k), f = funSay(v, k); return f ? t + '. ' + f : t; }
@@ -5191,28 +5369,41 @@ function turnSay(v, k) { const t = turnSayBase(v, k), f = funSay(v, k); return f
 function dartLine(d, v, k) {
   const t = turnSay(v, k);
   if (S.settings.sayEach === false && v.state === 'open') return t.replace(/^\.\s*/, '');
-  return C.sayDart(d) + t;
+  return sayDart(d) + t;
 }
 function turnSayBase(v, k) {
   const g = S.game, m = C.modeOf(g);
-  if (v.state === 'bust') return '. Przerzut';
+  if (v.state === 'bust') return TR('. Przerzut');
   if (v.state === 'win' || v.state === 'done') {
-    if (g.tie) return '. Remis';
-    if (g.players.length > 1) return (m === 'x01' || m === 'cricket' ? '. Leg wygrywa ' : '. Wygrywa ') + g.players[g.winner].name;
-    return m === 'x01' ? '. Wygrana!' : (m === 'shanghai' && v.state === 'win' ? '. Shanghai!' : '. Koniec gry');
+    if (g.tie) return TR('. Remis');
+    if (g.players.length > 1) return (m === 'x01' || m === 'cricket' ? TR('. Leg wygrywa ') : TR('. Wygrywa ')) + nameOf(g.players[g.winner].name);
+    return m === 'x01' ? TR('. Wygrana!') : (m === 'shanghai' && v.state === 'win' ? TR('. Shanghai!') : TR('. Koniec gry'));
   }
   // Dookoła tarczy: after a hit say the next field at once, so nobody has to walk to the board
-  const next = m === 'atc' && v.flags[k - 1] === 'ok' ? '. Teraz ' + sayTarget(g, C.targetOf(g, v.after, 0)) : '';
+  const next = m === 'atc' && v.flags[k - 1] === 'ok' ? TR('. Teraz ') + sayTarget(g, C.targetOf(g, v.after, 0)) : '';
   // Checkout route only after the 2nd dart (the turn start already said it), not after every dart.
-  if (k !== 3) { const r = k === 2 && m === 'x01' && v.state === 'open' ? sayRoute(g, v.rem, 1) : ''; return r ? '. Zostało ' + v.rem + ': ' + r : next; }
+  if (k !== 3) { const r = k === 2 && m === 'x01' && v.state === 'open' ? sayRoute(g, v.rem, 1) : ''; return r ? TR('. Zostało ') + v.rem + ': ' + r : next; }
   if (next) return next;
-  if (m === 'x01' || m === 'score' || m === 'shanghai') return '. ' + (v.total === 0 ? 'Bez punktów' : v.total + '!');
-  if (m === 'bob27') return v.total < 0 ? '. Minus ' + (-v.total) : '. Plus ' + v.total;
+  if (m === 'x01' || m === 'score' || m === 'shanghai') return '. ' + (v.total === 0 ? TR('Bez punktów') : v.total + '!');
+  if (m === 'bob27') return v.total < 0 ? TR('. Minus ') + (-v.total) : TR('. Plus ') + v.total;
   if (m === 'cricket' && v.marks) return '. ' + v.marks + ' ' + plural(v.marks, 'znacznik', 'znaczniki', 'znaczników');
   return '';
 }
 // Funny comments after a turn (option "Śmieszne komentarze"): only for notable turns, never the same line twice in a row.
-const FUN = {
+const FUN = LANG === 'en' ? {
+  max: ['One hundred and eighty! The board is begging for mercy.', 'Maximum! Somebody did not come here to play around.', 'Write that down, nobody will believe you.', 'Phil Taylor just called to say well done.'],
+  big: ['Lovely! Almost like on television.', 'That arm is on fire tonight.', 'Somebody has been practising at night.', 'That is how you do it, ladies and gentlemen.'],
+  ton: ['Ton up. Bravo!', 'A ton! Keep it going.', 'Three figures, very elegant.'],
+  bed: ['Twenty-six. Bed and breakfast!', 'Twenty-six. Everyone knows it, nobody wants it.', 'Twenty-six. The darts must have had an argument.'],
+  zero: ['Three misses. The wall needs some love too.', 'Zero. The board is the round thing with the colours.', 'Nothing. Let’s call that a warm-up.', 'Miss, miss, miss. But so consistent!'],
+  low: ['Modest. You have to start somewhere.', 'Still warming up?', 'The board barely felt that.'],
+  bust: ['Too much enthusiasm.', 'Maths is unforgiving.', 'Oops. The calculator is crying.'],
+  win: ['Those darts deserve a place of honour.', 'Loser buys the next round.', 'The world championship is getting closer.'],
+  all: ['Three out of three. A machine!', 'Flawless. Robot or human?'],
+  none: ['The target is not going anywhere, take your time.', 'The target was elsewhere, but the style was there.'],
+  marks: ['What a round of marks! It is getting hot.', 'That is how you close numbers.'],
+  minus: ['Doubles can be nasty.', 'Minus hurts, but it builds character.']
+} : {
   max: ['Sto osiemdziesiąt! Tarcza prosi o litość.', 'Maksimum! Ktoś tu dzisiaj nie przyszedł się bawić.', 'Nagraj to, bo nikt nie uwierzy.', 'Phil Taylor właśnie zadzwonił z gratulacjami.'],
   big: ['Ładnie! Prawie jak w telewizji.', 'Ta ręka jest dziś gorąca.', 'Oho, ktoś tu trenował po nocach.', 'Tak się gra, panie i panowie.'],
   ton: ['Setka pękła. Brawo!', 'Ton! Tak trzymaj.', 'Trzycyfrowo, elegancko.'],
@@ -5252,32 +5443,32 @@ function funSay(v, k) {
   return '';
 }
 // Spoken when the next player steps up.
-function turnPrompt() {
+function turnPrompt(bare) {
   const g = S.game, p = g.cur.p, m = C.modeOf(g), v = C.currentView(g), s = v.states[p];
-  const multi = g.players.length > 1, name = multi ? g.players[p].name + ', ' : '';
-  if (m === 'x01') { const r = sayRoute(g, s, 3); return name + 'zostało ' + s + (r ? '. ' + r : ''); }
+  const multi = g.players.length > 1, name = multi && !bare ? nameOf(g.players[p].name) + ', ' : '';
+  if (m === 'x01') { const r = sayRoute(g, s, 3); return name + TR('zostało ') + s + (r ? '. ' + r : ''); }
   const t = C.targetOf(g, s, v.played[p]);
-  if (m === 'atc') return name + 'cel ' + sayTarget(g, t);
-  if (m === 'bob27') return name + 'podwójne ' + (t.num === 25 ? 'bull' : t.num) + ', masz ' + s.s;
-  if (m === 'shanghai') return name + 'runda ' + t.num + ', masz ' + s.s;
-  if (m === 'score') return name + 'runda ' + (v.played[p] + 1) + ', masz ' + s.s;
+  if (m === 'atc') return name + TR('cel ') + sayTarget(g, t);
+  if (m === 'bob27') return name + TR('podwójne ') + (t.num === 25 ? 'bull' : t.num) + TR(', masz ') + s.s;
+  if (m === 'shanghai') return name + TR('runda ') + t.num + TR(', masz ') + s.s;
+  if (m === 'score') return name + TR('runda ') + (v.played[p] + 1) + TR(', masz ') + s.s;
   if (m === 'cricket') {
     if (multi) return name + s.s + ' ' + plural(s.s, 'punkt', 'punkty', 'punktów');
     const open = C.CRICKET_NUMS.filter(n => s.m[n] < 3).map(n => n === 25 ? 'bull' : n);
-    return open.length ? 'Otwarte: ' + open.join(', ') : 'dalej';
+    return open.length ? TR('Otwarte: ') + open.join(', ') : TR('dalej');
   }
   return name;
 }
 function winText(g, stats) {
   const m = C.modeOf(g), solo = g.players.length === 1, o = stats[g.winner];
-  if (g.tie) return 'Remis';
-  if (!solo) return 'Wygrywa ' + g.players[g.winner].name + (o.score != null && m !== 'cricket' ? ' · ' + o.score : '');
-  if (m === 'x01') return 'Leg w ' + o.darts + ' lotkach · śr. ' + fmt1(o.avg);
-  if (m === 'cricket') return 'Zamknięte w ' + o.darts + ' lotkach · MPR ' + o.mpr.toFixed(2).replace('.', ',');
-  if (m === 'atc') return 'Koniec: ' + lotek(o.darts) + ' · trafienia ' + Math.round(o.rate * 100) + '%';
-  if (m === 'bob27') return (o.out ? 'Koniec w rundzie ' + o.turns : 'Do końca!') + ' · wynik ' + o.score;
-  if (m === 'shanghai' && C.currentView(g).state === 'win') return 'Shanghai! Wynik ' + o.score;
-  return 'Wynik ' + o.score;
+  if (g.tie) return TR('Remis');
+  if (!solo) return TR('Wygrywa ') + nameOf(g.players[g.winner].name) + (o.score != null && m !== 'cricket' ? ' · ' + o.score : '');
+  if (m === 'x01') return TR('Leg w ') + o.darts + TR(' lotkach · śr. ') + fmt1(o.avg);
+  if (m === 'cricket') return TR('Zamknięte w ') + o.darts + TR(' lotkach · MPR ') + dec(o.mpr.toFixed(2));
+  if (m === 'atc') return TR('Koniec: ') + lotek(o.darts) + TR(' · trafienia ') + Math.round(o.rate * 100) + '%';
+  if (m === 'bob27') return (o.out ? TR('Koniec w rundzie ') + o.turns : TR('Do końca!')) + TR(' · wynik ') + o.score;
+  if (m === 'shanghai' && C.currentView(g).state === 'win') return TR('Shanghai! Wynik ') + o.score;
+  return TR('Wynik ') + o.score;
 }
 const MARK = ['', '/', 'X', '⊗'];
 // The marks table stands like on a pub board; when it does not fit above the buttons (short phone, landscape) it lies down,
@@ -5292,13 +5483,13 @@ function fitCricket() {
 function renderCricketFlat(g, live, p) {
   const multi = g.players.length > 1, dead = (n) => live.every(s => s.m[n] >= 3) ? ' dead' : '';
   const head = C.CRICKET_NUMS.map(n => `<th class="${dead(n)}">${n === 25 ? 'B' : n}</th>`).join('');
-  const rows = g.players.map((pl, i) => `<tr class="${i === p ? 'cur' : ''}">` + (multi ? `<th class="nm">${escapeHtml(pl.name)}</th>` : '')
+  const rows = g.players.map((pl, i) => `<tr class="${i === p ? 'cur' : ''}">` + (multi ? `<th class="nm">${escapeHtml(nameOf(pl.name))}</th>` : '')
     + C.CRICKET_NUMS.map(n => `<td class="${live[i].m[n] >= 3 ? 'c3' : ''}${dead(n)}">${MARK[Math.min(3, live[i].m[n])]}</td>`).join('') + (multi ? `<td class="num pk">${live[i].s}</td>` : '') + '</tr>').join('');
-  $('#cricket').innerHTML = `<table class="cr flat"><thead><tr>${multi ? '<th class="nm"></th>' : ''}${head}${multi ? '<th class="pk">Pkt</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>`;
+  $('#cricket').innerHTML = `<table class="cr flat"><thead><tr>${multi ? '<th class="nm"></th>' : ''}${head}${multi ? '<th class="pk">' + TR('Pkt') + '</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 function renderCricket(g, live, p, host) {
   host = host || $('#cricket');
-  const names = g.players.map((pl, i) => `<th class="${i === p ? 'cur' : ''}">${escapeHtml(pl.name)}</th>`).join('');
+  const names = g.players.map((pl, i) => `<th class="${i === p ? 'cur' : ''}">${escapeHtml(nameOf(pl.name))}</th>`).join('');
   const rows = C.CRICKET_NUMS.map(n => {
     const dead = live.every(s => s.m[n] >= 3);
     return `<tr class="${dead ? 'dead' : ''}"><th class="n">${n === 25 ? 'B' : n}</th>` + live.map((s, i) => `<td class="${i === p ? 'cur ' : ''}${s.m[n] >= 3 ? 'c3' : ''}">${MARK[Math.min(3, s.m[n])]}</td>`).join('') + '</tr>';
@@ -5318,10 +5509,10 @@ function bigOf(g, s, round) {
 // One dart box of the current turn (phone and the scoreboard on another device).
 function fillSlot(el, d, f, i) {
   el.className = 'slot ' + slotClass(d) + (d && d.unsure ? ' unsure' : '') + (f === 'void' ? ' void' : '') + (f === 'bust' ? ' bust' : '') + (f === 'nohit' ? ' nohit' : '') + (d && (!d.auto || d.fixed) ? ' tag' : '');
-  el.innerHTML = d ? (d.pts === 0 ? '0' : escapeHtml(d.label)) + (!d.auto ? '<span class="src">ręcznie</span>' : d.fixed ? '<span class="src">poprawka</span>' : '') : '–';
-  el.setAttribute('aria-label', 'Rzut ' + (i + 1) + (d ? ': ' + d.label : ''));
+  el.innerHTML = d ? (d.pts === 0 ? '0' : escapeHtml(d.label)) + (!d.auto ? TR('<span class="src">ręcznie</span>') : d.fixed ? TR('<span class="src">poprawka</span>') : '') : '–';
+  el.setAttribute('aria-label', TR('Rzut ') + (i + 1) + (d ? ': ' + d.label : ''));
 }
-const sumLabel = (m) => m === 'cricket' ? 'Znaczn.' : m === 'atc' ? 'Traf.' : 'Tura';
+const sumLabel = (m) => m === 'cricket' ? TR('Znaczn.') : m === 'atc' ? TR('Traf.') : TR('Tura');
 const turnSum = (m, v) => v.state === 'bust' ? '0' : m === 'cricket' ? String(v.marks) : m === 'bob27' && v.total > 0 ? '+' + v.total : String(v.total);
 const hintMore = (s) => '<span class="more"><i> · </i>' + s + '</span>';
 // Line beside the big number: checkout route (X01) or what to aim at (training modes).
@@ -5331,19 +5522,19 @@ function hintHtml(g, v, live, p) {
   if (m === 'x01') {
     const left = 3 - g.cur.darts.length;
     const route = C.checkout(v.rem, left, g.doubleOut);
-    if (route) return 'Zamknij: <b>' + route.map(d => d.label).join(' &nbsp;') + '</b>';
-    return v.rem <= 170 && g.doubleOut && left === 3 ? 'Brak zamknięcia trzema lotkami' : '';
+    if (route) return TR('Zamknij: <b>') + route.map(d => d.label).join(' &nbsp;') + '</b>';
+    return v.rem <= 170 && g.doubleOut && left === 3 ? TR('Brak zamknięcia trzema lotkami') : '';
   }
   if (m === 'atc') {
     const t = C.targetOf(g, live[p], 0);
-    return t ? 'Cel: <b>' + escapeHtml(sayTarget(g, t)) + '</b>' + hintMore(t.n + ' z ' + t.of) : '';
+    return t ? TR('Cel: <b>') + escapeHtml(sayTarget(g, t)) + '</b>' + hintMore(t.n + TR(' z ') + t.of) : '';
   }
   if (m === 'bob27' || m === 'shanghai') {
     const t = C.targetOf(g, v.before, v.played[p]);
-    return 'Cel: <b>' + t.label + '</b>' + (m === 'bob27' ? hintMore('trafienie ' + (t.num === 25 ? 50 : t.num * 2)) : '');
+    return TR('Cel: <b>') + t.label + '</b>' + (m === 'bob27' ? hintMore(TR('trafienie ') + (t.num === 25 ? 50 : t.num * 2)) : '');
   }
-  if (m === 'score') return 'Punkty';
-  if (m === 'cricket') return g.players.length > 1 ? 'Punkty' : 'Zamknięte';
+  if (m === 'score') return TR('Punkty');
+  if (m === 'cricket') return g.players.length > 1 ? TR('Punkty') : TR('Zamknięte');
   return '';
 }
 function renderGame() {
@@ -5351,16 +5542,16 @@ function renderGame() {
   const v = C.currentView(g);
   const live = v.states.slice(); live[p] = v.after;   // standings with the darts of this turn
   const stats = C.gameStats(g);
-  $('#cur-name').textContent = g.players[p].name;
+  $('#cur-name').textContent = nameOf(g.players[p].name);
   $('#cur-avg').textContent = statLine(m, stats[p]);
   const round = v.played[p] + 1, R = C.roundsOf(g);
   const legNo = (g.legs || []).reduce((a, b) => a + b, 0) + 1;
-  $('#hud-round').textContent = gameLabel(g) + ' · Runda ' + Math.min(round, R || round) + (R ? '/' + R : '') + (legNo > 1 ? ' · ' + (m === 'x01' || m === 'cricket' ? 'Leg ' : 'Gra ') + legNo : '');
+  $('#hud-round').textContent = gameLabel(g) + TR(' · Runda ') + Math.min(round, R || round) + (R ? '/' + R : '') + (legNo > 1 ? ' · ' + (m === 'x01' || m === 'cricket' ? 'Leg ' : TR('Gra ')) + legNo : '');
   const rem = $('#cur-rem');
   const big = v.state === 'bust' ? String(v.before) : String(bigOf(g, live[p], v.played[p] + (g.cur.darts.length >= 3 ? 1 : 0)));
   rem.classList.toggle('bust', v.state === 'bust');
   rem.classList.toggle('long', big.length > 3);
-  rem.innerHTML = v.state === 'bust' ? big + '<small>PRZERZUT</small>' : escapeHtml(big);
+  rem.innerHTML = v.state === 'bust' ? big + TR('<small>PRZERZUT</small>') : escapeHtml(big);
   $$('#scr-stage .slot').forEach((el, i) => fillSlot(el, g.cur.darts[i], v.flags[i], i));
   $('#turn-sum-l').textContent = sumLabel(m);
   $('#turn-sum').textContent = turnSum(m, v);
@@ -5376,9 +5567,9 @@ function renderGame() {
       if (i === p) return;
       const el = document.createElement('div'); el.className = 'other';
       el.innerHTML = `<div class="n"></div><div class="r num"><span></span><small></small></div><div class="m num"></div>`;
-      el.querySelector('.n').textContent = pl.name;
+      el.querySelector('.n').textContent = nameOf(pl.name);
       el.querySelector('.m').textContent = statLine(m, stats[i]);
-      el.querySelector('.r small').textContent = g.legs && g.legs[i] ? 'wygr. ' + g.legs[i] : '';
+      el.querySelector('.r small').textContent = g.legs && g.legs[i] ? TR('wygr. ') + g.legs[i] : '';
       el.querySelector('.r span').textContent = bigOf(g, live[i], v.played[i]);
       others.appendChild(el);
     });
@@ -5543,23 +5734,23 @@ function drawOverlay() {
   }
 }
 
-const RESULT_PL = { dart: 'lotka', quiet: 'brak lotki', nothing: 'brak zmian', blocked: 'zasłonięte', takeout: 'wyjęcie lotek', rebased: 'nowe tło (ktoś przy tarczy)', removed: 'lotka wyjęta', ignored: 'tura pełna', start: '—' };
+const RESULT_PL = { dart: TR('lotka'), quiet: TR('brak lotki'), nothing: TR('brak zmian'), blocked: TR('zasłonięte'), takeout: TR('wyjęcie lotek'), rebased: TR('nowe tło (ktoś przy tarczy)'), removed: TR('lotka wyjęta'), ignored: TR('tura pełna'), start: '—' };
 function drawDiag(ctx) {
   const d = S.det.diag, P = S.proc;
   const sh = d.shift ? d.shift.map(v => v.toFixed(1)).join(', ') : '0, 0';
   const lines = [
-    'Ruch: ' + d.mv + ' / ' + d.mvLimit + (S.det.moving ? '  (RUCH ' + ((performance.now() - S.det.motionStart) / 1000).toFixed(1) + ' s)' : '  (spokój)'),
-    'Zmiana: ' + (d.A || 0) + ' px  (lotka ' + Math.round(S.det.lim.minDartArea) + '–' + Math.round(S.det.lim.maxDartArea) + ')',
-    'Szum: ' + (d.noise != null ? d.noise : '–') + '   próg ruchu: ' + Math.round(d.mvThr || 0) + '   przesunięcie: ' + sh + ' px',
-    'Wynik: ' + (RESULT_PL[d.result] || d.result) + '   lotek w turze: ' + S.det.dartsInTurn,
-    'Obraz: ' + S.vw + '×' + S.vh + ' → ' + P.pw + '×' + P.ph + '   ' + (S.fps || 0).toFixed(1) + ' kl/s   ' + S.det.ppm.toFixed(2) + ' px/mm'
+    TR('Ruch: ') + d.mv + ' / ' + d.mvLimit + (S.det.moving ? TR('  (RUCH ') + ((performance.now() - S.det.motionStart) / 1000).toFixed(1) + ' s)' : TR('  (spokój)')),
+    TR('Zmiana: ') + (d.A || 0) + TR(' px  (lotka ') + Math.round(S.det.lim.minDartArea) + '–' + Math.round(S.det.lim.maxDartArea) + ')',
+    TR('Szum: ') + (d.noise != null ? d.noise : '–') + TR('   próg ruchu: ') + Math.round(d.mvThr || 0) + TR('   przesunięcie: ') + sh + ' px',
+    TR('Wynik: ') + (RESULT_PL[d.result] || d.result) + TR('   lotek w turze: ') + S.det.dartsInTurn,
+    TR('Obraz: ') + S.vw + '×' + S.vh + ' → ' + P.pw + '×' + P.ph + '   ' + (S.fps || 0).toFixed(1) + TR(' kl/s   ') + S.det.ppm.toFixed(2) + ' px/mm'
   ];
   const T = S.stab;
   if (T && T.tracker) {
     const D = stabD(), c = C.applyH(S.cal.H, 0, 0), q = C.affApply(D, c[0], c[1]);
-    lines.push('Śledzenie: ' + (q[0] - c[0]).toFixed(1) + ', ' + (q[1] - c[1]).toFixed(1) + ' px  obrót ' + (Math.atan2(D[3], D[0]) * 180 / Math.PI).toFixed(2) + '°  zgodność ' + Math.round(T.good * 100) + '%' + (T.lost ? '  ZGUBIONA' : ''));
-    if (T.fixed != null) lines.push('Siatka dopasowana do startu: ' + T.fixed.toFixed(1) + ' px');
-  } else lines.push('Śledzenie tarczy: ' + (S.settings.track ? 'start…' : 'wyłączone'));
+    lines.push(TR('Śledzenie: ') + (q[0] - c[0]).toFixed(1) + ', ' + (q[1] - c[1]).toFixed(1) + TR(' px  obrót ') + (Math.atan2(D[3], D[0]) * 180 / Math.PI).toFixed(2) + TR('°  zgodność ') + Math.round(T.good * 100) + '%' + (T.lost ? TR('  ZGUBIONA') : ''));
+    if (T.fixed != null) lines.push(TR('Siatka dopasowana do startu: ') + T.fixed.toFixed(1) + ' px');
+  } else lines.push(TR('Śledzenie tarczy: ') + (S.settings.track ? 'start…' : TR('wyłączone')));
   ctx.save();
   ctx.font = '600 12px ui-monospace, Menlo, Consolas, monospace';
   const wMax = Math.max(...lines.map(l => ctx.measureText(l).width)) + 16;
@@ -5630,8 +5821,8 @@ requestAnimationFrame(loop);
 
 /* ---------------- Stage message (blocked view) ---------------- */
 function showStageMsg() { S.blockedShown = true; $('#stage-msg').hidden = false; }
-function hideStageMsg() { S.blockedShown = false; $('#stage-msg').hidden = true; $('#stage-msg-t').textContent = 'Coś zasłania tarczę albo telefon się poruszył.'; }
-$('#btn-newbg').addEventListener('click', () => { S.resetPending = true; hideStageMsg(); toast('Nowe tło zapisane.'); });
+function hideStageMsg() { S.blockedShown = false; $('#stage-msg').hidden = true; $('#stage-msg-t').textContent = TR('Coś zasłania tarczę albo telefon się poruszył.'); }
+$('#btn-newbg').addEventListener('click', () => { S.resetPending = true; hideStageMsg(); toast(TR('Nowe tło zapisane.')); });
 $('#btn-recal').addEventListener('click', () => { hideStageMsg(); showScreen('cal'); autoCalSoon(); });
 
 /* ---------------- Keypad ---------------- */
@@ -5641,7 +5832,7 @@ function buildPad(host, onPick) {
   const mods = document.createElement('div'); mods.className = 'mods';
   let mult = 1;
   const setMult = (m) => { mult = m; mods.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.m === m))); };
-  [['Pojedyncze', 1], ['Podwójne', 2], ['Potrójne', 3]].forEach(([t, m]) => {
+  [[TR('Pojedyncze'), 1], [TR('Podwójne'), 2], [TR('Potrójne'), 3]].forEach(([t, m]) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.m = m;
     b.setAttribute('aria-pressed', String(m === 1));
     b.addEventListener('click', () => setMult(m));
@@ -5654,7 +5845,7 @@ function buildPad(host, onPick) {
     nums.appendChild(b);
   }
   [['25', () => C.makeDart(25, 1)], ['BULL', () => C.makeDart(25, 2)], ['0', () => C.makeDart(0, 0)]].forEach(([t, f]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = t === '0' ? 'Pudło' : t;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t === '0' ? TR('Pudło') : t;
     if (t === '0') b.style.gridColumn = 'span 3';
     b.addEventListener('click', () => { setMult(1); onPick(f()); });
     nums.appendChild(b);
@@ -5665,14 +5856,14 @@ function buildPad(host, onPick) {
 function manualDart(d) {
   d = Object.assign({}, d, { auto: false });
   if (S.game.winner != null) return;
-  if (!C.turnOpen(S.game)) { toast('Tura jest pełna. Stuknij Dalej.'); return; }
+  if (!C.turnOpen(S.game)) { toast(TR('Tura jest pełna. Stuknij Dalej.')); return; }
   if (S.det && S.proc && S.frameData && S.det.turnRef && S.settings.collect) {
     const P = S.proc, k = Math.min(1, 640 / Math.max(P.pw, P.ph));
     d.debug = { kind: 'missed', x0: 0, y0: 0, w: P.pw, h: P.ph, k, ref: Uint8ClampedArray.from(S.det.turnRef), cur: Uint8ClampedArray.from(S.frameData), noise: S.det.noise, shift: S.det.diag.shift || [0, 0], dartsInTurn: S.det.dartsInTurn };
     d.proc0 = procSnap(); d.cal0 = S.cal;
   }
   const v = C.addDart(S.game, d);
-  speak(C.sayDart(d) + turnSay(v, S.game.cur.darts.length));
+  speak(sayDart(d) + turnSay(v, S.game.cur.darts.length));
   if (S.det) S.rebasePending = true;
   afterChange();
 }
@@ -5690,17 +5881,17 @@ function openFix(i, rem) {
   const d = i >= 0 ? fixDart() : null;
   fix.dart = d ? Object.assign({}, d) : null;
   fix.tip = d && d.tip ? d.tip.slice() : null;
-  $('#fix-title').textContent = d ? 'Rzut ' + (i + 1) + ': ' + d.label : 'Dodaj rzut';
+  $('#fix-title').textContent = d ? TR('Rzut ') + (i + 1) + ': ' + d.label : TR('Dodaj rzut');
   $('#fix-val').textContent = d ? d.label : '–';
   const hasSnap = !!(d && d.snap && (d.snap.canvas || d.snap.wide) && fixCal());
   fix.wide = !!(d && d.snap && !d.snap.canvas);
   fix.zoom = fix.wide ? 1 : 3; fix.vx = fix.vy = 0;   // close-up opens magnified ×3 around the tip (Piotr, 2026-10-28)
   $('#fix-photo').hidden = !hasSnap;
-  $('#fix-pad-hint').textContent = hasSnap || d ? 'Albo wybierz pole z klawiatury:' : 'Wybierz pole:';
+  $('#fix-pad-hint').textContent = hasSnap || d ? TR('Albo wybierz pole z klawiatury:') : TR('Wybierz pole:');
   $('#fix-wide').hidden = !(d && d.snap && d.snap.canvas && d.snap.wide);
   $('#fix-actions').hidden = !d;
   $('#fix-cam').hidden = !(d && !fixFar() && d.c2 && (fix.rem || camOn()));
-  $('#fix-cam').textContent = fix.rem ? 'Zdjęcie z tego telefonu' : 'Zdjęcie z drugiej kamery';
+  $('#fix-cam').textContent = fix.rem ? TR('Zdjęcie z tego telefonu') : TR('Zdjęcie z drugiej kamery');
   if (hasSnap) { if (fix.zoom > 1) fixCenter(fixSnap(d), d); drawFix(); }
   buildPad($('#fix-pad'), (nd) => {
     if (fixFar()) { tbOrder(fix.i >= 0 ? { t: 'set', rid: d.rid, num: nd.num, mult: nd.mult } : { t: 'add', at: rem.at, num: nd.num, mult: nd.mult }); return; }
@@ -5711,7 +5902,7 @@ function openFix(i, rem) {
 }
 function fixField(i, nd) {   // another field from the keypad
   C.setDart(S.game, i, Object.assign({}, nd, keepMeta(S.game.cur.darts[i]), { auto: false, tip: null }));
-  speak(C.sayDart(nd));
+  speak(sayDart(nd));
 }
 // The part of the picture on show: the whole of it, or a magnified window (fix.vx/vy = its corner).
 function fixView(sn) {
@@ -5750,16 +5941,16 @@ function brightenDark(ctx, w, h, level) {
 // The picture on show: the close-up around the detected tip, or the whole board.
 function fixSnap(d) { return d && d.snap ? (fix.wide && d.snap.wide ? d.snap.wide : (d.snap.canvas ? d.snap : d.snap.wide)) : null; }
 function fixToolLabels() {
-  $('#fix-boost').textContent = 'Jasność ' + fix.boost;
-  $('#fix-zoom').textContent = 'Lupa ×' + fix.zoom;
-  $('#fix-grid').textContent = 'Siatka ' + (fix.grid ? 'wł.' : 'wył.');
+  $('#fix-boost').textContent = TR('Jasność ') + fix.boost;
+  $('#fix-zoom').textContent = TR('Lupa ×') + fix.zoom;
+  $('#fix-grid').textContent = TR('Siatka ') + (fix.grid ? TR('wł.') : TR('wył.'));
 }
 function drawFix() {
   const d = fixDart(), sn = fixSnap(d); if (!sn) return;
   const cv = $('#fix-cv'), ctx = cv.getContext('2d'), mp = fixMap(sn), vw = fixView(sn);
   if (cv.width !== sn.cw || cv.height !== sn.ch) { cv.width = sn.cw; cv.height = sn.ch; }
   $('#fix-wrap').style.aspectRatio = sn.cw + ' / ' + sn.ch;
-  $('#fix-wide').textContent = fix.wide ? 'Pokaż zbliżenie' : 'Pokaż całą tarczę';
+  $('#fix-wide').textContent = fix.wide ? TR('Pokaż zbliżenie') : TR('Pokaż całą tarczę');
   fixToolLabels();
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(sn.canvas, vw.x, vw.y, vw.w, vw.h, 0, 0, sn.cw, sn.ch);
@@ -5784,7 +5975,7 @@ $('#fix-zoom').addEventListener('click', () => {
 });
 $('#fix-grid').addEventListener('click', () => { fix.grid = !fix.grid; drawFix(); });
 $('#fix-wide').addEventListener('click', () => {
-  if (fix.rem && !fix.wide && !fix.rem.d.snap.wide.canvas) { if (fix.rem.cam) camAskPic(fix.rem.d, true); else tbAskPic(fix.rem.d.rid, true); $('#fix-wide').textContent = 'Wczytuję całą tarczę…'; return; }
+  if (fix.rem && !fix.wide && !fix.rem.d.snap.wide.canvas) { if (fix.rem.cam) camAskPic(fix.rem.d, true); else tbAskPic(fix.rem.d.rid, true); $('#fix-wide').textContent = TR('Wczytuję całą tarczę…'); return; }
   fix.wide = !fix.wide; fix.zoom = fix.wide ? 1 : 3;
   const d = fixDart(), sn = fixSnap(d);
   if (sn && fix.zoom > 1) fixCenter(sn, d);
@@ -5822,7 +6013,7 @@ $('#fix-save').addEventListener('click', () => {
     if (i >= 0 && S.cal && fix.tip) {
       const b = C.applyH(fix.rem.cal.Hi, fix.tip[0], fix.tip[1]);
       fixSpot(i, C.applyH(S.cal.H, b[0], b[1]), Object.assign({}, S.game.cur.darts[i], C.scoreAt(b[0], b[1])), true);
-    } else toast('Tej lotki nie ma już w turze.');
+    } else toast(TR('Tej lotki nie ma już w turze.'));
     fix.rem = null; closeSheet('#sh-fix'); afterChange(); return;
   }
   fixSpot(fix.i, fix.tip, fix.dart);
@@ -5865,11 +6056,11 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.25d';
-$('#menu-title').innerHTML = 'Menu <span class="ver">wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '') + '</span>';
+const APP_VERSION = '2026.12.25e';
+$('#menu-title').innerHTML = 'Menu <span class="ver">' + TR('wersja ') + APP_VERSION + (FRIENDS ? TR(' (znajomi)') : '') + '</span>';
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
-  $('#ds-hint').textContent = 'Domyślnie wyłączone. Chcesz pomóc w nauce AI? Włącz, a źle policzone rzuty poprawiaj stuknięciem w grot. Po około 300 rzutach wyeksportuj plik (ZIP) i wyślij go autorowi aplikacji. Zdjęcia zostają w telefonie, dopóki sam ich nie wyślesz.';
+  $('#ds-hint').textContent = TR('Domyślnie wyłączone. Chcesz pomóc w nauce AI? Włącz, a źle policzone rzuty poprawiaj stuknięciem w grot. Po około 300 rzutach wyeksportuj plik (ZIP) i wyślij go autorowi aplikacji. Zdjęcia zostają w telefonie, dopóki sam ich nie wyślesz.');
 }
 const DS = {
   p: null,
@@ -5905,7 +6096,7 @@ DS.all().then(a => { const t = a.filter(r => r.kind !== 'cal'); S.dsCount = t.le
    browser, phone or address goes through a ZIP: dane.json (voice, tempo, finished games, heat map) and nagrania/*.mp3.
    Loading only adds what is missing: games, settings and calibration of this page stay. The API key is never in the file. */
 async function packSave(say) {
-  say('Pakuję…');
+  say(TR('Pakuję…'));
   try {
     const files = [], rec = [], c = elCfg();
     if ('caches' in window) {
@@ -5917,23 +6108,23 @@ async function packSave(say) {
       }
     }
     const history = loadHistory(), heat = heatAll().filter(e => e.d.length);
-    if (!rec.length && !history.length && !heat.length) { say('W tej przeglądarce nie ma tu żadnych nagrań ani statystyk.'); return; }
+    if (!rec.length && !history.length && !heat.length) { say(TR('W tej przeglądarce nie ma tu żadnych nagrań ani statystyk.')); return; }
     const dane = { oko: 'nagrania', app: APP_VERSION, el: { voice: c.voice, vname: c.vname, model: c.model }, voices: store.get('elvoices', []), rate: S.settings.rate || 1.05, rec, history, heat };
     files.unshift({ name: 'dane.json', data: new TextEncoder().encode(JSON.stringify(dane)) });
     const zip = makeZip(files), name = 'oko-tarczy-nagrania-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.zip';
     download(zip, name);
-    say('Zapisany plik ' + name + ' (' + mb(zip.size) + ', w folderze Pobrane): nagrań ' + rec.length + ', skończonych gier ' + history.length + '.');
-  } catch (e) { say('Nie udało się zapisać pliku (' + ((e && e.message) || e) + ').'); }
+    say(TR('Zapisany plik ') + name + ' (' + mb(zip.size) + TR(', w folderze Pobrane): nagrań ') + rec.length + TR(', skończonych gier ') + history.length + '.');
+  } catch (e) { say(TR('Nie udało się zapisać pliku (') + ((e && e.message) || e) + ').'); }
 }
 // Reads back a ZIP written by makeZip (stored, no compression).
 function readZip(u8) {
   const v = new DataView(u8.buffer, u8.byteOffset, u8.length), dec = new TextDecoder(), out = new Map();
   let e = u8.length - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
-  if (e < 0) throw new Error('to nie jest cały plik ZIP');
+  if (e < 0) throw new Error(TR('to nie jest cały plik ZIP'));
   let p = v.getUint32(e + 16, true);
   for (let i = v.getUint16(e + 10, true); i > 0; i--) {
-    if (v.getUint32(p, true) !== 0x02014b50 || v.getUint16(p + 10, true) !== 0) throw new Error('inny rodzaj pliku ZIP');
+    if (v.getUint32(p, true) !== 0x02014b50 || v.getUint16(p + 10, true) !== 0) throw new Error(TR('inny rodzaj pliku ZIP'));
     const n = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
     const from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
     out.set(dec.decode(u8.subarray(p + 46, p + 46 + nl)), u8.subarray(from, from + n));
@@ -5942,10 +6133,10 @@ function readZip(u8) {
   return out;
 }
 async function packLoad(file, say) {
-  say('Wczytuję…');
+  say(TR('Wczytuję…'));
   try {
     const z = readZip(new Uint8Array(await file.arrayBuffer())), j = z.get('dane.json'), d = j ? JSON.parse(new TextDecoder().decode(j)) : null;
-    if (!d || d.oko !== 'nagrania') throw new Error('to nie jest plik z nagraniami z Oka Tarczy');
+    if (!d || d.oko !== 'nagrania') throw new Error(TR('to nie jest plik z nagraniami z Oka Tarczy'));
     const list = (a) => Array.isArray(a) ? a : [], c = elCfg(), box = await caches.open(EL_CACHE);
     const have = new Set((await box.keys()).map(q => q.url)), mine = poolHas(c) || Array.from((await elIndex()).keys()).some(k => k.startsWith(elKey(c, '')));
     let added = 0;
@@ -5963,8 +6154,8 @@ async function packLoad(file, say) {
         elSave({ on: true, voice: el.voice, vname: el.vname || '', model: el.model });
         if (!store.get('elvoices', []).length) store.set('elvoices', list(d.voices));
         S.settings.rate = rate; saveSettings();
-        note = ' Ustawiony głos ' + (el.vname || 'z pliku') + ', tempo ' + rate.toFixed(2) + ', takie jak w nagraniach.';
-      } else note = ' Nagrania z pliku są dla głosu ' + (el.vname || el.voice) + '; zagrają po jego wybraniu.';
+        note = TR(' Ustawiony głos ') + (el.vname || TR('z pliku')) + TR(', tempo ') + rate.toFixed(2) + TR(', takie jak w nagraniach.');
+      } else note = TR(' Nagrania z pliku są dla głosu ') + (el.vname || el.voice) + TR('; zagrają po jego wybraniu.');
     }
     const hist = loadHistory(), ids = new Set(hist.map(r => r.id)), games = list(d.history).filter(r => r && r.id && !ids.has(r.id));
     if (games.length) store.set('history', hist.concat(games).sort((a, b) => a.t - b.t).slice(-1000));
@@ -5972,8 +6163,8 @@ async function packLoad(file, say) {
     if (heat.length) heatStore(heatLoad().concat(heat).sort((a, b) => (a.t || 0) - (b.t || 0)));
     logNote('!! z pliku: nagrań ' + added + ', gier ' + games.length + ', gier na mapie ' + heat.length);
     elForm();
-    say('Wczytane: nowych nagrań ' + added + ' (z ' + list(d.rec).length + '), skończonych gier ' + games.length + '.' + note);
-  } catch (e) { say('Nie udało się wczytać pliku (' + ((e && e.message) || e) + ').'); }
+    say(TR('Wczytane: nowych nagrań ') + added + TR(' (z ') + list(d.rec).length + TR('), skończonych gier ') + games.length + '.' + note);
+  } catch (e) { say(TR('Nie udało się wczytać pliku (') + ((e && e.message) || e) + ').'); }
 }
 /* ---------------- The player's data on the account (2026.12.24a) ----------------
    Finished games, the heat map, preferences and the last game are kept on the account too, so they are the same in every
@@ -6030,7 +6221,7 @@ async function accSync() {
       const r = await fetch('/api/dane', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ od: st.n, czysc: wipe ? ['gra/', 'mapa/'] : [], wpisy }), cache: 'no-store', credentials: 'same-origin' });
       if (r.status === 404 || r.status === 405) { ACC.on = false; accInfo(); return; }   // this page has no accounts
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.tekst || 'błąd ' + r.status);
+      if (!r.ok) throw new Error(TR(d.tekst) || TR('błąd ') + r.status);
       accTake(d, { wipe, del, sent });
       if (!cut) ACC.seen = seen;
       more = cut || d.wiecej;
@@ -6076,20 +6267,21 @@ function accTake(d, mine) {
   if ((games.size || maps.size) && !$('#sh-stats').hidden) openStats();
 }
 function accInfo() {
+  if (!$('#acc-group')) return;   // the guard has closed the page
   $('#acc-group').hidden = !ACC.on;
   const z = (n) => String(n).padStart(2, '0'), t = new Date(ACC.at);
-  $('#acc-info').textContent = S.settings.acc === false ? 'Wyłączone: dane zostają tylko w tej przeglądarce.'
-    : (ACC.at ? 'Zapisane na koncie o ' + z(t.getHours()) + ':' + z(t.getMinutes()) + ', skończone gry: ' + loadHistory().length + '.' : 'Jeszcze niezapisane.') + (ACC.err ? ' Ostatnia próba nie wyszła (' + ACC.err + '), następna za chwilę.' : '');
+  $('#acc-info').textContent = S.settings.acc === false ? TR('Wyłączone: dane zostają tylko w tej przeglądarce.')
+    : (ACC.at ? TR('Zapisane na koncie o ') + z(t.getHours()) + ':' + z(t.getMinutes()) + TR(', skończone gry: ') + loadHistory().length + '.' : TR('Jeszcze niezapisane.')) + (ACC.err ? TR(' Ostatnia próba nie wyszła (') + ACC.err + TR('), następna za chwilę.') : '');
 }
 
 /* ---------------- ElevenLabs voices from the server (2026.12.24a) ----------------
    The owner's API key lives only on the server; it records each piece once and every account plays the same recording.
    Here: the list of voices, missing pieces on demand (poolTake) and the rest downloaded in the background (poolFill). */
 const POOL = { list: [], admin: false, tempo: '1.05', key: false, plan: null, filling: false };
-const poolHas = (c) => POOL.list.some(v => v.g === c.voice && v.m === c.model && v.ile > 0);
+const poolHas = (c) => LANG === 'pl' && POOL.list.some(v => v.g === c.voice && v.m === c.model && v.ile > 0);
 async function poolAsk(path, body) {
   const r = await fetch('/api/nagrania' + path, Object.assign({ cache: 'no-store', credentials: 'same-origin' }, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}));
-  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.tekst || 'błąd ' + r.status); }
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(TR(d.tekst) || TR('błąd ') + r.status); }
   return r;
 }
 const poolSet = (d) => { POOL.list = d.glosy || []; POOL.admin = !!d.admin; POOL.tempo = d.tempo || POOL.tempo; if (d.admin) { POOL.key = !!d.klucz; POOL.plan = d.plan || null; } };
@@ -6129,12 +6321,12 @@ function lekShow(msg) {
     const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.className = 'lek'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(!!on));
     b.append(name, s); s.textContent = small; b.addEventListener('click', pick); host.appendChild(b);
   };
-  const choose = (o) => { elSave(o); S.settings.voice = true; saveSettings(); syncVoice(); lekShow('Włączam…'); };
-  add(!c.on || !c.voice, 'Lektor telefonu', 'Działa zawsze, także bez internetu', () => { choose({ on: false }); elStop(); lekShow('Mówi lektor telefonu.'); sysSpeak(sayNums('Potrójne 20. 180!')); });
+  const choose = (o) => { elSave(o); S.settings.voice = true; saveSettings(); syncVoice(); lekShow(TR('Włączam…')); };
+  add(!c.on || !c.voice, TR('Lektor telefonu'), TR('Działa zawsze, także bez internetu'), () => { choose({ on: false }); elStop(); lekShow(TR('Mówi lektor telefonu.')); sysSpeak(sayNums(TR('Potrójne 20. 180!'))); });
   const voice = (g, m, name, small) => add(c.on && c.voice === g && c.model === m, name, small, () => { choose({ on: true, voice: g, model: m, vname: name }); elListen(lekShow); poolFill(); });
-  POOL.list.filter(v => v.ile > 0).forEach(v => voice(v.g, v.m, v.nazwa, 'ElevenLabs' + (POOL.list.some(x => x.g === v.g && x.m !== v.m) ? (/flash/.test(v.m) ? ', szybki' : ', najlepsza jakość') : '') + (v.jawny ? '' : ' · tylko Ty go widzisz')));
-  if (own) voice(c.voice, c.model, c.vname || 'Głos ElevenLabs', c.key ? 'ElevenLabs, Twój własny klucz' : 'ElevenLabs, tylko nagrania zapamiętane w telefonie');
-  $('#lek-info').textContent = msg || (POOL.list.some(v => v.ile > 0) ? 'Stuknij, żeby wybrać i posłuchać.' : '');
+  if (LANG === 'pl') POOL.list.filter(v => v.ile > 0).forEach(v => voice(v.g, v.m, v.nazwa, 'ElevenLabs' + (POOL.list.some(x => x.g === v.g && x.m !== v.m) ? (/flash/.test(v.m) ? TR(', szybki') : TR(', najlepsza jakość')) : '') + (v.jawny ? '' : TR(' · tylko Ty go widzisz'))));
+  if (own) voice(c.voice, c.model, c.vname || TR('Głos ElevenLabs'), c.key ? TR('ElevenLabs, Twój własny klucz') : TR('ElevenLabs, tylko nagrania zapamiętane w telefonie'));
+  $('#lek-info').textContent = msg || (POOL.list.some(v => v.ile > 0) ? TR('Stuknij, żeby wybrać i posłuchać.') : '');
 }
 async function openLek() {
   lekShow(); openSheet('#sh-lek');
@@ -6149,7 +6341,7 @@ const plPick = () => ({ g: $('#pl-voice').value, m: $('#pl-model').value });
 const plRow = () => { const x = plPick(); return POOL.list.find(v => v.g === x.g && v.m === x.m); };
 const plName = () => { const x = plPick(), v = PL.voices.find(o => o.g === x.g) || plRow(); return v ? v.nazwa : ''; };
 function plShow(msg) {
-  $('#pl-group').hidden = !POOL.admin;
+  $('#pl-group').hidden = LANG !== 'pl' || !POOL.admin;
   if (!POOL.admin) return;
   const sel = $('#pl-voice'), keep = sel.value, all = new Map(PL.voices.concat(POOL.list).map(v => [v.g, v.nazwa]));
   sel.innerHTML = '';
@@ -6157,8 +6349,8 @@ function plShow(msg) {
   if (all.has(keep)) sel.value = keep; else if (POOL.list[0]) { sel.value = POOL.list[0].g; $('#pl-model').value = POOL.list[0].m; }
   const row = plRow(), p = POOL.plan;
   $('#pl-share').checked = !!(row && row.jawny); $('#pl-share').disabled = !row;
-  $('#pl-rec').textContent = PL.run ? 'Zatrzymaj nagrywanie' : PL.ask && PL.ask === JSON.stringify(plPick()) ? 'Tak, nagraj' : 'Nagraj typowe zdania';
-  $('#pl-info').textContent = (msg ? msg + ' ' : '') + (!POOL.key ? 'Na serwerze nie ma jeszcze klucza.' : 'Klucz jest na serwerze.' + (p ? ' Plan ElevenLabs: ' + p.plan + (p.platny ? '' : ' (darmowy, więc serwer nic nie nagra)') + ', wykorzystane ' + p.uzyte + ' z ' + p.limit + ' kredytów.' : '')) + (row ? ' Nagrane zdania tego głosu: ' + row.ile + '.' : '');
+  $('#pl-rec').textContent = PL.run ? 'Zatrzymaj nagrywanie' : PL.ask && PL.ask === JSON.stringify(plPick()) ? 'Tak, nagraj' : TR('Nagraj typowe zdania');
+  $('#pl-info').textContent = (msg ? msg + ' ' : '') + (!POOL.key ? 'Na serwerze nie ma jeszcze klucza.' : 'Klucz jest na serwerze.' + (p ? ' Plan ElevenLabs: ' + p.plan + (p.platny ? '' : ' (darmowy, więc serwer nic nie nagra)') + ', wykorzystane ' + p.uzyte + TR(' z ') + p.limit + TR(' kredytów.') : '')) + (row ? ' Nagrane zdania tego głosu: ' + row.ile + '.' : '');
 }
 async function plDo(f) { try { await f(); } catch (e) { plShow('Nie wyszło (' + ((e && e.message) || e) + ').'); } }
 const plVoices = async () => { const d = await (await poolAsk('/glosy')).json(); PL.voices = d.glosy; POOL.plan = d.plan; };
@@ -6182,7 +6374,7 @@ async function plRecord() {
     poolSet(await (await poolAsk('/glos', Object.assign({ nazwa: plName(), jawny: !!(old && old.jawny) }, x))).json());
     for (let i = 0; i < miss.length; i += 15) {
       if (!PL.run) { msg = 'Zatrzymane. Można dokończyć później, nagrane zdania zostają.'; break; }
-      plShow('Nagrywam ' + i + ' z ' + miss.length + '… Nie zamykaj strony.');
+      plShow('Nagrywam ' + i + TR(' z ') + miss.length + '… Nie zamykaj strony.');
       const d = await (await poolAsk('/nagraj', Object.assign({ t: miss.slice(i, i + 15) }, x))).json();
       if (d.plan) POOL.plan = d.plan;
       if (d.blad) throw new Error(d.blad);
@@ -6199,7 +6391,7 @@ if (ACC.on) {
 if (location.origin === OLD_ORIGIN) {
   const home = NEW_HOME + (FRIENDS ? 'znajomi' : ''), say = (t) => { $('#home-move-t').textContent = t; };
   $('#home-move').hidden = false;
-  $('#home-move-t').innerHTML = 'Otwieraj <a href="' + home + '">' + home.replace('https://', '') + '</a>, bo ten niedługo zniknie. Nagrania lektora i statystyki przeniesie plik: zapisz go tutaj, a na nowej stronie wczytaj w Ustawieniach, „Zaawansowane”, część „Własny klucz ElevenLabs”.';
+  $('#home-move-t').innerHTML = TR('Otwieraj <a href="') + home + '">' + home.replace('https://', '') + TR('</a>, bo ten niedługo zniknie. Nagrania lektora i statystyki przeniesie plik: zapisz go tutaj, a na nowej stronie wczytaj w Ustawieniach, „Zaawansowane”, część „Własny klucz ElevenLabs”.');
   $('#home-move-go').addEventListener('click', () => packSave(say));
 }
 
@@ -6299,7 +6491,7 @@ async function saveSample(rec, D) {
   await DS.put(rec);
   S.dsCount++; S.dsUnsent++; syncAiPill();
   setTimeout(() => ghSync(false), 3000);
-  if (S.dsCount % 100 === 0) toast('Zebrano ' + rzut(S.dsCount) + ' do nauki AI.', 3500);
+  if (S.dsCount % 100 === 0) toast(TR('Zebrano ') + rzut(S.dsCount) + TR(' do nauki AI.'), 3500);
   if (!persistAsked) { persistAsked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
 }
 // Drop heavy pictures of older turns (only the last turn can still be corrected after Cofnij).
@@ -6310,12 +6502,12 @@ function trimMemory() {
 function syncAiPill() {
   const el = $('#hud-ai');
   el.hidden = !(S.settings.collect && S.dsCount > 0);
-  el.textContent = 'Nauka AI · ' + S.dsCount;
-  el.title = 'Zebrane rzuty do nauki AI';
+  el.textContent = TR('Nauka AI · ') + S.dsCount;
+  el.title = TR('Zebrane rzuty do nauki AI');
 }
-const plural = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
+const plural = (n, a, b, c) => LANG === 'en' ? TR(n === 1 ? a : c) : n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
 const rzut = (n) => n + ' ' + plural(n, 'rzut', 'rzuty', 'rzutów');
-const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace('.', ',') + ' MB';
+const mb = (n) => dec((n / 1048576).toFixed(n < 10485760 ? 1 : 0)) + ' MB';
 async function refreshDsInfo() {
   try {
     const recs = await DS.all(), all = recs.filter(r => r.kind !== 'cal'), cals = recs.length - all.length;
@@ -6323,8 +6515,8 @@ async function refreshDsInfo() {
     const bytes = recs.reduce((a, r) => a + (r.bytes || 0), 0);
     const tap = all.filter(r => r.label && r.label.source === 'tap').length;
     $('#ds-n').textContent = rzut(all.length);
-    $('#ds-detail').textContent = recs.length ? '(' + mb(bytes) + ', poprawionych stuknięciem: ' + tap + (cals ? ', zdjęć z kalibracji: ' + cals : '') + ')' : '';
-  } catch (e) { $('#ds-n').textContent = '–'; $('#ds-detail').textContent = '(pamięć niedostępna)'; }
+    $('#ds-detail').textContent = recs.length ? '(' + mb(bytes) + TR(', poprawionych stuknięciem: ') + tap + (cals ? TR(', zdjęć z kalibracji: ') + cals : '') + ')' : '';
+  } catch (e) { $('#ds-n').textContent = '–'; $('#ds-detail').textContent = TR('(pamięć niedostępna)'); }
 }
 
 /* Minimal ZIP writer (stored, no compression: the pictures are JPEG already). */
@@ -6412,12 +6604,12 @@ async function packDataset(recs, cals, part, withLog) {
 const stamp = (d) => { const pad = (n) => String(n).padStart(2, '0'); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()); };
 async function exportDataset() {
   const btn = $('#ds-export'), old = btn.textContent;
-  btn.disabled = true; btn.textContent = 'Pakuję…';
+  btn.disabled = true; btn.textContent = TR('Pakuję…');
   try {
     await dsChain;
     const every = await DS.all();
     const recs = every.filter(r => r.kind !== 'cal'), cals = every.filter(r => r.kind === 'cal');
-    if (!every.length) { toast('Nie ma jeszcze zebranych rzutów.'); return; }
+    if (!every.length) { toast(TR('Nie ma jeszcze zebranych rzutów.')); return; }
     recs.sort((a, b) => a.ts - b.ts); cals.sort((a, b) => a.ts - b.ts);
     // parts of about 25 MB: a chat upload takes at most 30 MB
     const parts = await packDataset(recs, cals, 25 * 1024 * 1024, true);
@@ -6428,9 +6620,9 @@ async function exportDataset() {
     }
     const total = parts.reduce((a, q) => a + q.blob.size, 0);
     toast(parts.length > 1
-      ? 'Zapisano ' + rzut(recs.length) + ' w Pobranych w ' + parts.length + ' plikach (razem ' + mb(total) + '). Wyślij wszystkie w rozmowie.'
-      : 'Zapisano ' + rzut(recs.length) + ' w Pobranych (' + mb(total) + '). Wyślij ten plik w rozmowie.', 6000);
-  } catch (e) { toast('Nie udało się wyeksportować danych.'); }
+      ? TR('Zapisano ') + rzut(recs.length) + TR(' w Pobranych w ') + parts.length + TR(' plikach (razem ') + mb(total) + TR('). Wyślij wszystkie w rozmowie.')
+      : TR('Zapisano ') + rzut(recs.length) + TR(' w Pobranych (') + mb(total) + TR('). Wyślij ten plik w rozmowie.'), 6000);
+  } catch (e) { toast(TR('Nie udało się wyeksportować danych.')); }
   finally { btn.disabled = false; btn.textContent = old; }
 }
 
@@ -6447,14 +6639,14 @@ function ghWifi() { const c = navigator.connection; return !c || !c.type || c.ty
 function ghInfo() {
   const el = $('#gh-info'); if (!el) return;
   const c = ghCfg();
-  el.textContent = !c.token ? 'Wpisz token, potem „Sprawdź połączenie”.' : GH.busy ? 'Wysyłam…' : GH.err ? 'Błąd: ' + GH.err : GH.msg || (c.on ? 'Włączone.' : 'Wyłączone.');
+  el.textContent = !c.token ? TR('Wpisz token, potem „Sprawdź połączenie”.') : GH.busy ? TR('Wysyłam…') : GH.err ? TR('Błąd: ') + GH.err : GH.msg || (c.on ? TR('Włączone.') : TR('Wyłączone.'));
 }
 async function ghApi(c, path, opt) {
   const r = await fetch('https://api.github.com/repos/' + c.repo + path, Object.assign({}, opt, {
     headers: { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } }));
   if (!r.ok) {
     let t = ''; try { t = (await r.json()).message || ''; } catch (e) {}
-    throw new Error(r.status === 401 ? 'zły albo wygasły token' : r.status === 404 ? 'brak repozytorium albo token go nie widzi' : r.status === 403 ? 'token nie ma prawa zapisu (Contents: Read and write)' : r.status + ' ' + t);
+    throw new Error(r.status === 401 ? TR('zły albo wygasły token') : r.status === 404 ? TR('brak repozytorium albo token go nie widzi') : r.status === 403 ? TR('token nie ma prawa zapisu (Contents: Read and write)') : r.status + ' ' + t);
   }
   return r.json();
 }
@@ -6464,7 +6656,7 @@ async function ghTest() {
   if (!c.token) { ghInfo(); return; }
   try {
     const r = await ghApi(c, '', { method: 'GET' });
-    GH.msg = 'Połączono z ' + r.full_name + (r.private ? ' (prywatne)' : ' (UWAGA: publiczne!)') + (r.permissions && r.permissions.push === false ? ', ale bez prawa zapisu' : '') + '.';
+    GH.msg = TR('Połączono z ') + r.full_name + (r.private ? TR(' (prywatne)') : TR(' (UWAGA: publiczne!)')) + (r.permissions && r.permissions.push === false ? TR(', ale bez prawa zapisu') : '') + '.';
   } catch (e) { GH.err = e.message; }
   ghInfo();
 }
@@ -6482,7 +6674,7 @@ async function ghSync(force) {
     const recs = every.filter(r => r.kind !== 'cal' && !r.up).sort((a, b) => a.ts - b.ts), cals = every.filter(r => r.kind === 'cal' && !r.up);
     S.dsUnsent = recs.length;
     if (!force && recs.length < GH_BATCH) return;
-    if (!recs.length && !cals.length) { GH.msg = 'Wszystko już wysłane (' + new Date().toLocaleTimeString('pl-PL') + ').'; return; }
+    if (!recs.length && !cals.length) { GH.msg = TR('Wszystko już wysłane (') + new Date().toLocaleTimeString(LOC) + ').'; return; }
     const take = recs.slice(0, GH_MAX); more = recs.length > take.length;
     const parts = await packDataset(take, cals, 15 * 1024 * 1024, true);
     const tag = Math.random().toString(36).slice(2, 6);
@@ -6493,11 +6685,11 @@ async function ghSync(force) {
     const now = Date.now();
     await (dsChain = dsChain.then(async () => { for (const r of take.concat(cals)) { const q = await DS.get(r.id); if (q && (q.relabeled || 0) === (r.relabeled || 0)) { q.up = now; await DS.put(q); } } }).catch(() => {}));
     GH.sent += take.length; S.dsUnsent = Math.max(0, S.dsUnsent - take.length); GH.failAt = 0;
-    GH.msg = 'Wysłano ' + rzut(take.length) + (cals.length ? ' i ' + cals.length + ' zdjęć z kalibracji' : '') + ' (' + new Date().toLocaleTimeString('pl-PL') + ').';
+    GH.msg = TR('Wysłano ') + rzut(take.length) + (cals.length ? TR(' i ') + cals.length + TR(' zdjęć z kalibracji') : '') + ' (' + new Date().toLocaleTimeString(LOC) + ').';
     if (force) toast(GH.msg, 3500);
   } catch (e) {
     GH.err = String(e && e.message || e).slice(0, 120); logNote('GitHub: ' + GH.err); GH.failAt = Date.now();
-    if (force) toast('Nie udało się wysłać: ' + GH.err, 5000);
+    if (force) toast(TR('Nie udało się wysłać: ') + GH.err, 5000);
   } finally {
     GH.busy = false; ghInfo();
     if (more && !GH.err) setTimeout(() => ghSync(force), 1500);
@@ -6513,9 +6705,9 @@ $('#ds-export').addEventListener('click', exportDataset);
 let clearArmed = 0;
 $('#ds-clear').addEventListener('click', async (e) => {
   const b = e.currentTarget;
-  if (Date.now() - clearArmed > 4000) { clearArmed = Date.now(); b.textContent = 'Na pewno usunąć?'; setTimeout(() => { b.textContent = 'Usuń dane'; }, 4000); return; }
-  clearArmed = 0; b.textContent = 'Usuń dane';
-  try { await DS.clear(); S.dsCount = 0; syncAiPill(); refreshDsInfo(); toast('Dane usunięte.'); } catch (err) { toast('Nie udało się usunąć danych.'); }
+  if (Date.now() - clearArmed > 4000) { clearArmed = Date.now(); b.textContent = TR('Na pewno usunąć?'); setTimeout(() => { b.textContent = TR('Usuń dane'); }, 4000); return; }
+  clearArmed = 0; b.textContent = TR('Usuń dane');
+  try { await DS.clear(); S.dsCount = 0; syncAiPill(); refreshDsInfo(); toast(TR('Dane usunięte.')); } catch (err) { toast(TR('Nie udało się usunąć danych.')); }
 });
 $('#opt-track').addEventListener('change', (e) => {
   S.settings.track = e.target.checked; saveSettings();
@@ -6531,21 +6723,21 @@ $('#opt-collect').addEventListener('change', (e) => { S.settings.collect = e.tar
 function camInfo() {
   const el = $('#cam-info'); if (!el) return;
   const st = S.track && S.track.getSettings ? S.track.getSettings() : null;
-  if (!st || !S.vw) { el.textContent = 'Kamera wyłączona.'; return; }
-  el.textContent = 'Obraz: ' + S.vw + '×' + S.vh + (st.frameRate ? ', kamera ' + Math.round(st.frameRate) + ' kl/s' : '') +
-    (S.fps && S.proc ? ', wykrywanie ' + S.fps.toFixed(1) + ' kl/s' : '') + (G.ok && S.settings.gpu !== false ? ', przez kartę graficzną' : G.failed ? ', karta graficzna nie działa (canvas)' : '') + '.';
+  if (!st || !S.vw) { el.textContent = TR('Kamera wyłączona.'); return; }
+  el.textContent = TR('Obraz: ') + S.vw + '×' + S.vh + (st.frameRate ? TR(', kamera ') + Math.round(st.frameRate) + TR(' kl/s') : '') +
+    (S.fps && S.proc ? TR(', wykrywanie ') + S.fps.toFixed(1) + TR(' kl/s') : '') + (G.ok && S.settings.gpu !== false ? TR(', przez kartę graficzną') : G.failed ? TR(', karta graficzna nie działa (canvas)') : '') + '.';
 }
 $('#opt-4k').addEventListener('change', (e) => { S.settings.cam4k = e.target.checked; saveSettings(); switchCamera(); });
 // Starts the camera again with the new settings (size, frame rate).
 async function switchCamera() {
   if (!S.stream || S.manual) { camInfo(); return; }
-  $('#cam-info').textContent = 'Przełączam kamerę…';
+  $('#cam-info').textContent = TR('Przełączam kamerę…');
   S.stream.getTracks().forEach(t => t.stop());
   S.fps = 0;
   const ok = await startCamera();   // a new size fires the video 'resize' handler: points scaled, board found again
   camInfo();
   if (ok && S.settings.lock) applyLocks(true);
-  if (ok && S.settings.cam4k && Math.max(S.vw, S.vh) < 3000) toast('Ten telefon nie daje 4K w przeglądarce (' + S.vw + '×' + S.vh + ').', 4000);
+  if (ok && S.settings.cam4k && Math.max(S.vw, S.vh) < 3000) toast(TR('Ten telefon nie daje 4K w przeglądarce (') + S.vw + '×' + S.vh + ').', 4000);
 }
 
 /* ---------------- Buttons ---------------- */
@@ -6577,9 +6769,9 @@ function gameUndo() {
   afterChange(); setStatus(S.manual ? 'manual' : (C.turnOpen(S.game) ? 'ready' : 'pull'));
   return true;
 }
-$('#btn-undo').addEventListener('click', () => { if (!gameUndo()) toast('Nie ma czego cofnąć.'); });
+$('#btn-undo').addEventListener('click', () => { if (!gameUndo()) toast(TR('Nie ma czego cofnąć.')); });
 $('#btn-undo-win').addEventListener('click', () => $('#btn-undo').click());
-$('#btn-key').addEventListener('click', () => { if (C.turnOpen(S.game)) openFix(-1); else toast('Tura jest pełna. Stuknij Dalej.'); });
+$('#btn-key').addEventListener('click', () => { if (C.turnOpen(S.game)) openFix(-1); else toast(TR('Tura jest pełna. Stuknij Dalej.')); });
 function gameNext() {
   // A double tap (or a tap just after the camera saw the darts pulled) must not give the next player an empty turn (test 2026-11-07).
   if (!S.game.cur.darts.length && performance.now() - (S.nextAt || 0) < 1200) return false;
@@ -6597,20 +6789,20 @@ function gameLeg() {
   S.game.starter = starter;
   if (S.det) S.resetPending = true;
   afterChange(); setStatus(S.manual ? 'manual' : 'ready');
-  speak(S.game.players.length > 1 ? S.game.players[S.game.cur.p].name + ', zaczynasz' : 'Nowa gra');
+  speak(S.game.players.length > 1 ? nameOf(S.game.players[S.game.cur.p].name) + TR(', zaczynasz') : TR('Nowa gra'));
   return true;
 }
 $('#btn-newleg').addEventListener('click', gameLeg);
 const voiceBtn = $('#btn-voice');
 function syncVoice() { voiceBtn.setAttribute('aria-pressed', String(!!S.settings.voice)); }
-voiceBtn.addEventListener('click', () => { S.settings.voice = !S.settings.voice; store.set('settings', S.settings); syncVoice(); if (S.settings.voice) speak('Głos włączony'); });
+voiceBtn.addEventListener('click', () => { S.settings.voice = !S.settings.voice; store.set('settings', S.settings); syncVoice(); if (S.settings.voice) speak(TR('Głos włączony')); });
 syncVoice();
 // Camera panel: board filling the panel (default) or the whole picture.
 const viewBtn = $('#btn-view');
 function syncView() {
   const zoomed = S.settings.view !== 'full';
   viewBtn.setAttribute('aria-pressed', String(zoomed));
-  viewBtn.setAttribute('aria-label', zoomed ? 'Pokaż cały obraz' : 'Powiększ tarczę');
+  viewBtn.setAttribute('aria-label', zoomed ? TR('Pokaż cały obraz') : TR('Powiększ tarczę'));
   $('#view-ic').setAttribute('d', zoomed ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
 }
 viewBtn.addEventListener('click', () => { S.settings.view = S.settings.view === 'full' ? 'board' : 'full'; store.set('settings', S.settings); syncView(); });
@@ -6618,9 +6810,9 @@ syncView();
 
 // Menu
 $('#btn-menu').addEventListener('click', () => {
-  $('#sh-menu [data-act="cam"]').textContent = S.camHidden ? 'Pokaż obraz z kamery' : 'Ukryj obraz z kamery';
+  $('#sh-menu [data-act="cam"]').textContent = S.camHidden ? TR('Pokaż obraz z kamery') : TR('Ukryj obraz z kamery');
   $('#sh-menu [data-act="cam"]').hidden = S.manual;
-  $('#sh-menu [data-act="calib"]').textContent = S.manual ? 'Włącz kamerę' : 'Kalibracja kamery';
+  $('#sh-menu [data-act="calib"]').textContent = S.manual ? TR('Włącz kamerę') : TR('Kalibracja kamery');
   openSheet('#sh-menu');
 });
 $('#sh-menu').addEventListener('click', async (e) => {
@@ -6635,7 +6827,7 @@ $('#sh-menu').addEventListener('click', async (e) => {
   else if (act === 'settings') openSettings();
   else if (act === 'lektor') openLek();
   else if (act === 'cam') { S.camHidden = !S.camHidden; showScreen('game'); }
-  else if (act === 'full') { try { await document.documentElement.requestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock(screen.orientation.type).catch(() => {}); } catch (err) { toast('Pełny ekran niedostępny.'); } }
+  else if (act === 'full') { try { await document.documentElement.requestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock(screen.orientation.type).catch(() => {}); } catch (err) { toast(TR('Pełny ekran niedostępny.')); } }
   else if (act === 'intro') showScreen('intro');
   else if (act === 'board') openTb();
   else if (act === 'home') leaveToHome();
@@ -6670,8 +6862,8 @@ function renderNames(existing) {
   host.innerHTML = '';
   for (let i = 0; i < ng.n; i++) {
     const f = document.createElement('div'); f.className = 'field';
-    f.innerHTML = `<label for="pn${i}">Gracz ${i + 1}</label><input type="text" id="pn${i}" maxlength="18" autocomplete="off">`;
-    f.querySelector('input').value = cur[i] || 'Gracz ' + (i + 1);
+    f.innerHTML = `<label for="pn${i}">${TR('Gracz ')}${i + 1}</label><input type="text" id="pn${i}" maxlength="18" autocomplete="off">`;
+    f.querySelector('input').value = nameOf(cur[i] || 'Gracz ' + (i + 1));
     host.appendChild(f);
   }
 }
@@ -6684,7 +6876,7 @@ segPick('#seg-rounds-score', (v) => { ng.rScore = +v; });
 segPick('#seg-rounds-shanghai', (v) => { ng.rShanghai = +v; });
 $('#new-cancel').addEventListener('click', () => closeSheet('#sh-new'));
 $('#new-go').addEventListener('click', () => {
-  const names = $$('#names input').map((i, k) => i.value.trim() || 'Gracz ' + (k + 1));
+  const names = $$('#names input').map((i, k) => rawName(i.value.trim() || 'Gracz ' + (k + 1)));
   ng.bull = $('#opt-atc-bull').checked; ng.skip = $('#opt-atc-skip').checked;
   store.set('newgame', ng);
   const opts = ng.mode === 'atc' ? { ring: ng.ring, bull: ng.bull, skip: ng.ring === 'any' && ng.skip }
@@ -6696,7 +6888,7 @@ $('#new-go').addEventListener('click', () => {
   afterChange();
   if (S.mode === 'home') playFromHome();
   else setStatus(S.manual ? 'manual' : 'ready');
-  speak(names[0] + ', zaczynasz. ' + (ng.mode === 'x01' ? ng.start : MODE_LABEL[ng.mode] + (ng.mode === 'atc' || ng.mode === 'bob27' ? '. ' + turnPrompt().replace(/^[^,]*, (?=cel|podwójne)/, '') : '')));
+  speak(nameOf(names[0]) + TR(', zaczynasz. ') + (ng.mode === 'x01' ? ng.start : MODE_LABEL[ng.mode] + (ng.mode === 'atc' || ng.mode === 'bob27' ? '. ' + turnPrompt(true) : '')));
 });
 
 /* ---------------- Statistics sheet ---------------- */
@@ -6710,7 +6902,7 @@ function openStats() {
   const who = $('#stats-who');
   who.innerHTML = '';
   who.hidden = names.length < 2;
-  names.forEach(n => { const b = document.createElement('button'); b.dataset.v = n; b.textContent = n; who.appendChild(b); });
+  names.forEach(n => { const b = document.createElement('button'); b.dataset.v = n; b.textContent = nameOf(n); who.appendChild(b); });
   $('#stats-clear').hidden = !hist.length && !heatAll().some(e => e.d.length);
   syncSeg('#stats-who', statsWho);
   openSheet('#sh-stats');   // first, so the heat map knows its width
@@ -6719,62 +6911,62 @@ function openStats() {
 $('#stats-who').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; statsWho = b.dataset.v; syncSeg('#stats-who', statsWho); renderStats(loadHistory()); });
 $('#stats-close').addEventListener('click', () => closeSheet('#sh-stats'));
 $('#stats-clear').addEventListener('click', () => {
-  if (!confirm('Usunąć całą historię gier i statystyki' + (accAllowed() ? ', także z konta' : '') + '? Tego nie da się cofnąć.')) return;
+  if (!confirm(TR('Usunąć całą historię gier i statystyki') + (accAllowed() ? TR(', także z konta') : '') + TR('? Tego nie da się cofnąć.'))) return;
   store.set('history', []); store.set('heat', []); store.set('heatnow', null); heatLast = null; S.game.rec = null; saveGame(); store.set('sync', Object.assign(accState(), { wipe: Date.now(), del: [] })); accSoon(500); openStats();
 });
 const tile = (label, value) => `<div class="st-tile"><small>${label}</small><b>${value}</b></div>`;
-const dateOf = (t) => { const d = new Date(t), z = (n) => String(n).padStart(2, '0'); return z(d.getDate()) + '.' + z(d.getMonth() + 1) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); };
+const dateOf = (t) => { const d = new Date(t), z = (n) => String(n).padStart(2, '0'); return (LANG === 'en' ? d.toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) : z(d.getDate()) + '.' + z(d.getMonth() + 1)) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); };
 const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
 const max = (a, f) => a.length ? Math.max(...a.map(f)) : 0;
 function resultOf(r, o) {
-  const won = r.players.length > 1 ? (r.winner == null ? ' · remis' : o.won ? ' · wygrana' : '') : '';
-  if (r.mode === 'x01') return 'śr. ' + fmt1(o.avg) + (o.co ? ' · zamknięcie ' + o.co : ' · zostało ' + o.rem) + won;
-  if (r.mode === 'cricket') return 'MPR ' + o.mpr.toFixed(2).replace('.', ',') + won;
-  if (r.mode === 'atc') return (o.done ? lotek(o.darts) : 'doszedł do ' + (o.pos + 1)) + ' · ' + Math.round(o.rate * 100) + '%' + won;
-  return 'wynik ' + o.score + won;
+  const won = r.players.length > 1 ? (r.winner == null ? TR(' · remis') : o.won ? TR(' · wygrana') : '') : '';
+  if (r.mode === 'x01') return TR('śr. ') + fmt1(o.avg) + (o.co ? TR(' · zamknięcie ') + o.co : TR(' · zostało ') + o.rem) + won;
+  if (r.mode === 'cricket') return 'MPR ' + dec(o.mpr.toFixed(2)) + won;
+  if (r.mode === 'atc') return (o.done ? lotek(o.darts) : TR('doszedł do ') + (o.pos + 1)) + ' · ' + Math.round(o.rate * 100) + '%' + won;
+  return TR('wynik ') + o.score + won;
 }
 function renderStats(hist) {
   const body = $('#stats-body');
   const mine = hist.map(r => ({ r, o: r.players.find(o => o.name === statsWho) })).filter(x => x.o);
   const heat = '<div class="st-card" id="heat-card"></div>';
-  if (!mine.length) { body.innerHTML = heat + '<p class="hint">Tu pojawią się statystyki skończonych gier: średnie, najlepsze wyniki, ostatnie gry. Zagraj pierwszą grę do końca.</p>'; renderHeat(); return; }
+  if (!mine.length) { body.innerHTML = heat + TR('<p class="hint">Tu pojawią się statystyki skończonych gier: średnie, najlepsze wyniki, ostatnie gry. Zagraj pierwszą grę do końca.</p>'); renderHeat(); return; }
   const multi = (x) => x.r.players.length > 1;
-  const winsLine = (list) => { const m = list.filter(multi); return m.length ? tile('Wygrane z rywalem', m.filter(x => x.o.won).length + ' z ' + m.length) : ''; };
+  const winsLine = (list) => { const m = list.filter(multi); return m.length ? tile(TR('Wygrane z rywalem'), m.filter(x => x.o.won).length + TR(' z ') + m.length) : ''; };
   let html = '';
   const x01 = mine.filter(x => x.r.mode === 'x01');
   if (x01.length) {
     const darts = sum(x01, x => x.o.darts), pts = sum(x01, x => x.o.pts);
     const fin = x01.filter(x => x.o.co);
     const starts = Array.from(new Set(fin.map(x => x.r.start))).sort((a, b) => b - a);
-    const bestLeg = starts.map(st => st + ' w ' + Math.min(...fin.filter(x => x.r.start === st).map(x => x.o.darts))).join(', ');
+    const bestLeg = starts.map(st => st + TR(' w ') + Math.min(...fin.filter(x => x.r.start === st).map(x => x.o.darts))).join(', ');
     const last = x01.slice(-30), top = Math.max(1, ...last.map(x => x.o.avg));
     html += `<div class="st-card"><h4>X01 (501/301/701)</h4><div class="st-grid">`
-      + tile('Legi', x01.length) + winsLine(x01)
-      + tile('Średnia', darts ? fmt1(pts / darts * 3) : '–')
-      + tile('Najlepsza średnia', fmt1(max(x01, x => x.o.avg)))
-      + tile('Pierwsze 9 lotek', fmt1(sum(x01, x => x.o.f9) / x01.length))
-      + tile('Najwyższe zamknięcie', fin.length ? max(fin, x => x.o.co) : '–')
-      + tile('Najlepsza tura', max(x01, x => x.o.best))
+      + tile(TR('Legi'), x01.length) + winsLine(x01)
+      + tile(TR('Średnia'), darts ? fmt1(pts / darts * 3) : '–')
+      + tile(TR('Najlepsza średnia'), fmt1(max(x01, x => x.o.avg)))
+      + tile(TR('Pierwsze 9 lotek'), fmt1(sum(x01, x => x.o.f9) / x01.length))
+      + tile(TR('Najwyższe zamknięcie'), fin.length ? max(fin, x => x.o.co) : '–')
+      + tile(TR('Najlepsza tura'), max(x01, x => x.o.best))
       + tile('180', sum(x01, x => x.o.n180)) + tile('140+', sum(x01, x => x.o.n140)) + tile('100+', sum(x01, x => x.o.n100))
-      + `</div>` + (bestLeg ? `<p class="hint">Najkrótszy leg (lotki): ${bestLeg}</p>` : '')
-      + (last.length > 1 ? `<p class="hint">Średnia w ostatnich ${last.length} legach</p><div class="st-bars">${last.map(x => `<i style="height:${Math.max(3, x.o.avg / top * 100).toFixed(0)}%" title="${fmt1(x.o.avg)}"></i>`).join('')}</div>` : '')
+      + `</div>` + (bestLeg ? `<p class="hint">${TR('Najkrótszy leg (lotki): ')}${bestLeg}</p>` : '')
+      + (last.length > 1 ? `<p class="hint">${TR('Średnia w ostatnich {0} legach').replace('{0}', last.length)}</p><div class="st-bars">${last.map(x => `<i style="height:${Math.max(3, x.o.avg / top * 100).toFixed(0)}%" title="${fmt1(x.o.avg)}"></i>`).join('')}</div>` : '')
       + `</div>`;
   }
   const cr = mine.filter(x => x.r.mode === 'cricket');
   if (cr.length) {
     const d = sum(cr, x => x.o.darts);
-    html += `<div class="st-card"><h4>Cricket</h4><div class="st-grid">` + tile('Gry', cr.length) + winsLine(cr)
-      + tile('MPR (znaczniki na turę)', d ? (sum(cr, x => x.o.marks) / d * 3).toFixed(2).replace('.', ',') : '–') + tile('Najlepszy MPR', max(cr, x => x.o.mpr).toFixed(2).replace('.', ',')) + `</div></div>`;
+    html += `<div class="st-card"><h4>Cricket</h4><div class="st-grid">` + tile(TR('Gry'), cr.length) + winsLine(cr)
+      + tile(TR('MPR (znaczniki na turę)'), d ? dec((sum(cr, x => x.o.marks) / d * 3).toFixed(2)) : '–') + tile(TR('Najlepszy MPR'), dec(max(cr, x => x.o.mpr).toFixed(2))) + `</div></div>`;
   }
   const atc = mine.filter(x => x.r.mode === 'atc');
   if (atc.length) {
     const vars = Array.from(new Set(atc.map(x => x.r.label)));
-    html += `<div class="st-card"><h4>Dookoła tarczy</h4>` + vars.map(lb => {
+    html += `<div class="st-card"><h4>${MODE_LABEL.atc}</h4>` + vars.map(lb => {
       const l = atc.filter(x => x.r.label === lb), done = l.filter(x => x.o.done), d = sum(l, x => x.o.darts);
-      return `<p class="hint">${escapeHtml(lb.replace(MODE_LABEL.atc + ' · ', '').replace(MODE_LABEL.atc, 'dowolne pola'))}</p><div class="st-grid">` + tile('Gry', l.length)
-        + tile('Najmniej lotek', done.length ? Math.min(...done.map(x => x.o.darts)) : '–')
-        + tile('Średnio lotek', done.length ? Math.round(sum(done, x => x.o.darts) / done.length) : '–')
-        + tile('Trafienia', d ? Math.round(sum(l, x => x.o.hits) / d * 100) + '%' : '–') + `</div>`;
+      return `<p class="hint">${escapeHtml(lb.includes(' · ') ? labelIn(lb.replace(MODE_PL.atc + ' · ', '')) : TR('dowolne pola'))}</p><div class="st-grid">` + tile(TR('Gry'), l.length)
+        + tile(TR('Najmniej lotek'), done.length ? Math.min(...done.map(x => x.o.darts)) : '–')
+        + tile(TR('Średnio lotek'), done.length ? Math.round(sum(done, x => x.o.darts) / done.length) : '–')
+        + tile(TR('Trafienia'), d ? Math.round(sum(l, x => x.o.hits) / d * 100) + '%' : '–') + `</div>`;
     }).join('') + `</div>`;
   }
   const scored = (mode, title, key) => {
@@ -6783,16 +6975,16 @@ function renderStats(hist) {
     const vars = Array.from(new Set(l.map(key)));
     return `<div class="st-card"><h4>${title}</h4>` + vars.map(k => {
       const v = l.filter(x => key(x) === k);
-      return (vars.length > 1 || k ? `<p class="hint">${escapeHtml(k)}</p>` : '') + `<div class="st-grid">` + tile('Gry', v.length) + winsLine(v)
-        + tile('Najlepszy wynik', max(v, x => x.o.score)) + tile('Średni wynik', Math.round(sum(v, x => x.o.score) / v.length))
-        + (mode === 'bob27' ? tile('Do końca', v.filter(x => !x.o.out).length + ' z ' + v.length) : '') + `</div>`;
+      return (vars.length > 1 || k ? `<p class="hint">${escapeHtml(k)}</p>` : '') + `<div class="st-grid">` + tile(TR('Gry'), v.length) + winsLine(v)
+        + tile(TR('Najlepszy wynik'), max(v, x => x.o.score)) + tile(TR('Średni wynik'), Math.round(sum(v, x => x.o.score) / v.length))
+        + (mode === 'bob27' ? tile(TR('Do końca'), v.filter(x => !x.o.out).length + TR(' z ') + v.length) : '') + `</div>`;
     }).join('') + `</div>`;
   };
   html += scored('bob27', "Bob's 27", () => '');
-  html += scored('score', 'Wysoki wynik', (x) => C.roundsOf(x.r) + ' rund');
-  html += scored('shanghai', 'Shanghai', (x) => C.roundsOf(x.r) + ' rund');
-  html += `<div class="st-card"><h4>Ostatnie gry</h4><div class="st-list">` + mine.slice(-20).reverse().map(x =>
-    `<div><span>${dateOf(x.r.t)} · ${escapeHtml(x.r.label)}</span><span>${escapeHtml(resultOf(x.r, x.o))}</span></div>`).join('') + `</div></div>`;
+  html += scored('score', MODE_LABEL.score, (x) => C.roundsOf(x.r) + TR(' rund'));
+  html += scored('shanghai', 'Shanghai', (x) => C.roundsOf(x.r) + TR(' rund'));
+  html += `<div class="st-card"><h4>${TR('Ostatnie gry')}</h4><div class="st-list">` + mine.slice(-20).reverse().map(x =>
+    `<div><span>${dateOf(x.r.t)} · ${escapeHtml(labelIn(x.r.label))}</span><span>${escapeHtml(resultOf(x.r, x.o))}</span></div>`).join('') + `</div></div>`;
   body.innerHTML = heat + html;
   renderHeat();
 }
@@ -6801,7 +6993,7 @@ function renderStats(hist) {
 // Board drawn in quiet greens, heat on top in one direction (dark red -> red -> amber -> cream = more darts), thin wires over it so the fields stay readable.
 // Tap a field (on the map or in the list) to see how many darts went there.
 const HM = { span: 'all', mode: 'all', zoom: false, dotsUser: null, sel: null, view: null, pts: [], u: 0, off: null, offKey: '' };
-const HEAT_SPANS = [['game', 'Ta gra'], ['7', '7 dni'], ['30', '30 dni'], ['all', 'Wszystko']];
+const HEAT_SPANS = [['game', TR('Ta gra')], ['7', TR('7 dni')], ['30', TR('30 dni')], ['all', TR('Wszystko')]];
 const HEAT_FULL = { cx: 0, cy: 0, r: 215 };   // mm: the board (170) with its numbers and the near misses
 const HEAT_STOPS = [[0, 158, 36, 27, 0], [0.12, 158, 36, 27, 0.3], [0.38, 226, 73, 61, 0.68], [0.7, 242, 180, 65, 0.9], [1, 255, 246, 214, 0.98]];
 const HEAT_LUT = (() => {
@@ -6815,7 +7007,7 @@ const HEAT_LUT = (() => {
   return L;
 })();
 const heatDots = () => HM.dotsUser != null ? HM.dotsUser : HM.pts.length <= 150;
-const heatName = (l) => l === '0' ? 'Poza tarczą' : l === 'BULL' ? 'Bull' : l;
+const heatName = (l) => l === '0' ? TR('Poza tarczą') : l === 'BULL' ? 'Bull' : l;
 function heatPick() {
   const lim = HM.span === 'all' || HM.span === 'game' ? 0 : Date.now() - (+HM.span) * 864e5;
   const pts = [], modes = new Map(); let u = 0;
@@ -6930,10 +7122,10 @@ function heatInfo() {
   pts.forEach(p => { const l = C.scoreAt(p[0], p[1]).label; cnt.set(l, (cnt.get(l) || 0) + 1); });
   const pc = (c) => Math.round(c / n * 100) + '%';
   const top = Array.from(cnt.entries()).sort((a, b) => b[1] - a[1]);
-  if (HM.sel) { const c = cnt.get(HM.sel) || 0; info.textContent = heatName(HM.sel) + ': ' + lotek(c) + ' z ' + n + ' (' + pc(c) + '). Stuknij jeszcze raz, żeby odznaczyć.'; }
-  else info.textContent = lotek(n) + ' na mapie' + (HM.u ? ', ' + HM.u + ' bez miejsca (wpisane ręcznie albo odbite)' : '') + '. Stuknij pole, żeby zobaczyć liczbę trafień.';
-  $('#heat-cv').setAttribute('aria-label', 'Mapa trafień: ' + lotek(n) + '. Najczęściej: ' + top.slice(0, 3).map(([l, c]) => heatName(l) + ' ' + pc(c)).join(', '));
-  list.innerHTML = '<div style="cursor:default"><span>Najczęściej trafiane pola</span><span>lotki</span></div>'
+  if (HM.sel) { const c = cnt.get(HM.sel) || 0; info.textContent = heatName(HM.sel) + ': ' + lotek(c) + TR(' z ') + n + ' (' + pc(c) + TR('). Stuknij jeszcze raz, żeby odznaczyć.'); }
+  else info.textContent = lotek(n) + TR(' na mapie') + (HM.u ? ', ' + HM.u + TR(' bez miejsca (wpisane ręcznie albo odbite)') : '') + TR('. Stuknij pole, żeby zobaczyć liczbę trafień.');
+  $('#heat-cv').setAttribute('aria-label', TR('Mapa trafień: ') + lotek(n) + TR('. Najczęściej: ') + top.slice(0, 3).map(([l, c]) => heatName(l) + ' ' + pc(c)).join(', '));
+  list.innerHTML = TR('<div style="cursor:default"><span>Najczęściej trafiane pola</span><span>lotki</span></div>')
     + top.slice(0, 8).map(([l, c]) => `<div data-l="${escapeHtml(l)}" aria-current="${l === HM.sel}"><span>${escapeHtml(heatName(l))}</span><span>${c} · ${pc(c)}</span></div>`).join('');
 }
 function renderHeat() {
@@ -6942,15 +7134,15 @@ function renderHeat() {
   if (HM.mode !== 'all' && !r.modes.has(HM.mode)) { HM.mode = 'all'; r = heatPick(); }
   HM.pts = r.pts; HM.u = r.u;
   const seg = (id, list, v) => `<div class="seg wrap" id="${id}">` + list.map(([k, t]) => `<button data-v="${k}" aria-pressed="${k === v}">${escapeHtml(t)}</button>`).join('') + '</div>';
-  let h = '<h4>Mapa trafień</h4>' + seg('heat-span', HEAT_SPANS, HM.span);
-  if (r.modes.size > 1) h += seg('heat-mode', [['all', 'Wszystkie gry']].concat(Array.from(r.modes.keys()).map(m => [m, MODE_LABEL[m] || m])), HM.mode);
+  let h = TR('<h4>Mapa trafień</h4>') + seg('heat-span', HEAT_SPANS, HM.span);
+  if (r.modes.size > 1) h += seg('heat-mode', [['all', TR('Wszystkie gry')]].concat(Array.from(r.modes.keys()).map(m => [m, MODE_LABEL[m] || m])), HM.mode);
   if (!r.pts.length) {
-    card.innerHTML = h + `<p class="hint">${HM.span === 'game' ? 'W tej grze nie ma jeszcze lotek policzonych kamerą.' : 'Brak lotek w tym czasie.'} Mapa pokazuje miejsca lotek policzonych kamerą (także poprawionych stuknięciem), zbierane od wersji 2026.11.07a. Lotki wpisane ręcznie nie mają miejsca.</p>`;
+    card.innerHTML = h + `<p class="hint">${HM.span === 'game' ? TR('W tej grze nie ma jeszcze lotek policzonych kamerą.') : TR('Brak lotek w tym czasie.')}${TR(' Mapa pokazuje miejsca lotek policzonych kamerą (także poprawionych stuknięciem), zbierane od wersji 2026.11.07a. Lotki wpisane ręcznie nie mają miejsca.')}</p>`;
     return;
   }
   card.innerHTML = h + '<canvas class="heat-cv" id="heat-cv" role="img"></canvas>'
-    + '<div class="heat-key"><span>rzadko</span><i></i><span>często</span></div>'
-    + `<div class="heat-tools"><button class="btn" id="heat-zoom">${HM.zoom ? 'Cała tarcza' : 'Zbliżenie'}</button><button class="btn" id="heat-dots">${heatDots() ? 'Ukryj lotki' : 'Pokaż lotki'}</button></div>`
+    + TR('<div class="heat-key"><span>rzadko</span><i></i><span>często</span></div>')
+    + `<div class="heat-tools"><button class="btn" id="heat-zoom">${HM.zoom ? TR('Cała tarcza') : TR('Zbliżenie')}</button><button class="btn" id="heat-dots">${heatDots() ? TR('Ukryj lotki') : TR('Pokaż lotki')}</button></div>`
     + '<p class="hint" id="heat-info"></p><div class="st-list heat-top" id="heat-top"></div>';
   drawHeatMap(); heatInfo();
 }
@@ -6972,7 +7164,7 @@ $('#stats-body').addEventListener('click', (e) => {
 function elForm() {
   const c = elCfg();
   $('#el-on').checked = c.on; $('#el-key').value = c.key; $('#el-model').value = c.model; elFillVoices(store.get('elvoices', []) || [], c.voice);
-  $('#opt-rate').value = S.settings.rate || 1.05; $('#opt-rate-v').textContent = (+(S.settings.rate || 1.05)).toFixed(2).replace('.', ',');
+  $('#opt-rate').value = S.settings.rate || 1.05; $('#opt-rate-v').textContent = dec((+(S.settings.rate || 1.05)).toFixed(2));
 }
 function openSettings() {
   $('#opt-thr').value = S.settings.thr; $('#opt-thr-v').textContent = S.settings.thr;
@@ -6981,7 +7173,7 @@ function openSettings() {
   elForm(); elInfo(); $('#acc-on').checked = S.settings.acc !== false; accInfo(); plOpen();
   $('#opt-torch').checked = !!S.settings.torch; $('#torch-info').textContent = '';
   $('#opt-lock').checked = S.settings.lock; $('#opt-mask').checked = S.settings.mask; $('#opt-diag').checked = S.settings.diag; $('#opt-grid').checked = S.settings.grid !== false;
-  $('#opt-off').textContent = fmt1(S.point.mm) + ' mm' + (S.point.samples.length ? ' (' + S.point.samples.length + ' popr.)' : '');
+  $('#opt-off').textContent = fmt1(S.point.mm) + ' mm' + (S.point.samples.length ? ' (' + S.point.samples.length + TR(' popr.)') : '');
   $('#opt-collect').checked = !!S.settings.collect;
   $('#opt-track').checked = !!S.settings.track;
   $('#opt-hitip').checked = S.settings.hiTip !== false;
@@ -7002,9 +7194,9 @@ $('#opt-auto').addEventListener('change', (e) => { S.settings.autoNext = e.targe
 $('#opt-covoice').addEventListener('change', (e) => { S.settings.coVoice = e.target.checked; saveSettings(); });
 $('#opt-sayeach').addEventListener('change', (e) => { S.settings.sayEach = e.target.checked; saveSettings(); });
 $('#opt-fun').addEventListener('change', (e) => { S.settings.fun = e.target.checked; saveSettings(); });
-const voiceSample = () => { const was = S.settings.voice; S.settings.voice = true; try { speechSynthesis.cancel(); } catch (e) {} elStop(); speak('Potrójne 20. 180! ' + funPick('max')); S.settings.voice = was; };
-$('#opt-voicename').addEventListener('change', (e) => { S.settings.voiceName = e.target.value; saveSettings(); voiceSample(); });
-$('#opt-rate').addEventListener('input', (e) => { S.settings.rate = +e.target.value; $('#opt-rate-v').textContent = (+e.target.value).toFixed(2).replace('.', ','); saveSettings(); });
+const voiceSample = () => { const was = S.settings.voice; S.settings.voice = true; try { speechSynthesis.cancel(); } catch (e) {} elStop(); speak(TR('Potrójne 20. 180! ') + funPick('max')); S.settings.voice = was; };
+$('#opt-voicename').addEventListener('change', (e) => { S.settings[VOICE_KEY] = e.target.value; saveSettings(); voiceSample(); });
+$('#opt-rate').addEventListener('input', (e) => { S.settings.rate = +e.target.value; $('#opt-rate-v').textContent = dec((+e.target.value).toFixed(2)); saveSettings(); });
 $('#opt-rate').addEventListener('change', voiceSample);
 $('#opt-voice-listen').addEventListener('click', voiceSample);
 $('#el-on').addEventListener('change', (e) => { elSave({ on: e.target.checked }); elInfo(); if (e.target.checked) elListen(); });
@@ -7018,7 +7210,7 @@ $('#lek-more').addEventListener('click', () => { closeSheet('#sh-lek'); openSett
 $('#lek-close').addEventListener('click', () => closeSheet('#sh-lek'));
 $('#home-lek').addEventListener('click', openLek);
 $('#pl-key-save').addEventListener('click', () => plDo(async () => {
-  const k = $('#pl-key').value.trim(); plShow('Sprawdzam…');
+  const k = $('#pl-key').value.trim(); plShow(TR('Sprawdzam…'));
   const d = await (await poolAsk('/klucz', { klucz: k })).json(); $('#pl-key').value = '';
   POOL.key = d.klucz; POOL.plan = d.plan; PL.voices = []; if (d.klucz) await plVoices();
   plShow(d.klucz ? 'Klucz działa.' : 'Klucz usunięty z serwera.');
@@ -7030,7 +7222,7 @@ $('#pl-share').addEventListener('change', (e) => plDo(async () => { poolSet(awai
 $('#pack-save').addEventListener('click', () => packSave(elInfo));
 $('#pack-load').addEventListener('click', () => $('#pack-file').click());
 $('#pack-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) packLoad(f, elInfo); });
-$('#el-clear').addEventListener('click', async () => { EL.mem.clear(); EL.idx = null; try { await caches.delete(EL_CACHE); } catch (e) {} elInfo('Usunięte z telefonu.' + (poolHas(elCfg()) ? ' Nagrania z serwera wrócą same.' : '')); });
+$('#el-clear').addEventListener('click', async () => { EL.mem.clear(); EL.idx = null; try { await caches.delete(EL_CACHE); } catch (e) {} elInfo(TR('Usunięte z telefonu.') + (poolHas(elCfg()) ? TR(' Nagrania z serwera wrócą same.') : '')); });
 $('#opt-mask').addEventListener('change', (e) => { S.settings.mask = e.target.checked; S.maskImg = null; saveSettings(); });
 $('#opt-diag').addEventListener('change', (e) => { S.settings.diag = e.target.checked; saveSettings(); });
 $('#opt-grid').addEventListener('change', (e) => { S.settings.grid = e.target.checked; saveSettings(); });
@@ -7038,7 +7230,7 @@ $('#opt-snap').addEventListener('change', (e) => { S.settings.snap = e.target.ch
 $('#opt-lock').addEventListener('change', async (e) => {
   S.settings.lock = e.target.checked; saveSettings();
   const res = await applyLocks(S.settings.lock);
-  toast(S.settings.lock ? 'Zablokowano: ' + res : 'Automatyka aparatu włączona');
+  toast(S.settings.lock ? TR('Zablokowano: ') + res : TR('Automatyka aparatu włączona'));
 });
 $('#opt-torch').addEventListener('change', async (e) => {
   S.settings.torch = e.target.checked; saveSettings();
@@ -7048,7 +7240,7 @@ $('#opt-torch').addEventListener('change', async (e) => {
   toast(t.charAt(0).toUpperCase() + t.slice(1), 3000);
 });
 $('#opt-off-reset').addEventListener('click', () => { S.point = { mm: 14, samples: [], max: S.point.max || 25 }; store.set('point', S.point); if (S.det) S.det.pointMm = 14; $('#opt-off').textContent = '14.0 mm'; });
-$('#opt-voice-test').addEventListener('click', () => { const was = S.settings.voice; S.settings.voice = true; speak('potrójne 20. Razem 180'); S.settings.voice = was; });
+$('#opt-voice-test').addEventListener('click', () => { const was = S.settings.voice; S.settings.voice = true; speak(TR('potrójne 20. Razem 180')); S.settings.voice = was; });
 $('#set-close').addEventListener('click', () => closeSheet('#sh-set'));
 $('#set-adv').open = !!store.get('setadv');   // "Zaawansowane" stays as the player left it
 $('#set-adv').addEventListener('toggle', (e) => store.set('setadv', e.target.open));
@@ -7164,7 +7356,7 @@ async function tbHostStart() {
       if (fresh || m.need) tbPush(true); else line.send({ t: 'ok' });
       if (fresh) { tbInfo(); logNote('tablica: połączona (' + TB.tabs.size + ')'); }
     }, () => { if (line) line.send({ t: 'here' }); if (!TB.logged) { TB.logged = true; logNote('tablica: gotowa'); } });
-  } catch (e) { TB.err = 'ta przeglądarka nie obsługuje połączenia (' + (e && e.message || e) + ')'; logNote('!! tablica: ' + TB.err); tbInfo(); return; }
+  } catch (e) { TB.err = TR('ta przeglądarka nie obsługuje połączenia (') + (e && e.message || e) + ')'; logNote('!! tablica: ' + TB.err); tbInfo(); return; }
   if (TB.run !== run || TB.viewer) { line.stop(); return; }
   TB.line = line; TB.since = Date.now(); tbInfo();
   TB.tm = setInterval(() => {
@@ -7173,9 +7365,9 @@ async function tbHostStart() {
   }, 5000);
 }
 function tbState() {
-  const st = S.mode !== 'game' ? 'Przerwa' : S.manual ? 'Liczenie ręczne' : (STATUS_TEXT[S.status] || '');
+  const st = S.mode !== 'game' ? TR('Przerwa') : S.manual ? TR('Liczenie ręczne') : (STATUS_TEXT[S.status] || '');
   for (const d of S.game.cur.darts) if (!d.rid) d.rid = tbNewCode();   // name of a dart, so a correction finds the right one
-  return { t: 'state', g: gameForStore(), st, v: APP_VERSION, fx: tbCfg().fix !== false };
+  return { t: 'state', l: LANG, g: gameForStore(), st, v: APP_VERSION, fx: tbCfg().fix !== false };
 }
 /* Corrections from the scoreboard (2026.12.22c, Piotr): the tablet asks for the picture of a dart ('pic'), the player taps
    the spot there, and the phone saves it exactly like a tap on its own screen (learning of the point, Nauka AI, heat map).
@@ -7186,22 +7378,22 @@ function tbHostOrder(id, m) {
   const g = S.game, cur = g.cur.darts, i = m.rid ? cur.findIndex(d => d.rid === m.rid) : -1, d = cur[i];
   const say = (err) => TB.line.send({ t: 'done', to: id, q: m.q, err: err || '' });
   if (!['pic', 'spot', 'set', 'add', 'del', 'undo', 'next', 'leg'].includes(m.t)) return;
-  if (tbCfg().fix === false) { say('Telefon nie pozwala poprawiać z tablicy.'); return; }
+  if (tbCfg().fix === false) { say(TR('Telefon nie pozwala poprawiać z tablicy.')); return; }
   if (m.t === 'undo' || m.t === 'next' || m.t === 'leg') {
-    if (S.mode !== 'game') { say('Gra na telefonie jest przerwana. Wróć na nim do gry.'); return; }
-    if (m.at !== tbAt(g) || (m.t === 'leg') !== (g.winner != null) && m.t !== 'undo') { say('Tura już się zmieniła.'); tbPush(true); return; }
+    if (S.mode !== 'game') { say(TR('Gra na telefonie jest przerwana. Wróć na nim do gry.')); return; }
+    if (m.at !== tbAt(g) || (m.t === 'leg') !== (g.winner != null) && m.t !== 'undo') { say(TR('Tura już się zmieniła.')); tbPush(true); return; }
     if (!$('#sh-fix').hidden) closeSheet('#sh-fix');
-    if (!(m.t === 'undo' ? gameUndo() : m.t === 'next' ? gameNext() : gameLeg())) { say(m.t === 'undo' ? 'Nie ma czego cofnąć.' : 'Tura już się zmieniła.'); return; }
+    if (!(m.t === 'undo' ? gameUndo() : m.t === 'next' ? gameNext() : gameLeg())) { say(m.t === 'undo' ? TR('Nie ma czego cofnąć.') : TR('Tura już się zmieniła.')); return; }
     logNote('tablica: ' + { undo: 'cofnij', next: 'dalej', leg: 'następny leg' }[m.t]);
     tbPush(true); say(); return;
   }
   if (m.t === 'add') {
-    if (m.at !== g.turns.length + '.' + cur.length || !C.turnOpen(g) || g.winner != null) { say('Tura już się zmieniła.'); return; }
-  } else if (!d) { say('Tej lotki nie ma już w turze.'); return; }
+    if (m.at !== g.turns.length + '.' + cur.length || !C.turnOpen(g) || g.winner != null) { say(TR('Tura już się zmieniła.')); return; }
+  } else if (!d) { say(TR('Tej lotki nie ma już w turze.')); return; }
   if (m.t === 'pic') { tbSendPic(id, m, d); return; }
   if (m.t === 'set' || m.t === 'add') {
     const n = m.num, k = m.mult;
-    if (!((n === 0 && k === 0) || (Number.isInteger(n) && n >= 1 && n <= 20 && [1, 2, 3].includes(k)) || (n === 25 && [1, 2].includes(k)))) { say('Zły wynik lotki.'); return; }
+    if (!((n === 0 && k === 0) || (Number.isInteger(n) && n >= 1 && n <= 20 && [1, 2, 3].includes(k)) || (n === 25 && [1, 2].includes(k)))) { say(TR('Zły wynik lotki.')); return; }
   }
   if (!$('#sh-fix').hidden) closeSheet('#sh-fix');   // the same dart may be open on the phone
   if (m.t === 'add') manualDart(C.makeDart(m.num, m.mult));
@@ -7243,7 +7435,7 @@ function tbPush(force) {
     TB.last = key; TB.sentAt = Date.now(); TB.line.send(msg);
   }, Math.max(0, 350 - (Date.now() - TB.sentAt)));
 }
-function tbSay(text) { if (!TB.viewer && TB.line && TB.tabs.size) TB.line.send({ t: 'say', text: String(text) }); }
+function tbSay(text) { if (!TB.viewer && TB.line && TB.tabs.size) TB.line.send({ t: 'say', l: LANG, text: String(text) }); }
 
 /* ---- settings sheet (both sides) ---- */
 async function openTb() {
@@ -7260,15 +7452,15 @@ function tbInfo() {
   $('#tb-host').hidden = !c.on;
   $('#tb-code').textContent = c.code;
   const n = TB.tabs.size, up = TB.line ? TB.line.ready() : 0;
-  $('#tb-info').textContent = !c.on ? '' : TB.err ? 'Uwaga: ' + TB.err + '.' : !up ? (TB.line && Date.now() - TB.since > 13000 ? 'Brak połączenia z serwerem. Próbuję dalej.' : 'Łączę z serwerem…') : n || CAM.id ? [n ? 'Połączone tablice: ' + n + '.' : '', CAM.id ? (camOn() ? 'Druga kamera działa.' : 'Druga kamera połączona, czeka na kalibrację.') : ''].filter(Boolean).join(' ') : 'Gotowe, czekam na drugie urządzenie.';
+  $('#tb-info').textContent = !c.on ? '' : TB.err ? TR('Uwaga: ') + TB.err + '.' : !up ? (TB.line && Date.now() - TB.since > 13000 ? TR('Brak połączenia z serwerem. Próbuję dalej.') : TR('Łączę z serwerem…')) : n || CAM.id ? [n ? TR('Połączone tablice: ') + n + '.' : '', CAM.id ? (camOn() ? TR('Druga kamera działa.') : TR('Druga kamera połączona, czeka na kalibrację.')) : ''].filter(Boolean).join(' ') : TR('Gotowe, czekam na drugie urządzenie.');
 }
 let tbKind = 'tablica';
 async function tbQr(code) {
   const box = $('#tb-qr'), kind = tbKind, key = kind + code;
   $$('#tb-kind button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === kind)));
   $('#tb-how').textContent = kind === 'kamera'
-    ? 'Ustaw drugi telefon po przeciwnej stronie tarczy niż ten (ten z prawej, tamten z lewej), zeskanuj nim kod QR, a potem skalibruj go tak samo jak ten. Gdy jedna kamera nie widzi lotki, pokazuje ją druga.'
-    : 'Na tablecie zeskanuj kod QR aparatem albo otwórz Oko Tarczy, „Drugi telefon” i wpisz kod.';
+    ? TR('Ustaw drugi telefon po przeciwnej stronie tarczy niż ten (ten z prawej, tamten z lewej), zeskanuj nim kod QR, a potem skalibruj go tak samo jak ten. Gdy jedna kamera nie widzi lotki, pokazuje ją druga.')
+    : TR('Na tablecie zeskanuj kod QR aparatem albo otwórz Oko Tarczy, „Drugi telefon” i wpisz kod.');
   if (box.dataset.code === key) return;
   box.innerHTML = ''; box.dataset.code = '';
   try {
@@ -7277,7 +7469,7 @@ async function tbQr(code) {
     if (tbKind !== kind) return;
     box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
     box.dataset.code = key;
-  } catch (e) { box.textContent = 'Kod QR niedostępny (brak internetu?). Wpisz kod na tablecie.'; }
+  } catch (e) { box.textContent = TR('Kod QR niedostępny (brak internetu?). Wpisz kod na tablecie.'); }
 }
 $('#home-tb').addEventListener('click', () => openTb());
 $('#tb-close').addEventListener('click', () => closeSheet('#sh-tb'));
@@ -7296,7 +7488,7 @@ $('#tb-in').addEventListener('input', (e) => { e.target.value = e.target.value.t
 $('#tb-kind').addEventListener('click', (e) => { const v = e.target.dataset.v; if (v) { tbKind = v; tbQr(tbCfg().code); } });
 const tbGo = (kind) => {
   const code = $('#tb-in').value.trim().toUpperCase();
-  if (!/^[A-Z2-9]{6}$/.test(code)) { toast('Kod ma 6 znaków, np. ABC234.'); return; }
+  if (!/^[A-Z2-9]{6}$/.test(code)) { toast(TR('Kod ma 6 znaków, np. ABC234.')); return; }
   store.set('tablicaView', code);
   closeSheet('#sh-tb');
   location.hash = kind + '=' + code;   // hashchange starts the scoreboard or the second camera
@@ -7309,10 +7501,10 @@ function tbConnState(s, t) { const el = $('#tb-conn'); el.dataset.s = s; el.text
 function tbShowConn() {
   if (!TB.viewer) return;
   const n = TB.line ? TB.line.ready() : 0, ms = Date.now() - TB.since;
-  if (TB.on) { tbConnState(n ? 'ok' : 'wait', n ? 'Połączono' : 'Łączę ponownie…'); return; }
-  if (!n) { tbConnState(ms > 13000 ? 'off' : 'wait', ms > 13000 ? 'Brak połączenia z serwerem' : 'Łączę…'); return; }
-  tbConnState(ms > 13000 ? 'off' : 'wait', ms > 13000 ? 'Telefon nie odpowiada' : 'Szukam telefonu…');
-  if (ms > 13000) $('#tb-wait-t').textContent = 'Telefon z kodem ' + TB.code + ' nie odpowiada. Na telefonie otwórz Oko Tarczy, „Drugi telefon”, włącz „Połącz z drugim urządzeniem” i zostaw stronę na ekranie. Próbuję dalej.';
+  if (TB.on) { tbConnState(n ? 'ok' : 'wait', n ? TR('Połączono') : TR('Łączę ponownie…')); return; }
+  if (!n) { tbConnState(ms > 13000 ? 'off' : 'wait', ms > 13000 ? TR('Brak połączenia z serwerem') : TR('Łączę…')); return; }
+  tbConnState(ms > 13000 ? 'off' : 'wait', ms > 13000 ? TR('Telefon nie odpowiada') : TR('Szukam telefonu…'));
+  if (ms > 13000) $('#tb-wait-t').textContent = TR('Telefon z kodem ') + TB.code + TR(' nie odpowiada. Na telefonie otwórz Oko Tarczy, „Drugi telefon”, włącz „Połącz z drugim urządzeniem” i zostaw stronę na ekranie. Próbuję dalej.');
 }
 async function tbView(code) {
   if (TB.viewer && TB.code === code) return;
@@ -7320,7 +7512,7 @@ async function tbView(code) {
   TB.viewer = true; TB.code = code; TB.g = null; TB.since = Date.now();
   const run = TB.run;
   try { speechSynthesis.cancel(); } catch (e) {}
-  $('#tb-voice').textContent = 'Głos: ' + (store.get('tablicaGlos', false) ? 'wł.' : 'wył.');
+  $('#tb-voice').textContent = TR('Głos: ') + (store.get('tablicaGlos', false) ? TR('wł.') : TR('wył.'));
   showScreen('tb'); tbRender(); tbWake(); tbShowConn();
   let line, asked = 0;
   const hi = (need) => { asked = Date.now(); line.send({ t: 'hi', need: !!need || !TB.on }); };
@@ -7333,7 +7525,7 @@ async function tbView(code) {
       if (m.t === 'state') { TB.on = true; if (TB.from === id && n < TB.num) return; TB.from = id; TB.num = n; }   // older than the one shown
       tbShowConn(); tbOnData(m);
     }, () => { if (TB.line === line) hi(); });
-  } catch (e) { tbConnState('off', 'Ta przeglądarka nie obsługuje połączenia'); return; }
+  } catch (e) { tbConnState('off', TR('Ta przeglądarka nie obsługuje połączenia')); return; }
   if (TB.run !== run) { line.stop(); return; }
   TB.line = line;
   if (line.ready()) hi();
@@ -7345,7 +7537,7 @@ async function tbView(code) {
 }
 /* Correcting a dart from here: the same sheet as on the phone, with the picture sent by it. */
 function tbSend(m) {
-  if (!TB.line || !TB.on || !TB.line.ready()) { toast('Brak połączenia z telefonem.'); return ''; }
+  if (!TB.line || !TB.on || !TB.line.ready()) { toast(TR('Brak połączenia z telefonem.')); return ''; }
   m.q = tbNewCode(); TB.line.send(m); return m.q;
 }
 function tbAskPic(rid, wide) {
@@ -7355,10 +7547,10 @@ function picWait(q, wide) {
   TB.pic = { q, parts: [], head: null };
   setTimeout(() => {
     if (!TB.pic || TB.pic.q !== q) return;
-    TB.pic = null; if (wide && fix.rem) $('#fix-wide').textContent = 'Pokaż całą tarczę';
-    toast('Telefon nie przysłał zdjęcia. Spróbuj jeszcze raz.', 4000);
+    TB.pic = null; if (wide && fix.rem) $('#fix-wide').textContent = TR('Pokaż całą tarczę');
+    toast(TR('Telefon nie przysłał zdjęcia. Spróbuj jeszcze raz.'), 4000);
   }, 12000);
-  if (!wide) toast('Wczytuję zdjęcie…', 1500);
+  if (!wide) toast(TR('Wczytuję zdjęcie…'), 1500);
 }
 function tbSlot(i) {
   const g = TB.g; if (!g || !TB.st || !TB.st.fx) return;
@@ -7385,7 +7577,7 @@ async function tbOnPic(m) {
   const got = await picTake(m); if (!got) return;
   const { h, cv } = got;
   const i = TB.g ? TB.g.cur.darts.findIndex(x => x.rid === m.rid) : -1;
-  if (!TB.viewer || i < 0) { toast('Tej lotki nie ma już w turze.'); return; }
+  if (!TB.viewer || i < 0) { toast(TR('Tej lotki nie ma już w turze.')); return; }
   if (h.wide && h.near) {   // the whole board for the sheet that is open
     if (!fix.rem || !fix.rem.d || fix.rem.d.rid !== m.rid || $('#sh-fix').hidden || !cv) return;
     fix.rem.d.snap.wide.canvas = cv; if (!fix.wide) $('#fix-wide').click();
@@ -7397,21 +7589,21 @@ async function tbOnPic(m) {
 }
 function tbOrder(m) {
   const q = tbSend(m); if (!q) return;
-  TB.order = q; toast('Zapisuję…', 1500);
-  setTimeout(() => { if (TB.order === q) { TB.order = ''; toast('Telefon nie potwierdził. Sprawdź wynik i spróbuj jeszcze raz.', 5000); } }, 8000);
+  TB.order = q; toast(TR('Zapisuję…'), 1500);
+  setTimeout(() => { if (TB.order === q) { TB.order = ''; toast(TR('Telefon nie potwierdził. Sprawdź wynik i spróbuj jeszcze raz.'), 5000); } }, 8000);
 }
 // Cofnij / Dalej / Następny leg: blocked from the tap until the new state of the game (or an error) comes.
 function tbCtl(t) {
   const g = TB.g; if (!g || TB.ctl || TB.order) return;
   const at = tbAt(g), q = tbSend({ t, at }); if (!q) return;
   TB.ctl = { q, at }; tbBusy();
-  setTimeout(() => { if (TB.ctl && TB.ctl.q === q) { TB.ctl = null; tbBusy(); toast('Telefon nie potwierdził. Sprawdź wynik i spróbuj jeszcze raz.', 5000); } }, 8000);
+  setTimeout(() => { if (TB.ctl && TB.ctl.q === q) { TB.ctl = null; tbBusy(); toast(TR('Telefon nie potwierdził. Sprawdź wynik i spróbuj jeszcze raz.'), 5000); } }, 8000);
 }
 function tbBusy() { ['undo', 'next', 'leg'].forEach(k => { $('#tb-' + k).disabled = !!TB.ctl; }); }
 ['undo', 'next', 'leg'].forEach(k => $('#tb-' + k).addEventListener('click', () => tbCtl(k)));
 $('#tb-key').addEventListener('click', () => {
   const g = TB.g; if (!g) return;
-  if (C.turnOpen(g)) tbSlot(g.cur.darts.length); else toast('Tura jest pełna. Stuknij Dalej.');
+  if (C.turnOpen(g)) tbSlot(g.cur.darts.length); else toast(TR('Tura jest pełna. Stuknij Dalej.'));
 });
 function tbCloseFix() { if (!fix.rem) return; fix.rem = null; closeSheet('#sh-fix'); applyRings(); }
 $$('#tb-turn .slot').forEach((el, i) => {
@@ -7422,34 +7614,34 @@ function tbOnData(m) {
   if (!m || typeof m !== 'object') return;
   if (m.t === 'pic') { tbOnPic(m); return; }
   if (m.t === 'done') {
-    if (TB.pic && TB.pic.q === m.q) { TB.pic = null; if (m.err) toast(String(m.err), 4000); return; }
-    if (TB.ctl && TB.ctl.q === m.q) { if (m.err) { TB.ctl = null; tbBusy(); toast(String(m.err), 4000); } return; }
+    if (TB.pic && TB.pic.q === m.q) { TB.pic = null; if (m.err) toast(trPeer(String(m.err)), 4000); return; }
+    if (TB.ctl && TB.ctl.q === m.q) { if (m.err) { TB.ctl = null; tbBusy(); toast(trPeer(String(m.err)), 4000); } return; }
     if (TB.order !== m.q) return;
-    TB.order = ''; tbCloseFix(); toast(m.err ? String(m.err) : 'Zapisane', m.err ? 4000 : 1200);
+    TB.order = ''; tbCloseFix(); toast(m.err ? trPeer(String(m.err)) : TR('Zapisane'), m.err ? 4000 : 1200);
     return;
   }
   if (m.t === 'state' && m.g && m.g.players && m.g.cur) { TB.g = m.g; TB.st = m; if (TB.ctl && TB.ctl.at !== tbAt(m.g)) TB.ctl = null; tbRender(); }
   else if (m.t === 'say' && typeof m.text === 'string' && store.get('tablicaGlos', false)) {
-    const was = S.settings.voice; S.settings.voice = true; speak(m.text.slice(0, 300)); S.settings.voice = was;
+    const was = S.settings.voice; S.settings.voice = true; speak(m.text.slice(0, 300), m.l === 'en' ? 'en' : 'pl'); S.settings.voice = was;   // in the language of the phone that counts
   }
 }
 function tbRender() {
   const g = TB.g;
   $('#tb-wait').hidden = !!g; $('#tb-main').hidden = !g;
-  if (!g) { $('#tb-game').textContent = 'Kod ' + TB.code; return; }
+  if (!g) { $('#tb-game').textContent = TR('Kod ') + TB.code; return; }
   const p = g.cur.p, m = C.modeOf(g), v = C.currentView(g);
   const live = v.states.slice(); live[p] = v.after;
   const stats = C.gameStats(g);
   const round = v.played[p] + 1, R = C.roundsOf(g);
-  $('#tb-game').textContent = gameLabel(g) + ' · Runda ' + Math.min(round, R || round) + (R ? '/' + R : '');
-  $('#tb-status').textContent = (TB.st && TB.st.st) || '';
+  $('#tb-game').textContent = gameLabel(g) + TR(' · Runda ') + Math.min(round, R || round) + (R ? '/' + R : '');
+  $('#tb-status').textContent = trPeer((TB.st && TB.st.st) || '');
   const host = $('#tb-players');
   host.classList.toggle('tb-solo', g.players.length === 1);
   host.innerHTML = g.players.map((pl, i) => {
     const me = i === p, bust = me && v.state === 'bust';
     const big = bust ? v.before : bigOf(g, live[i], me ? v.played[p] + (g.cur.darts.length >= 3 ? 1 : 0) : v.played[i]);
-    const sub = [statLine(m, stats[i]), g.legs && g.legs[i] ? 'wygrane ' + g.legs[i] : '', bust ? 'PRZERZUT' : ''].filter(Boolean).join(' · ');
-    return '<div class="tb-p' + (me && g.winner == null ? ' cur' : '') + '"><div class="n">' + escapeHtml(pl.name) + '</div><div class="r num' + (bust ? ' bust' : '') + '">' + escapeHtml(String(big)) + '</div><div class="s">' + escapeHtml(sub) + '</div></div>';
+    const sub = [statLine(m, stats[i]), g.legs && g.legs[i] ? TR('wygrane ') + g.legs[i] : '', bust ? TR('PRZERZUT') : ''].filter(Boolean).join(' · ');
+    return '<div class="tb-p' + (me && g.winner == null ? ' cur' : '') + '"><div class="n">' + escapeHtml(nameOf(pl.name)) + '</div><div class="r num' + (bust ? ' bust' : '') + '">' + escapeHtml(String(big)) + '</div><div class="s">' + escapeHtml(sub) + '</div></div>';
   }).join('');
   const fx = !!(TB.st && TB.st.fx);
   $$('#tb-turn .slot').forEach((el, i) => {
@@ -7460,7 +7652,7 @@ function tbRender() {
   const won = g.winner != null;
   $('#tb-ctl').hidden = !fx; $('#tb-key').hidden = $('#tb-next').hidden = won; $('#tb-leg').hidden = !won;
   $('#tb-leg').textContent = legLabel(g); tbBusy();
-  if (fix.rem && fix.rem.d && !TB.order && !g.cur.darts.some(x => x.rid === fix.rem.d.rid)) { tbCloseFix(); toast('Tej lotki nie ma już w turze.', 3000); }
+  if (fix.rem && fix.rem.d && !TB.order && !g.cur.darts.some(x => x.rid === fix.rem.d.rid)) { tbCloseFix(); toast(TR('Tej lotki nie ma już w turze.'), 3000); }
   $('#tb-sum-l').textContent = sumLabel(m);
   $('#tb-sum').textContent = turnSum(m, v);
   $('#tb-co').innerHTML = hintHtml(g, v, live, p);
@@ -7482,10 +7674,10 @@ document.addEventListener('visibilitychange', () => {
 });
 $('#tb-voice').addEventListener('click', () => {
   const on = !store.get('tablicaGlos', false); store.set('tablicaGlos', on);
-  $('#tb-voice').textContent = 'Głos: ' + (on ? 'wł.' : 'wył.');
-  const was = S.settings.voice; S.settings.voice = true; speak(on ? 'Głos włączony' : ''); S.settings.voice = was;   // the tap unlocks speech
+  $('#tb-voice').textContent = TR('Głos: ') + (on ? TR('wł.') : TR('wył.'));
+  const was = S.settings.voice; S.settings.voice = true; speak(on ? TR('Głos włączony') : ''); S.settings.voice = was;   // the tap unlocks speech
 });
-$('#tb-full').addEventListener('click', async () => { try { await document.documentElement.requestFullscreen(); } catch (e) { toast('Pełny ekran niedostępny.'); } });
+$('#tb-full').addEventListener('click', async () => { try { await document.documentElement.requestFullscreen(); } catch (e) { toast(TR('Pełny ekran niedostępny.')); } });
 $('#tb-exit').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); tbLeave(); });
 function tbLeave() {
   if (!TB.viewer) return;
@@ -7533,7 +7725,7 @@ function camHud() {
   if (CAM.id && Date.now() - CAM.at > TB_GONE) CAM.id = '';
   const on = camOn();
   $('#hud-cam2').hidden = !on;
-  if (on !== CAM.up) { CAM.up = on; toast(on ? 'Druga kamera działa' : 'Druga kamera rozłączona. Liczę dalej sam.', 3000); logNote('druga kamera: ' + (on ? 'działa' : 'rozłączona')); }
+  if (on !== CAM.up) { CAM.up = on; toast(on ? TR('Druga kamera działa') : TR('Druga kamera rozłączona. Liczę dalej sam.'), 3000); logNote('druga kamera: ' + (on ? 'działa' : 'rozłączona')); }
 }
 function camHostMsg(id, m) {
   if (m.t === 'chi') {
@@ -7628,7 +7820,7 @@ function camTry(e) {
     if (gap > (r.off ? CAM2.near2 : CAM2.near)) logNote('druga kamera: ' + C.scoreAt(r.b[0], r.b[1]).label + ', ten telefon: ' + d.label + ', ' + gap.toFixed(0) + ' mm, błąd ' + r2(s2) + ' / ' + r2(s1) + ', wybrane ' + sc.label);
     if (relabel) {
       logNote('druga kamera: ' + sc.label + ' zamiast ' + d.label + ' (' + gap.toFixed(0) + ' mm)');
-      if (!d.say || d.say.done) speak('Poprawka: ' + C.sayDart(nd));
+      if (!d.say || d.say.done) speak(TR('Poprawka: ') + sayDart(nd));
       setStatus(S.game.winner != null ? 'win' : (C.turnOpen(S.game) ? 'ready' : 'pull'));
     }
     afterChange();
@@ -7644,7 +7836,7 @@ function camLone(r) {
   if (S.mode !== 'game' || S.manual || !S.cal || !C.turnOpen(S.game)) return;
   const sc = C.scoreAt(r.b[0], r.b[1]);
   if (!sc.pts || S.game.cur.darts.some(d => d.board && Math.hypot(d.board[0] - r.b[0], d.board[1] - r.b[1]) < 5)) return;
-  if (r.s > CAM2.trust) { toast('Druga kamera widzi chyba lotkę: ' + sc.label + '. Jeśli to prawda, dopisz ją.', 4000); return; }
+  if (r.s > CAM2.trust) { toast(TR('Druga kamera widzi chyba lotkę: ') + sc.label + TR('. Jeśli to prawda, dopisz ją.'), 4000); return; }
   const tip = C.applyH(S.cal.H, r.b[0], r.b[1]);
   const d = Object.assign({}, sc, { auto: true, unsure: C.wireDistance(r.b[0], r.b[1]) < 1.5, tip, aiTip: tip.slice(), board: r.b.slice(), rid: tbNewCode(), c2: { id: r.id, by: 'lone', s: [null, r2(r.s)], conf: r.conf, board: r.raw.map(r2), off: r.off && r.off.map(r2) } });
   const v = C.addDart(S.game, d); if (!v) return;
@@ -7665,15 +7857,15 @@ function camPulled() {
 }
 function camAskPic(d, wide) {
   if (!d || !d.c2) return;
-  if (!camOn()) { toast('Druga kamera nie jest połączona.'); return; }
+  if (!camOn()) { toast(TR('Druga kamera nie jest połączona.')); return; }
   const q = tbNewCode(); picWait(q, wide);
   TB.line.send({ t: 'cpic', to: CAM.id, q, rid: d.c2.id, wide });
 }
 async function camOnPic(m) {
   const got = await picTake(m); if (!got) return;
   const { h, cv } = got, i = S.game.cur.darts.findIndex(x => x.c2 && x.c2.id === m.rid);
-  if (i < 0) { toast('Tej lotki nie ma już w turze.'); return; }
-  if (!cv || !h.H || !h.Hi) { toast('Druga kamera nie ma już tego zdjęcia.'); return; }
+  if (i < 0) { toast(TR('Tej lotki nie ma już w turze.')); return; }
+  if (!cv || !h.H || !h.Hi) { toast(TR('Druga kamera nie ma już tego zdjęcia.')); return; }
   if (h.wide && h.near) {
     if (!fix.rem || !fix.rem.cam || fix.rem.d.c2.id !== m.rid || $('#sh-fix').hidden) return;
     fix.rem.d.snap.wide.canvas = cv; if (!fix.wide) $('#fix-wide').click();
@@ -7687,8 +7879,8 @@ async function camOnPic(m) {
 const TC = { n: null, want: 0, lastDart: 0, old: [], saved: null, st: '', asked: 0, busy: false };
 function camShow() {
   const el = $('#cam2-conn'), n = TB.line ? TB.line.ready() : 0, slow = Date.now() - TB.since > 13000;
-  const [s, t] = TC.busy ? ['off', 'Inny telefon jest już drugą kamerą'] : TB.on && n ? ['ok', 'Połączono z telefonem, który liczy'] :
-    !n ? [slow ? 'off' : 'wait', slow ? 'Brak połączenia z serwerem' : 'Łączę…'] : [slow ? 'off' : 'wait', slow ? 'Telefon z kodem ' + TB.code + ' nie odpowiada' : 'Szukam telefonu…'];
+  const [s, t] = TC.busy ? ['off', TR('Inny telefon jest już drugą kamerą')] : TB.on && n ? ['ok', TR('Połączono z telefonem, który liczy')] :
+    !n ? [slow ? 'off' : 'wait', slow ? TR('Brak połączenia z serwerem') : TR('Łączę…')] : [slow ? 'off' : 'wait', slow ? TR('Telefon z kodem ') + TB.code + TR(' nie odpowiada') : TR('Szukam telefonu…')];
   el.dataset.s = s; el.textContent = t;
 }
 const camState = () => S.mode === 'game' && S.cal && S.status !== 'starting' ? 'gra' : 'kal';
@@ -7698,7 +7890,7 @@ async function camView(code) {
   const run = TB.run;
   try { speechSynthesis.cancel(); } catch (e) {}
   TC.saved = { g: S.game, manual: S.manual }; TC.n = null; TC.want = 0; TC.old = []; TC.busy = false; TC.asked = 0;
-  S.game = C.createGame({ mode: 'score', opts: { rounds: 10 }, players: ['Druga kamera'] });   // only holds the darts on the board
+  S.game = C.createGame({ mode: 'score', opts: { rounds: 10 }, players: [TR('Druga kamera')] });   // only holds the darts on the board
   $('#scr-stage').classList.add('camtel'); $('#cam2-last').textContent = '–'; camShow();
   tbWake();
   if ((S.settings.ai || 'on') !== 'off') setTimeout(() => aiLoad().catch(() => {}), 1500);
@@ -7720,7 +7912,7 @@ async function camView(code) {
         tbSendPic(id, m, d || {}, 'cpart');
       }
     }, () => { if (TB.line === line) hi(); });
-  } catch (e) { $('#cam2-conn').textContent = 'Ta przeglądarka nie obsługuje połączenia'; return; }
+  } catch (e) { $('#cam2-conn').textContent = TR('Ta przeglądarka nie obsługuje połączenia'); return; }
   if (TB.run !== run) { line.stop(); return; }
   TB.line = line;
   if (line.ready()) hi();
@@ -7789,12 +7981,13 @@ async function updCheck(back) {
   if (!UPD.ver) return;
   // By itself only from the main menu with nothing open, and once per version (a page still in delivery must not loop).
   if (back && S.mode === 'home' && !$$('.backdrop').some(b => !b.hidden) && store.get('upd', '') !== v) updGo();
-  else if (S.mode === 'game' && !TB.cam && UPD.told !== v) { UPD.told = v; toast('Jest nowa wersja aplikacji. Odświeżysz ją w Menu.', 5000); }
+  else if (S.mode === 'game' && !TB.cam && UPD.told !== v) { UPD.told = v; toast(TR('Jest nowa wersja aplikacji. Odświeżysz ją w Menu.'), 5000); }
 }
 function updShow() {
+  if (!$('#home-upd')) return;   // the guard has closed the page
   $('#home-upd').hidden = !UPD.ver;
   $('#sh-menu [data-act="update"]').hidden = !UPD.ver;
-  if (UPD.ver) $('#home-upd-t').textContent = UPD.ver + ' (masz ' + APP_VERSION + ')';
+  if (UPD.ver) $('#home-upd-t').textContent = UPD.ver + TR(' (masz ') + APP_VERSION + ')';
 }
 function updGo() { store.set('upd', UPD.ver); location.reload(); }
 $('#home-upd').addEventListener('click', updGo);

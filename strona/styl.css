@@ -15,6 +15,9 @@ input,select,button{font:inherit;color:inherit}
 input,select{width:100%;min-height:48px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--bg);padding:0 12px}
 input:focus,select:focus{outline:none;border-color:var(--cream);box-shadow:0 0 0 2px rgba(245,239,223,.25)}
 .btn{min-height:46px;padding:0 16px;border-radius:var(--r-sm);border:1px solid transparent;background:var(--panel-3);font-weight:600;cursor:pointer;display:inline-grid;place-items:center;text-decoration:none;color:inherit;touch-action:manipulation}
+.jezyki{display:flex;gap:2px;justify-content:flex-end}
+.jezyki button{min-width:44px;height:44px;border:0;border-radius:var(--r-sm);background:rgba(11,11,12,.78);color:var(--fg);font:700 1.05rem/1 var(--display);letter-spacing:.04em;cursor:pointer}
+.jezyki button[aria-pressed="true"]{background:var(--cream);color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.glowny{background:var(--cream);color:var(--ink)}
 .btn.maly{min-height:40px;padding:0 12px;font-size:.93rem}

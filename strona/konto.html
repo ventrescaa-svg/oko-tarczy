@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/grafika/ikona-192.png">
 <title>Oko Tarczy: konto</title>
+<script id="jezyk">try { if (localStorage.getItem('oko-lang') === 'en') document.documentElement.lang = 'en'; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -68,14 +69,17 @@
     </details>
     <button class="btn" id="wyloguj">Wyloguj i zwolnij to miejsce</button>
   </section>
+  <div class="jezyki" role="group" aria-label="Język / Language"><button type="button" data-lang="pl" lang="pl" aria-label="Polski">PL</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div>
 </main>
 <script>
 (() => {
   'use strict';
   /*KLUCZ*/
+  /*JEZYK*/
+  przetlumacz();
   const $ = (s) => document.querySelector(s);
   const el = (t, o, ...d) => { const e = document.createElement(t); for (const k in o || {}) if (k === 'class') e.className = o[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), o[k]); else e[k] = o[k]; e.append(...d); return e; };
-  const dzien = (t) => new Date(t).toLocaleString('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const dzien = (t) => new Date(t).toLocaleString(PO_ANG ? 'en-GB' : 'pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   let admin = false, otwarte = new Set();
 
   function powiedz(t) { $('#blad').hidden = !t; $('#blad').textContent = t || ''; if (t) $('#blad').scrollIntoView({ block: 'center' }); }
@@ -84,12 +88,13 @@
     try {
       let r = await Wejscie.polecenie(nazwa, d);
       if (r.kod === 401 && r.blad === 'sesja') { const n = await Wejscie.odnow(); if (!n || n.kod !== 200) { location.reload(); return null; } r = await Wejscie.polecenie(nazwa, d); }
-      powiedz(r.kod === 200 ? '' : r.tekst);
+      powiedz(r.kod === 200 ? '' : po(r.tekst));
       return r.kod === 200 ? r : null;
-    } catch (e) { powiedz('Brak połączenia z serwerem.'); return null; }
+    } catch (e) { powiedz(po('Brak połączenia z serwerem.')); return null; }
   }
   // Pierwsze stuknięcie pyta, drugie robi.
   function naPewno(tekst, pytanie, klasa, co) {
+    tekst = po(tekst); pytanie = po(pytanie);
     let t = 0;
     const b = el('button', { type: 'button', class: 'btn maly ' + klasa, textContent: tekst, onclick: async () => {
       if (!t) { b.textContent = pytanie; t = setTimeout(() => { t = 0; b.textContent = tekst; }, 4000); return; }
@@ -98,30 +103,30 @@
     return b;
   }
   const urzadzenie = (u) => el('div', { class: 'urz' },
-    el('div', {}, u.nazwa + (u.to ? ' (to urządzenie)' : ''), el('small', { textContent: 'dodane ' + dzien(u.dodane) + ', ostatnio ' + dzien(u.ostatnio) })),
+    el('div', {}, u.nazwa + (u.to ? po(' (to urządzenie)') : ''), el('small', { textContent: po('dodane ') + dzien(u.dodane) + po(', ostatnio ') + dzien(u.ostatnio) })),
     admin && !u.to ? naPewno('Usuń', 'Na pewno?', 'zle', async () => { if (await zrob('usun-urzadzenie', { urz: u.id })) await odswiez(); }) : '');
 
   function osoba(k) {
     const ustaw = async (d) => { if (await zrob('ustaw', Object.assign({ id: k.id }, d))) await odswiez(); };
     const w = el('div', { class: 'wnetrze' });
-    if (k.urzadzenia.length) w.append(el('div', {}, ...k.urzadzenia.map(urzadzenie))); else w.append(el('p', { class: 'szary', textContent: 'Jeszcze nikt się nie zalogował.' }));
-    w.append(el('div', { class: 'rzad miedzy' }, 'Ile urządzeń', el('span', { class: 'licznik' },
-      el('button', { type: 'button', class: 'btn maly', textContent: '−', ariaLabel: 'Mniej', disabled: k.limit <= 1, onclick: () => ustaw({ limit: k.limit - 1 }) }), el('b', { textContent: k.limit }),
-      el('button', { type: 'button', class: 'btn maly', textContent: '+', ariaLabel: 'Więcej', disabled: k.limit >= 20, onclick: () => ustaw({ limit: k.limit + 1 }) }))));
-    const s = el('select', { onchange: () => ustaw({ wersja: s.value }) }, el('option', { value: 'znajomi', textContent: 'dla znajomych' }), el('option', { value: 'glowna', textContent: 'najnowsza' }));
-    s.value = k.wersja; w.append(el('label', {}, 'Wersja', s));
+    if (k.urzadzenia.length) w.append(el('div', {}, ...k.urzadzenia.map(urzadzenie))); else w.append(el('p', { class: 'szary', textContent: po('Jeszcze nikt się nie zalogował.') }));
+    w.append(el('div', { class: 'rzad miedzy' }, po('Ile urządzeń'), el('span', { class: 'licznik' },
+      el('button', { type: 'button', class: 'btn maly', textContent: '−', ariaLabel: po('Mniej'), disabled: k.limit <= 1, onclick: () => ustaw({ limit: k.limit - 1 }) }), el('b', { textContent: k.limit }),
+      el('button', { type: 'button', class: 'btn maly', textContent: '+', ariaLabel: po('Więcej'), disabled: k.limit >= 20, onclick: () => ustaw({ limit: k.limit + 1 }) }))));
+    const s = el('select', { onchange: () => ustaw({ wersja: s.value }) }, el('option', { value: 'znajomi', textContent: po('dla znajomych') }), el('option', { value: 'glowna', textContent: po('najnowsza') }));
+    s.value = k.wersja; w.append(el('label', {}, po('Wersja'), s));
     w.append(el('div', { class: 'rzad' },
-      k.aktywne ? naPewno('Zablokuj', 'Zablokować?', 'zle', () => ustaw({ aktywne: false })) : el('button', { type: 'button', class: 'btn maly', textContent: 'Odblokuj', onclick: () => ustaw({ aktywne: true }) }),
-      naPewno('Nowe hasło', 'Zmienić hasło?', '', async () => { const r = await zrob('nowe-haslo', { id: k.id }); if (r) pokazDane('Nowe hasło', r, k.wersja); await odswiez(); }),
+      k.aktywne ? naPewno('Zablokuj', 'Zablokować?', 'zle', () => ustaw({ aktywne: false })) : el('button', { type: 'button', class: 'btn maly', textContent: po('Odblokuj'), onclick: () => ustaw({ aktywne: true }) }),
+      naPewno('Nowe hasło', 'Zmienić hasło?', '', async () => { const r = await zrob('nowe-haslo', { id: k.id }); if (r) pokazDane(po('Nowe hasło'), r, k.wersja); await odswiez(); }),
       naPewno('Usuń konto', 'Usunąć na zawsze?', 'zle', async () => { if (await zrob('usun', { id: k.id })) await odswiez(); })));
-    w.append(el('p', { class: 'szary' }, 'Ukryty znak w kodzie: ', el('span', { class: 'znak', textContent: k.znak })));
+    w.append(el('p', { class: 'szary' }, po('Ukryty znak w kodzie: '), el('span', { class: 'znak', textContent: k.znak })));
     const d = el('details', { class: 'osoba' + (k.aktywne ? '' : ' wyl'), open: otwarte.has(k.id), ontoggle: () => { d.open ? otwarte.add(k.id) : otwarte.delete(k.id); } },
-      el('summary', {}, el('b', { textContent: k.login }), el('span', { textContent: k.aktywne ? k.urzadzenia.length + ' z ' + k.limit + (k.limit === 1 ? ' urządzenia' : ' urządzeń') : 'zablokowane' })), w);
+      el('summary', {}, el('b', { textContent: k.login }), el('span', { textContent: k.aktywne ? k.urzadzenia.length + po(' z ') + k.limit + po(k.limit === 1 ? ' urządzenia' : ' urządzeń') : po('zablokowane') })), w);
     return d;
   }
   function pokazDane(tytul, r) {
     $('#nd-tytul').textContent = tytul;
-    $('#nd-tekst').textContent = location.origin + '\nLogin: ' + r.login + '\nHasło: ' + r.haslo;
+    $('#nd-tekst').textContent = location.origin + '\nLogin: ' + r.login + '\n' + po('Hasło: ') + r.haslo;
     $('#nowe-dane').hidden = false; $('#nd-wyslij').hidden = !navigator.share; $('#nowe-dane').scrollIntoView({ block: 'center' });
   }
   async function odswiez() {
@@ -134,20 +139,20 @@
     if (!admin) return;
     const l = await zrob('lista'); if (!l) return;
     const inni = l.konta.filter(x => x.id !== k.id);
-    $('#lista').replaceChildren(...(inni.length ? inni.map(osoba) : [el('p', { class: 'szary', textContent: 'Nie ma jeszcze innych kont.' })]));
+    $('#lista').replaceChildren(...(inni.length ? inni.map(osoba) : [el('p', { class: 'szary', textContent: po('Nie ma jeszcze innych kont.') })]));
   }
   $('#f-dodaj').addEventListener('submit', async (e) => {
     e.preventDefault(); const b = e.submitter || $('#f-dodaj .glowny'); b.disabled = true;
     const r = await zrob('dodaj', { login: $('#d-login').value, wersja: $('#d-wersja').value, limit: +$('#d-limit').value });
     b.disabled = false; if (!r) return;
-    $('#d-login').value = ''; await odswiez(); pokazDane('Konto dodane', r);
+    $('#d-login').value = ''; await odswiez(); pokazDane(po('Konto dodane'), r);
   });
   $('#nd-zamknij').addEventListener('click', () => { $('#nowe-dane').hidden = true; $('#nd-tekst').textContent = ''; });
-  $('#nd-kopiuj').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#nd-tekst').textContent); $('#nd-kopiuj').textContent = 'Skopiowane'; setTimeout(() => { $('#nd-kopiuj').textContent = 'Kopiuj'; }, 2000); } catch (e) { powiedz('Przytrzymaj tekst palcem i skopiuj go ręcznie.'); } });
+  $('#nd-kopiuj').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#nd-tekst').textContent); $('#nd-kopiuj').textContent = po('Skopiowane'); setTimeout(() => { $('#nd-kopiuj').textContent = po('Kopiuj'); }, 2000); } catch (e) { powiedz(po('Przytrzymaj tekst palcem i skopiuj go ręcznie.')); } });
   $('#nd-wyslij').addEventListener('click', () => { navigator.share({ title: 'Oko Tarczy', text: $('#nd-tekst').textContent }).catch(() => {}); });
   $('#f-haslo').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (await zrob('zmien-haslo', { stare: $('#h-stare').value, nowe: $('#h-nowe').value })) { e.target.reset(); e.target.closest('details').open = false; powiedz('Hasło zmienione.'); }
+    if (await zrob('zmien-haslo', { stare: $('#h-stare').value, nowe: $('#h-nowe').value })) { e.target.reset(); e.target.closest('details').open = false; powiedz(po('Hasło zmienione.')); }
   });
   $('#wyloguj').addEventListener('click', async () => { if (await zrob('wyloguj')) location.replace('/'); });
   odswiez();

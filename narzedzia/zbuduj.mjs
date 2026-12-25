@@ -27,8 +27,8 @@ const hostRe = hosts.length ? '/(^|\\.)(' + hosts.map(esc).join('|') + ')$/' : '
 const lock = hostRe ? `if (!${hostRe}.test(location.hostname)) { document.body.innerHTML = '<p style="font:17px/1.5 sans-serif;padding:28px;color:#eee">Oko Tarczy działa tylko pod adresem <a style="color:#f2b441" href="${home}">${home}</a>.</p>'; return; }\n` : '';
 // The guard asks the server during play whether the account still works; it carries the hidden mark of the account.
 const part = (f) => readFileSync(join(root, 'strona', f), 'utf8');
-const key = part('klucz.js'), fill = (s, what, by) => { if (!s.includes(what)) throw new Error('brak ' + what); return s.replace(what, () => by); };
-const guard = fill(part('straz.js'), '/*KLUCZ*/', key);
+const key = part('klucz.js'), lang = part('jezyk.js'), fill = (s, what, by) => { if (!s.includes(what)) throw new Error('brak ' + what); return s.replace(what, () => by); };
+const guard = fill(fill(part('straz.js'), '/*KLUCZ*/', key), '/*JEZYK*/', lang);
 const ZNAK_TYL = '000000000kanzoko';   // the same mark backwards, see functions/_middleware.js
 const banner = 'Oko Tarczy (c) 2026. Wszelkie prawa zastrzeżone. Kopiowanie i rozpowszechnianie bez zgody autora zabronione.';
 
@@ -61,7 +61,7 @@ async function build(src, outs) {
 }
 // Login and account pages: style and key code pasted in, script minified.
 async function page(name) {
-  const html = fill(fill(part(name), '/*STYL*/', part('styl.css')), '/*KLUCZ*/', key);
+  const html = fill(fill(fill(part(name), '/*STYL*/', part('styl.css')), '/*KLUCZ*/', key), '/*JEZYK*/', lang);
   const m = /<script>([\s\S]*?)<\/script>/.exec(html), r = await minify(m[1], { ecma: 2020, format: { comments: false } });
   writeFileSync(join(dist, name), html.slice(0, m.index) + '<script>' + r.code + '</script>' + html.slice(m.index + m[0].length));
 }

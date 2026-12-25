@@ -33,7 +33,7 @@ export async function onRequest({ request, env }) {
   } catch (e) {
     console.error('straznik', e && e.message || e);
     return p.startsWith('/api/') ? json(503, { blad: 'serwer', tekst: 'Serwer kont chwilowo nie odpowiada. Spróbuj za chwilę.' })
-      : new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:17px/1.5 sans-serif;background:#060907;color:#f4eedc;padding:28px"><p>Serwer kont chwilowo nie odpowiada. Odśwież stronę za minutę.</p>', { status: 503, headers: { ...naglowki, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+      : new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:17px/1.5 sans-serif;background:#060907;color:#f4eedc;padding:28px"><p>Serwer kont chwilowo nie odpowiada. Odśwież stronę za minutę.</p><p>The account server is not responding right now. Refresh the page in a minute.</p>', { status: 503, headers: { ...naglowki, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
 }
 const konta = (env) => env.KONTA.get(env.KONTA.idFromName('konta'));

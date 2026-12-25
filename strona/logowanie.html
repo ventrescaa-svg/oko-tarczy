@@ -9,15 +9,19 @@
 <link rel="icon" href="/grafika/ikona-192.png">
 <link rel="apple-touch-icon" href="/grafika/ikona-192.png">
 <title>Oko Tarczy: logowanie</title>
+<script id="jezyk">try { if (localStorage.getItem('oko-lang') === 'en') document.documentElement.lang = 'en'; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /*STYL*/
+.jezyki{position:absolute;z-index:2;top:max(8px,env(safe-area-inset-top));right:max(8px,calc(50% - 272px))}
+main{position:relative}
 .oko{height:min(34vh,260px);margin:calc(-1 * max(20px,env(safe-area-inset-top))) -16px -34px;background:url(/grafika/oko.jpg) center 45%/cover;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
 </style>
 </head>
 <body>
 <main>
+  <div class="jezyki" role="group" aria-label="Język / Language"><button type="button" data-lang="pl" lang="pl" aria-label="Polski">PL</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div>
   <div class="oko" aria-hidden="true"></div>
   <h1>Oko <span>Tarczy</span></h1>
   <p class="szary" id="czekaj" role="status">Sprawdzam to urządzenie…</p>
@@ -47,11 +51,13 @@
 (() => {
   'use strict';
   /*KLUCZ*/
+  /*JEZYK*/
+  przetlumacz();
   const $ = (s) => document.querySelector(s);
   const pierwszy = location.hash === '#start';
   const dalej = async () => {
     // Ciasteczko się nie zapisało? Bez tego sprawdzenia strona wczytywałaby się w kółko.
-    if ((await Wejscie.polecenie('stan')).kod === 401) { pokaz('Ta przeglądarka nie zapisuje ciasteczek, a bez nich logowanie nie działa. Włącz je i spróbuj jeszcze raz.'); return; }
+    if ((await Wejscie.polecenie('stan')).kod === 401) { pokaz(po('Ta przeglądarka nie zapisuje ciasteczek, a bez nich logowanie nie działa. Włącz je i spróbuj jeszcze raz.')); return; }
     if (pierwszy) location.replace('/konto'); else if (location.pathname.startsWith('/logowanie')) location.replace('/'); else location.reload();
   };
   function pokaz(blad) {
@@ -59,23 +65,23 @@
     $('#blad').hidden = !blad; $('#blad').textContent = blad || '';
   }
   if (pierwszy) {
-    $('#tytul').textContent = 'Załóż konto właściciela'; $('#wejdz').textContent = 'Załóż konto'; $('#pole-kod').hidden = false; $('#kod').required = true;
-    $('#haslo').autocomplete = 'new-password'; $('#opis').textContent = 'Wymyśl login i hasło (co najmniej 8 znaków). Kod startowy działa tylko raz.';
+    $('#tytul').textContent = po('Załóż konto właściciela'); $('#wejdz').textContent = po('Załóż konto'); $('#pole-kod').hidden = false; $('#kod').required = true;
+    $('#haslo').autocomplete = 'new-password'; $('#opis').textContent = po('Wymyśl login i hasło (co najmniej 8 znaków). Kod startowy działa tylko raz.');
   }
   $('#f').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('#wejdz').disabled = true; $('#blad').hidden = true;
     try {
       const r = pierwszy ? await Wejscie.start($('#kod').value, $('#login').value, $('#haslo').value) : await Wejscie.haslo($('#login').value, $('#haslo').value);
-      if (r.kod === 200) await dalej(); else pokaz(r.tekst);
-    } catch (x) { pokaz(navigator.onLine === false ? 'Brak internetu.' : 'Nie udało się zalogować (' + (x && x.message || x) + '). Tryb prywatny przeglądarki nie zadziała.'); }
+      if (r.kod === 200) await dalej(); else pokaz(po(r.tekst));
+    } catch (x) { pokaz(navigator.onLine === false ? po('Brak internetu.') : po('Nie udało się zalogować (') + (x && x.message || x) + po('). Tryb prywatny przeglądarki nie zadziała.')); }
   });
   (async () => {
     if (pierwszy) return pokaz();
     try {
       const r = await Wejscie.odnow();
-      if (!r || r.blad === 'urzadzenie') pokaz(); else if (r.kod === 200) await dalej(); else pokaz(r.tekst);
-    } catch (x) { pokaz(navigator.onLine === false ? 'Brak internetu.' : ''); }
+      if (!r || r.blad === 'urzadzenie') pokaz(); else if (r.kod === 200) await dalej(); else pokaz(po(r.tekst));
+    } catch (x) { pokaz(navigator.onLine === false ? po('Brak internetu.') : ''); }
   })();
 })();
 </script>

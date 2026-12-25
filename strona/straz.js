@@ -2,12 +2,13 @@
 // Brak sieci albo awaria serwera nie przerywa gry; przerywa ją tylko wyraźna odmowa. Wklejane do aplikacji przy budowaniu.
 (() => {
   /*KLUCZ*/
+  /*JEZYK*/
   const ZNAK = 'okoznak000000000', CO = 15 * 60e3;
   let ostatnio = 0, trwa = false;
   function zamknij(tekst) {
     document.querySelectorAll('video').forEach(v => { try { v.srcObject.getTracks().forEach(t => t.stop()); } catch (e) { /* bez kamery */ } });
-    document.body.innerHTML = '<div style="font:17px/1.5 Barlow,sans-serif;max-width:460px;margin:0 auto;padding:18vh 24px;color:#fff"><h1 style="font:700 2rem/1.1 Barlow Condensed,sans-serif;margin:0 0 12px">Dostęp wyłączony</h1><p id="z-t"></p><p><a href="" style="color:#f2b441">Zaloguj się</a></p></div>';
-    document.getElementById('z-t').textContent = tekst + ' Rozpoczęta gra jest zapisana na tym urządzeniu.';
+    document.body.innerHTML = '<div style="font:17px/1.5 Barlow,sans-serif;max-width:460px;margin:0 auto;padding:18vh 24px;color:#fff"><h1 style="font:700 2rem/1.1 Barlow Condensed,sans-serif;margin:0 0 12px">' + po('Dostęp wyłączony') + '</h1><p id="z-t"></p><p><a href="" style="color:#f2b441">' + po('Zaloguj się') + '</a></p></div>';
+    document.getElementById('z-t').textContent = po(tekst) + po(' Rozpoczęta gra jest zapisana na tym urządzeniu.');
     document.querySelector('a[href=""]').addEventListener('click', (e) => { e.preventDefault(); location.reload(); });
   }
   async function pytaj() {
