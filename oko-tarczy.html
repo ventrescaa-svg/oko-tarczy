@@ -30,6 +30,7 @@
   --gutter-l:max(16px, env(safe-area-inset-left, 0px));
   --gutter-r:max(16px, env(safe-area-inset-right, 0px));
   --ease:cubic-bezier(.2,.8,.2,1);
+  --pw:1vw;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -200,13 +201,16 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .btn-row .btn{flex:1}
 
 /* ---------- Game ----------
+   Read from the throwing line, 2.4 m away (2026.12.25f): on a 6.3" phone 1 px is 0.19 mm, so letters below ~40 px of font size
+   (5 mm) are a blur. Name, checkout, darts, the others' scores and the Cricket marks are therefore 40 px and more; averages
+   and labels stay small. --remH = height of the row with the number; the checkout stands beside it, one dart under another.
    Portrait: thin top bar, camera panel, red bar with the player at the board, cream slab with the score, buttons. */
 .game-top{display:flex;align-items:center;gap:8px;padding:6px var(--gutter-r) 6px var(--gutter-l);background:var(--bg)}
 .game-top .spacer{flex:1}
 .game-top .icon{width:40px;height:40px}
-#scr-stage.mode-game #stage{min-height:45vh}
+#scr-stage.mode-game #stage{min-height:36vh}
 .board-panel{flex:0 1 auto;overflow:auto;padding:0 var(--gutter-r) 10px var(--gutter-l);background:var(--cream);color:var(--ink);position:relative}
-.chip{display:inline-flex;align-items:center;gap:9px;min-height:36px;padding:4px 13px 4px 11px;border-radius:var(--r);background:var(--panel-2);font-size:.95rem;font-weight:600;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .3s, color .3s}
+.chip{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:4px 13px 4px 11px;border-radius:var(--r);background:var(--panel-2);font:600 1.3rem/1.1 var(--display);letter-spacing:.02em;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .3s, color .3s}
 .chip b{font-weight:600}
 .chip i{position:relative;width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none;transition:background-color .3s}
 .chip[data-s="ready"] i{background:var(--green-t)}
@@ -218,7 +222,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .chip[data-s="win"]{background:var(--green);color:#fff}
 .chip[data-s="win"] i{background:#fff}
 .chip[data-s="manual"] i{background:var(--cream)}
-.active{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who who" "co rem" "darts darts" "cr cr" "win win";column-gap:12px;align-items:end}
+.active{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who who" "co rem" "darts darts" "cr cr" "win win";column-gap:12px;align-items:end;--remH:clamp(4.4rem, min(calc(var(--pw) * 46), 21vh), 13rem);grid-template-rows:auto minmax(var(--remH),auto) auto auto auto}
 .active .who{grid-area:who}
 .active .co{grid-area:co}
 .active .rem{grid-area:rem}
@@ -226,24 +230,31 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .active .win{grid-area:win}
 .active .crwrap{grid-area:cr}
 /* the player at the board: a red bar across the screen */
-.who{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0;margin:0 calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l));padding:9px var(--gutter-r) 9px var(--gutter-l);background:var(--red);color:#fff;font:700 1.5rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.who{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0;margin:0 calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l));padding:7px var(--gutter-r) 7px var(--gutter-l);background:var(--red);color:#fff;font:700 clamp(1.6rem, min(calc(var(--pw) * 130 / var(--len, 8)), 5.6vh), 3.4rem)/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .who>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who .avg{flex:none;font:600 1rem/1 var(--body);text-transform:none;letter-spacing:0}
 .who .avg:empty{display:none}
-.rem{--rem:clamp(4.4rem, min(38vw, 17.5vh), 11rem);font:700 var(--rem)/.8 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:calc(var(--rem) * .1) 0 calc(var(--rem) * .1);text-align:right}
-.rem.long{--rem:clamp(3.4rem, min(26vw, 15vh), 8rem)}
+.rem{--rem:var(--remH);align-self:center;font:700 var(--rem)/.8 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:calc(var(--rem) * .1) 0;text-align:right}
+/* three digits beside a checkout */
+.active:has(.rt) .rem.n3{--rem:min(var(--remH), calc(var(--pw) * 37))}
+.rem.long{--rem:min(var(--remH), calc(var(--pw) * 26))}
 /* three or four players: their row needs the height */
-@media (orientation:portrait) and (min-height:601px){.board-panel:has(.other + .other) .rem{--rem:clamp(3.8rem, min(34vw, 12.4vh), 9rem)}}
+@media (orientation:portrait){.board-panel:has(.other + .other) .active{--remH:clamp(3.8rem, min(calc(var(--pw) * 36), 16.5vh), 11rem)}}
 /* bust: the score of the turn's start stays, with a red label beside it */
 .rem.bust{display:flex;flex-direction:row-reverse;align-items:flex-end;gap:12px}
 .rem small{font:700 1.3rem/1.2 var(--display);letter-spacing:.03em;padding:3px 9px;border-radius:var(--r);background:var(--red);color:#fff}
-.co{align-self:end;min-height:24px;margin:0 0 calc(clamp(4.4rem, min(38vw, 17.5vh), 11rem) * .1);font:600 1.08rem/1.25 var(--display);letter-spacing:.02em;color:var(--ink-2)}
-.co b{display:table;margin:5px 0 0;padding:4px 10px;border-radius:var(--r);background:var(--ink);color:var(--cream);font-size:1.6rem;font-weight:700;line-height:1.15;letter-spacing:.02em}
+.co{align-self:center;min-width:0;font:600 1.15rem/1.2 var(--display);letter-spacing:.02em;color:var(--ink-2)}
+.co b{display:table;margin:4px 0 0;padding:2px 10px;border-radius:var(--r);background:var(--ink);color:var(--cream);font-size:clamp(1.7rem, min(calc(var(--pw) * 9), 4.4vh), 2.6rem);font-weight:700;line-height:1.1;letter-spacing:.02em}
+/* checkout route: a block per dart, one under another */
+.rt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:4px}
+.rt b{margin:0;padding:1px 9px;line-height:1.06;font-size:min(calc(var(--remH) * .3), calc(var(--pw) * 13.5))}
+.rt b:first-child:nth-last-child(3),.rt b:first-child:nth-last-child(3)~b{font-size:min(calc(var(--remH) * .23), calc(var(--pw) * 13.5))}
+@media (orientation:portrait){.active .rt:has(b:nth-child(3)){margin-bottom:7px}}
 .co .more{display:block;margin-top:5px}
 .co .more i{display:none}
 .darts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:stretch}
 /* a dart: solid block, red for a treble, green for a double, black for a single */
-.slot{min-height:60px;padding:0;border-radius:var(--r-sm);border:0;background:#1d1d20;color:#fff;font:700 2.3rem/1 var(--display);display:grid;place-items:center;position:relative;overflow:hidden;transition:opacity .25s}
+.slot{min-height:62px;padding:0;border-radius:var(--r-sm);border:0;background:#1d1d20;color:#fff;font:700 min(2.85rem, calc(var(--pw) * 12.6))/1 var(--display);display:grid;place-items:center;position:relative;overflow:hidden;transition:opacity .25s}
 .slot.empty{background:var(--slab);color:rgba(11,11,12,.4);font-weight:500}
 .slot.t{background:var(--red)}
 .slot.d{background:var(--green)}
@@ -254,31 +265,63 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .slot.bust{box-shadow:inset 0 0 0 3px var(--amber)}
 .slot.nohit{opacity:.45}
 /* typed-in or corrected dart: a small line under the number */
-.slot.tag{padding-bottom:15px;font-size:1.95rem}
+.slot.tag{padding-bottom:15px;font-size:2.35rem}
+.slot.w4{font-size:2.3rem}
+.slot.w4.tag{font-size:2rem}
 .slot .src{position:absolute;bottom:6px;left:0;right:0;font:600 .7rem/1 var(--body);letter-spacing:.02em;text-align:center}
-.sum{display:grid;place-items:center;min-width:66px;padding:0 4px;font:700 2.3rem/1 var(--display)}
+.sum{display:grid;place-items:center;min-width:66px;padding:0 2px;font:700 2.75rem/.95 var(--display)}
 .sum span{display:block;text-align:center}
-.sum small{display:block;font:600 .78rem/1 var(--body);letter-spacing:.06em;color:var(--ink-2);text-transform:uppercase;text-align:center;margin-bottom:5px}
+.sum small{display:block;font:600 .78rem/1 var(--body);letter-spacing:.06em;color:var(--ink-2);text-transform:uppercase;text-align:center;margin-bottom:4px}
 /* the others: one player gets a full row, more share it */
 .others{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px}
 .others:empty{display:none}
 .other{min-width:0;padding:7px 10px;border-radius:var(--r-sm);background:var(--slab)}
-.other .n{font:700 1.05rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.other .n{font:700 1.25rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .other .m{font-size:.8rem;line-height:1.3;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .other .m:empty{display:none}
 .other .r small{font:600 .8rem/1 var(--body);color:#0b6636;white-space:nowrap}
-.other .r{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font:700 1.9rem/1 var(--display);font-variant-numeric:tabular-nums}
-.other:only-child{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 14px;padding:9px 12px}
-.other:only-child .n{font-size:1.25rem}
+.other .r{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 6px;font:700 clamp(1.9rem, min(calc(var(--pw) * 13.4), 6.4vh), 3.6rem)/1 var(--display);font-variant-numeric:tabular-nums}
+/* among three or four players the score counts, not the average */
+.other:not(:only-child) .m{display:none}
+.other:not(:only-child) .n{font-size:clamp(1rem, calc(var(--pw) * 52 / var(--len, 8)), 1.5rem);line-height:1.2}
+.other:only-child{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 14px;padding:5px 12px}
+.other:only-child .n{font-size:clamp(1.3rem, min(calc(var(--pw) * 74 / var(--len, 8)), 4.4vh), 2.3rem)}
 .other:only-child .m{grid-area:1/2;font-size:.92rem}
-.other:only-child .r{grid-area:1/3;font-size:2rem;gap:10px}
+.other:only-child .r{grid-area:1/3;font-size:clamp(1.9rem, min(calc(var(--pw) * 14), 6.4vh), 3.6rem);gap:10px;flex-wrap:nowrap}
 .other:only-child .r small{order:-1}
 .win{display:grid;gap:12px;margin-top:10px;padding:14px;border-radius:var(--r);background:var(--green);color:#fff}
-.win h3{margin:0;font:700 clamp(1.5rem, 6.6vw, 2.2rem)/1.05 var(--display);text-wrap:balance;text-transform:uppercase;letter-spacing:.02em}
+.win h3{margin:0;font:700 clamp(1.5rem, 9.4vw, 3.4rem)/1.02 var(--display);text-wrap:balance;text-transform:uppercase;letter-spacing:.02em}
 .win .btn:not(.primary){background:rgba(11,11,12,.45)}
 .game-bottom{display:flex;gap:8px;padding-block:8px 10px;background:var(--bg)}
 .game-bottom .btn{flex:1}
 .pad-inline{padding:10px var(--gutter-r) 10px var(--gutter-l);background:var(--bg);overflow:auto}
+
+/* Cricket marks: ink on the cream slab, a closed field = a green block */
+.cr{width:100%;border-collapse:separate;border-spacing:2px 0;margin-top:8px;font:700 1.55rem/1 var(--display);text-align:center;color:var(--ink)}
+.cr .mk{display:block;width:1.3em;height:1.3em;margin:auto;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.cr th,.cr td{padding:4px 4px;border-bottom:2px solid var(--slab-line);height:calc(1.3em + 8px)}
+.cr tbody tr:last-child th,.cr tbody tr:last-child td{border-bottom-color:transparent}
+.cr thead th{height:auto;font:700 1.25rem/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-2);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr th.n{width:2.1em;background:var(--ink);color:var(--cream);border-color:rgba(245,239,223,.18)}
+.cr thead th.n,.cr tfoot th.n{background:transparent;border-color:transparent}
+.cr td.cur,.cr th.cur{background:var(--slab)}
+.cr thead th.cur{background:var(--red);color:#fff;border-color:var(--red)}
+.cr td.c3{background:var(--green);color:#fff;border-color:var(--cream)}
+.cr tr.dead td,.cr tr.dead th{opacity:.3}
+.cr tfoot td{font-size:1.35em;border-top:2px solid var(--ink);border-bottom:0}
+/* lying table (short screens): fields in columns, players in rows */
+.cr.flat{table-layout:fixed;font-size:1.3rem}
+.cr.flat th,.cr.flat td{padding:0;height:clamp(28px, 5.8vh, 50px);vertical-align:middle}
+.cr.flat .mk{width:min(1.4em, 100%);height:min(1.4em, 5.2vh)}
+.cr.flat thead th{height:clamp(20px, 3.8vh, 32px);max-width:none;font:700 clamp(1.15rem, 3.1vh, 1.6rem)/1 var(--display);letter-spacing:0;color:var(--ink);text-overflow:clip}
+.cr.flat .nm{width:22%;padding:0 4px 0 8px;text-align:left;font:700 clamp(1.05rem, 2.7vh, 1.4rem)/1.1 var(--display);text-transform:uppercase;letter-spacing:0;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr.flat tr.cur td{background:var(--slab)}
+.cr.flat tr.cur td.c3{background:var(--green)}
+.cr.flat tr.cur .nm{background:var(--red);color:#fff}
+.cr.flat .pk{width:17%;padding-right:2px;text-align:right;font-size:clamp(1.5rem, 4.4vh, 2.3rem)}
+.cr.flat thead .pk{font:600 .84rem/1 var(--body);text-transform:none;color:var(--ink-2)}
+.cr.flat .dead{opacity:.3}
+@media (max-height:700px){#scr-stage .cr-on .slot{min-height:46px}#scr-stage .cr-on .cr{margin-top:4px}#scr-stage .cr-on .who{margin-bottom:6px}}
 
 /* mode switching */
 #scr-stage.mode-cal .game-only{display:none!important}
@@ -288,39 +331,55 @@ input[type=range]{accent-color:var(--cream);width:100%}
    the score card takes the rest and scrolls on a short one. Every dart is typed in: no "ręcznie" badge. */
 #scr-stage.manual .board-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 #scr-stage.manual .board-panel>.active{flex:1 0 auto;grid-template-rows:auto 1fr auto auto auto}
-#scr-stage.manual .rem,#scr-stage.manual .co{align-self:center}
+/* the phone is in the hand here, not at the board: a little less height for the name, the darts and the number */
+@media (orientation:portrait){
+  #scr-stage.manual .active{--remH:clamp(3.6rem, min(calc(var(--pw) * 42), 15vh), 11rem)}
+  #scr-stage.manual .board-panel:has(.other + .other) .active{--remH:clamp(3.4rem, 10vh, 9rem)}
+  #scr-stage.manual .board-panel:has(.other + .other) .rt{flex-direction:row}
+  #scr-stage.manual .board-panel:has(.other + .other) .rt b{font-size:clamp(1.3rem, 3.4vh, 1.9rem);padding-inline:6px}
+  #scr-stage.manual .who{padding-block:4px;font-size:clamp(1.4rem, min(calc(var(--pw) * 130 / var(--len, 8)), 4.6vh), 3rem)}
+  #scr-stage.manual .slot{min-height:54px}
+  #scr-stage.manual .co{line-height:1}
+  #scr-stage.manual .cr.flat:has(tbody tr:nth-child(4)) td,#scr-stage.manual .cr.flat:has(tbody tr:nth-child(4)) .nm{height:4.5vh}
+}
 #scr-stage.manual .pad-inline{flex:0 0 auto;display:flex;flex-direction:column}
 #scr-stage.manual .pad-inline .mods button{min-height:clamp(42px, 5.6vh, 52px)}
 #scr-stage.manual .pad-inline .nums button{min-height:clamp(42px, 6.6vh, 64px);font-size:clamp(1.35rem, 3.2vh, 1.75rem)}
 #scr-stage.manual .slot .src{display:none}
-#scr-stage.manual .slot.tag{padding-bottom:0;font-size:2.3rem}
+#scr-stage.manual .slot.tag{padding-bottom:0;font-size:min(2.85rem, calc(var(--pw) * 12.6))}
+#scr-stage.manual .slot.tag.w4{font-size:2.3rem}
 /* A finished leg: only its own two buttons („Następny leg”, „Cofnij”); the bottom row and the keypad would do nothing. */
 #scr-stage.won .game-bottom{display:none}
-#scr-stage.won .rem{--rem:4.2rem}
+#scr-stage.won .active{--remH:4.2rem}
 #scr-stage.won .pad-inline{opacity:.3;pointer-events:none}
+@media (orientation:portrait){#scr-stage.won .pad-inline{display:none}}
 /* Camera picture hidden: the whole phone is a scoreboard. */
 #scr-stage.camhidden #stage{flex:0 0 2px;min-height:2px!important;opacity:.01}
 #scr-stage.camhidden .board-panel{flex:1 1 auto;display:flex;flex-direction:column}
 #scr-stage.camhidden .board-panel>.active{flex:1 0 auto;grid-template-rows:auto 1fr auto auto auto}
 @media (orientation:portrait){
   #scr-stage.camhidden .active:not(.x){grid-template-areas:"who who" "rem rem" "co co" "darts darts" "cr cr" "win win";grid-template-rows:auto 1fr auto auto auto auto}
-  #scr-stage.camhidden .rem{--rem:clamp(7rem, min(60vw, 34vh), 24rem);text-align:center;align-self:center}
+  #scr-stage.camhidden .active{--remH:clamp(7rem, min(60vw, 34vh), 24rem)}
+  #scr-stage.camhidden .rem{--rem:var(--remH);text-align:center;align-self:center}
   #scr-stage.camhidden .rem.long{--rem:clamp(5rem, min(38vw, 28vh), 16rem)}
   #scr-stage.camhidden .rem.bust{justify-content:center;flex-direction:column-reverse;align-items:center}
   #scr-stage.camhidden .co{margin-bottom:14px;font-size:1.3rem;text-align:center}
-  #scr-stage.camhidden .co b{margin-inline:auto;font-size:2.3rem}
-  #scr-stage.camhidden .slot{min-height:84px;font-size:3rem}
+  #scr-stage.camhidden .co b{margin-inline:auto;font-size:clamp(2.3rem, 13vw, 4.6rem)}
+  #scr-stage.camhidden .rt{flex-direction:row;justify-content:center;gap:8px}
+  #scr-stage.camhidden .rt b{margin:0;padding-inline:8px}
+  #scr-stage.camhidden .board-panel:has(.other + .other) .active{--remH:clamp(6rem, min(60vw, 26vh), 24rem)}
+  #scr-stage.camhidden .slot{min-height:clamp(56px, 10.8vh, 84px);font-size:min(3.2rem, 13vw)}
+  #scr-stage.camhidden .slot.w4{font-size:min(2.5rem, 10.4vw)}
 }
 /* Cricket: the marks table matters most; the points are in the table, so the big number and its label give up their place. */
 #scr-stage .cr-on .active{grid-template-areas:"who who" "darts darts" "cr cr" "win win";grid-template-rows:auto minmax(auto,1fr) auto auto}
 #scr-stage .cr-on .co,#scr-stage .cr-on .rem{display:none}
-#scr-stage .cr-on .who{margin-bottom:10px}
+#scr-stage .cr-on .who{margin-bottom:8px}
 #scr-stage .cr-on .darts{align-self:stretch;max-height:130px}
-#scr-stage.camhidden .cr{font-size:1.7rem}
-#scr-stage.camhidden .cr th,#scr-stage.camhidden .cr td{padding-block:min(1.1vh, 12px)}
+#scr-stage.camhidden .cr:not(.flat){font-size:clamp(1.55rem, 4.1vh, 2.4rem)}
 @media (orientation:landscape) and (min-width:640px){
-  /* Landscape: camera on the left, top bar + score card + buttons on the right. */
-  #scr-stage.mode-game{display:grid;grid-template-columns:1fr minmax(300px,38%);grid-template-rows:auto 1fr auto}
+  /* Landscape: camera on the left (the board fills its half), top bar + score card + buttons on the right. */
+  #scr-stage.mode-game{--pw:.5vw;display:grid;grid-template-columns:minmax(0,1fr) 50%;grid-template-rows:auto 1fr auto}
   #scr-stage.mode-game .game-top{grid-column:2;grid-row:1}
   #scr-stage.mode-game #stage{grid-column:1;grid-row:1 / span 3;min-height:0}
   #scr-stage.mode-game .board-panel{grid-column:2;grid-row:2;overflow:auto}
@@ -330,53 +389,97 @@ input[type=range]{accent-color:var(--cream);width:100%}
   #scr-stage.mode-cal .cal-top{grid-column:2;grid-row:1;background:var(--panel)}
   #scr-stage.mode-cal .cal-bottom{grid-column:2;grid-row:2;align-content:end;overflow:auto}
   #scr-stage.mode-game .pad-inline{grid-column:1;grid-row:1 / span 3}
-  .rem{--rem:clamp(4rem, min(13vw, 29vh), 13rem)}
-  .rem.long{--rem:clamp(3rem, min(9.5vw, 24vh), 9rem)}
-  .co{margin-bottom:calc(clamp(4rem, min(13vw, 29vh), 13rem) * .1)}
+  .active,#scr-stage.manual .active{--remH:clamp(4rem, min(calc(var(--pw) * 44), 28vh), 18rem)}
   /* typing in landscape: the keys take the whole left side */
   #scr-stage.manual .pad-inline>.pad{margin-top:0;flex:1;grid-template-rows:auto minmax(0,1fr)}
   #scr-stage.manual .pad-inline .nums{grid-auto-rows:minmax(42px,1fr)}
-  .win h3{font-size:clamp(1.2rem, 2.4vw, 2rem)}
+  .win h3{font-size:clamp(1.3rem, 3.2vw, 2.6rem)}
   /* messages over the camera, not over the player's name */
   #scr-stage:not([hidden])~.toast{left:30%;max-width:54vw}
 }
 @media (orientation:landscape) and (min-width:640px) and (max-height:480px){
-  .who{padding-block:6px;font-size:1.3rem}
-  .slot{min-height:48px;font-size:1.9rem}
-  .slot.tag,#scr-stage.manual .slot.tag{font-size:1.65rem}
-  .sum{font-size:1.9rem}
-  .other:only-child{padding-block:5px}
+  .game-top{padding-block:4px}
+  .who{padding-block:3px;font-size:clamp(1.4rem, min(calc(var(--pw) * 130 / var(--len, 8)), 9vh), 2.2rem)}
+  .slot{min-height:50px;font-size:2.4rem}
+  .slot.w4{font-size:2.1rem}
+  .slot.tag,#scr-stage.manual .slot.tag{font-size:2rem}
+  .sum{font-size:2.2rem}
+  .sum small{font-size:.7rem;margin-bottom:2px}
+  .others{margin-top:6px}
+  .other .r,.other:only-child .r{font-size:clamp(1.7rem, 10vh, 2.6rem)}
+  .other:only-child{padding-block:2px}
+  .other:only-child .n{font-size:clamp(1.2rem, 7.4vh, 1.9rem)}
+  .board-panel{padding-bottom:6px}
   .game-bottom{padding-block:6px}
+  .board-panel:has(.other + .other) .active,#scr-stage.manual .board-panel:has(.other + .other) .active{--remH:21vh}
+  .other:not(:only-child){padding-block:3px}
+  .other:not(:only-child) .n{font-size:1rem}
+  .other:not(:only-child) .r{font-size:1.7rem;flex-wrap:nowrap}
+  /* a finished leg: who won, the two buttons, the others */
+  #scr-stage.won .rem,#scr-stage.won .co{display:none}
+  #scr-stage.won .active{--remH:8px}
+  #scr-stage.won .win{gap:8px;padding:10px 14px}
+  .cr{margin-top:4px}
+  .cr.flat th,.cr.flat td{height:8.6vh}
+  .cr.flat .mk{height:7.4vh}
+  .cr.flat:not(:has(tbody tr:nth-child(3))) td,.cr.flat:not(:has(tbody tr:nth-child(3))) .nm{height:13vh}
+  .cr.flat:not(:has(tbody tr:nth-child(3))) .mk{height:10vh;width:min(10vh, 100%)}
+  .cr.flat thead th{height:6.4vh;font-size:5.6vh}
+  .cr.flat .nm{font-size:clamp(1.05rem, 5.4vh, 1.5rem)}
+  .cr.flat .pk{font-size:8vh}
+}
+/* a tablet lying down that counts by itself: the card fills its half */
+@media (orientation:landscape) and (min-width:640px) and (min-height:560px){
+  #scr-stage.mode-game .board-panel{display:flex;flex-direction:column}
+  #scr-stage.mode-game .board-panel>.active{flex:1 0 auto;grid-template-rows:auto minmax(var(--remH),1fr) auto auto auto}
+  #scr-stage.mode-game .cr-on>.active{grid-template-rows:auto auto 1fr auto}
+  #scr-stage.mode-game .slot{min-height:12vh;font-size:min(9vh, calc(var(--pw) * 12))}
+  #scr-stage.mode-game .sum{font-size:7vh}
+  #scr-stage.mode-game .who{font-size:clamp(1.6rem, min(calc(var(--pw) * 130 / var(--len, 8)), 7vh), 5rem)}
+  #scr-stage.mode-game .cr:not(.flat){font-size:min(5.4vh, 3.4rem)}
 }
 @media (max-height:700px) and (orientation:portrait){
   /* short phones: keep the whole keypad and as much of the Cricket marks as fits */
-  #scr-stage.mode-game #stage{min-height:38vh}
-  .rem{--rem:clamp(4rem, min(34vw, 15vh), 11rem)}
-  .rem.long{--rem:clamp(3rem, min(24vw, 13vh), 8rem)}
-  #scr-stage.manual .board-panel:has(.other + .other) .rem{--rem:clamp(3.4rem, 10vh, 5rem)}
-  .co{margin-bottom:10px}
-  .who{padding-block:7px;font-size:1.35rem}
-  .slot{min-height:50px;font-size:2rem}
-  .other:only-child{padding-block:6px}
-  .cr{font-size:1.05rem;margin-top:6px}
-  .cr th,.cr td{padding:1px 4px}
-  .cr thead th{font-size:.8rem}
-  .cr tfoot td{font-size:1.2rem}
+  #scr-stage.mode-game #stage{min-height:30vh}
+  .active{--remH:clamp(4rem, min(calc(var(--pw) * 44), 18.5vh), 11rem)}
+  .who{padding-block:5px}
+  .slot{min-height:52px;font-size:2.4rem}
+  .slot.w4{font-size:2.05rem}
+  .slot.tag{font-size:2.05rem}
+  #scr-stage.manual .slot.tag{font-size:2.4rem}
+  .sum{font-size:2.3rem}
+  .other:only-child{padding-block:3px}
   #scr-stage.manual .pad-inline{padding-block:8px}
+  #scr-stage.manual .active{--remH:clamp(3.4rem, 13.5vh, 11rem)}
+  #scr-stage.manual .slot{min-height:46px}
+  #scr-stage.manual .other:not(:only-child){padding-block:4px}
+  #scr-stage.manual .other:not(:only-child) .r{font-size:1.75rem;flex-wrap:nowrap}
+  #scr-stage.manual .cr.flat:has(tbody tr:nth-child(4)) td,#scr-stage.manual .cr.flat:has(tbody tr:nth-child(4)) .nm{height:22px}
+  #scr-stage.manual .cr.flat:has(tbody tr:nth-child(4)) .mk{height:20px}
   #scr-stage.manual .pad-inline .pad,#scr-stage.manual .pad-inline .nums{gap:6px}
   #scr-stage.manual .pad-inline .mods button{min-height:38px}
   #scr-stage.manual .pad-inline .nums button{min-height:38px;font-size:1.3rem}
   .game-bottom .btn{min-height:44px}
 }
 @media (max-height:600px) and (orientation:portrait){
-  .rem{--rem:3.9rem}
-  .rem.long{--rem:3.2rem}
-  .co{margin-bottom:6px;font-size:.98rem}
-  .co b{font-size:1.3rem;padding:2px 8px;margin-top:3px}
-  .who{padding-block:5px;font-size:1.2rem}
-  .slot,#scr-stage .cr-on .slot{min-height:40px;font-size:1.7rem}
-  .slot.tag,#scr-stage.manual .slot.tag{font-size:1.5rem}
-  .sum{font-size:1.6rem}
+  .co{font-size:.98rem}
+  .co b{padding-inline:7px}
+  .who{padding-block:3px}
+  .slot,#scr-stage .cr-on .slot{min-height:44px;font-size:2.05rem}
+  .slot.w4,.slot.tag,#scr-stage.manual .slot.tag{font-size:1.75rem}
+  #scr-stage.manual .active{--remH:3.4rem}
+  #scr-stage.manual .who{padding-block:2px;font-size:1.4rem}
+  #scr-stage.manual .slot{min-height:40px}
+  #scr-stage.manual .rt{flex-direction:row}
+  #scr-stage.manual .rt b,#scr-stage.manual .co b{font-size:1.3rem;padding-inline:6px}
+  #scr-stage.manual .other:only-child{padding-block:1px}
+  #scr-stage.manual .other:only-child .r{font-size:1.75rem}
+  #scr-stage.manual .cr.flat td,#scr-stage.manual .cr.flat .nm{height:28px}
+  #scr-stage.manual .cr.flat:has(tbody tr:nth-child(4)) td,#scr-stage.manual .cr.flat:has(tbody tr:nth-child(4)) .nm{height:21px}
+  #scr-stage.manual .cr.flat:has(tbody tr:nth-child(4)) .mk{height:19px}
+  #scr-stage.manual .cr.flat thead th{height:18px}
+  .others:has(.other + .other) .r{font-size:1.8rem}
+  .sum{font-size:1.9rem}
   .sum small{font-size:.66rem;margin-bottom:2px}
   .others{margin-top:6px}
   .other:only-child{padding-block:3px}
@@ -412,6 +515,11 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .nums button{min-height:50px;border-radius:var(--r-sm);border:0;background:var(--panel-3);font:700 1.6rem/1 var(--display);transition:transform .1s var(--ease), background-color .15s}
 .nums button:active,.mods button:active,.seg button:active{transform:scale(.95)}
 .nums .wide{grid-column:span 1}
+/* „Podwójne”/„Potrójne” chosen: the keys say D20 / T20 and take its colour, so the choice is seen where the finger goes */
+.mods:has([data-m="2"][aria-pressed="true"])+.nums button[data-n]{box-shadow:inset 0 -4px 0 var(--green)}
+.mods:has([data-m="3"][aria-pressed="true"])+.nums button[data-n]{box-shadow:inset 0 -4px 0 var(--red)}
+.mods:has([data-m="2"][aria-pressed="true"])+.nums button[data-n]::before{content:"D";color:var(--green-t)}
+.mods:has([data-m="3"][aria-pressed="true"])+.nums button[data-n]::before{content:"T";color:var(--red-t)}
 .menu{display:grid}
 .menu .btn{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 4px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:1.05rem}
 .menu .btn[data-act]::before{content:"";width:22px;height:22px;flex:none;background:var(--fg);-webkit-mask:var(--ic) center / contain no-repeat;mask:var(--ic) center / contain no-repeat}
@@ -452,6 +560,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
 #seg-mode button[aria-pressed="true"] small{color:#fff}
 #sh-new .btn-row,#sh-stats .btn-row,#set-close{position:sticky;bottom:0;z-index:2}
 #sh-new .btn-row,#sh-stats .btn-row{bottom:calc(-1 * var(--sheet-pb));margin:0 calc(-1 * var(--gutter-r)) calc(-1 * var(--sheet-pb)) calc(-1 * var(--gutter-l));padding:12px var(--gutter-r) var(--sheet-pb) var(--gutter-l);background:var(--panel)}
+#new-go{flex:2}
 #sh-stats .st-card .btn-row{position:static;margin:0;padding:0}
 #set-close{min-height:52px;box-shadow:0 0 0 12px var(--panel), 0 calc(var(--sheet-pb) + 6px) 0 12px var(--panel)}
 /* Settings: groups under a heading, no boxes */
@@ -471,31 +580,6 @@ input[type=range]{accent-color:var(--cream);width:100%}
 #gh-box{display:contents}
 #gh-box>.toggle+.toggle{border-top:1px solid var(--line)}
 .set-group .field{padding:6px 0}
-/* Cricket marks: ink on the cream slab */
-.cr{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px;font:700 1.35rem/1 var(--display);text-align:center;color:var(--ink)}
-.cr th,.cr td{padding:4px 4px;border-bottom:1px solid var(--slab-line)}
-.cr tbody tr:last-child th,.cr tbody tr:last-child td{border-bottom:0}
-.cr thead th{font:700 .98rem/1.15 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-2);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cr th.n{width:46px;background:var(--ink);color:var(--cream);border-color:rgba(245,239,223,.18)}
-.cr thead th.n,.cr tfoot th.n{background:transparent;border-color:transparent}
-.cr td.cur,.cr th.cur{background:var(--slab)}
-.cr thead th.cur{background:var(--red);color:#fff;border-color:var(--red)}
-.cr td.c3{color:var(--green)}
-.cr tr.dead td,.cr tr.dead th{opacity:.3}
-.cr tfoot td{font-size:1.65rem;border-top:2px solid var(--ink);border-bottom:0}
-/* lying table (short screens): fields in columns, players in rows */
-.cr.flat{table-layout:fixed;font-size:1.3rem}
-.cr.flat th,.cr.flat td{padding:0 2px;height:38px;vertical-align:middle}
-.cr.flat thead th{height:26px;max-width:none;font:700 1.15rem/1 var(--display);color:var(--ink);text-overflow:clip}
-.cr.flat .nm{width:27%;padding-left:10px;text-align:left;font:700 1.05rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cr.flat tr.cur th,.cr.flat tr.cur td{background:var(--slab)}
-.cr.flat tr.cur .nm{color:var(--ink);box-shadow:inset 4px 0 0 var(--red)}
-.cr.flat .pk{width:54px;padding-right:9px;text-align:right;font-size:1.6rem}
-.cr.flat thead .pk{font:600 .84rem/1 var(--body);text-transform:none;color:var(--ink-2)}
-.cr.flat td.c3{font-size:.8em}
-.cr.flat .dead{opacity:.3}
-@media (min-height:860px){.cr.flat{font-size:1.45rem}.cr.flat th,.cr.flat td{height:42px}}
-@media (max-height:700px){.cr.flat{font-size:1.2rem}.cr.flat th,.cr.flat td{height:27px}.cr.flat thead th{height:20px}.cr.flat .pk{font-size:1.35rem}#scr-stage .cr-on .slot{min-height:46px}#scr-stage .cr-on .cr{margin-top:4px}#scr-stage .cr-on .who{margin-bottom:8px}}
 /* Statistics */
 #stats-who button{min-height:42px}
 .st-card{display:grid;gap:12px;padding:14px 0 4px;border-top:2px solid var(--line-2)}
@@ -593,15 +677,23 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .tb-status{font:600 clamp(1rem,2.4vw,1.7rem)/1.2 var(--display);letter-spacing:.03em;color:var(--amber);text-align:center;min-height:1.2em;margin:0}
 /* a player: name bar above, number below; red and cream for the one at the board */
 .tb-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(8px,1.4vw,16px);flex:1 0 auto}
-.tb-p{display:grid;grid-template-rows:auto 1fr auto;border-radius:var(--r);overflow:hidden;background:var(--panel-2)}
+.tb-p{container-type:inline-size;display:grid;grid-template-rows:auto 1fr auto;border-radius:var(--r);overflow:hidden;background:var(--panel-2)}
 .tb-p.cur{background:var(--cream);color:var(--ink)}
-.tb-p .n{padding:clamp(7px,1.1vw,14px) clamp(12px,1.8vw,24px);background:var(--panel-3);font:700 clamp(1.3rem,2.8vw,2.4rem)/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-p .n{padding:clamp(7px,1.1vw,14px) clamp(12px,1.8vw,24px);background:var(--panel-3);font:700 clamp(1.3rem,min(calc(130cqw / var(--len, 8)),7vh),4.6rem)/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tb-p.cur .n{background:var(--red);color:#fff}
-.tb-p .r{align-self:center;padding:clamp(6px,1vw,14px) clamp(12px,1.8vw,24px) 0;font:700 clamp(4.4rem,min(15vw,22vh),14rem)/.86 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tb-p .b{align-self:center;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:clamp(6px,1vw,14px) clamp(12px,1.8vw,24px) 0;--pw:1cqw;--remH:min(46cqw,30vh)}
+/* lying screen: the checkout stands beside the number, as on the phone; upright: a line of its own under the darts */
+.tb-p .co{display:none}
+@media (orientation:landscape){#scr-tb .tb-p .co{display:block}#scr-tb .tb-co{display:none}.tb-p .b:has(.rt) .r.n3{font-size:min(34cqw,30vh)}.tb-players{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+@media (orientation:portrait){.tb-players:has(.tb-p:nth-child(3)) .tb-p .r{font-size:min(46cqw,12.5vh)}}
+.tb-p .r{font:700 clamp(4.4rem,min(46cqw,30vh),24rem)/.86 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tb-p .r.bust{color:var(--red)}
 .tb-p .s{padding:4px clamp(12px,1.8vw,24px) clamp(8px,1.2vw,16px);font-size:clamp(.9rem,1.6vw,1.2rem);font-weight:500;color:var(--muted);min-height:1.6em}
 .tb-p.cur .s{color:var(--ink-2)}
-.tb-solo .tb-p .r{font-size:clamp(7rem,min(34vw,26vh),24rem);text-align:center}
+.tb-p .r.long{font-size:clamp(3.4rem,min(38cqw,30vh),20rem)}
+.tb-solo .tb-p .r{font-size:clamp(7rem,min(44cqw,31vh),30rem);text-align:center}
+.tb-solo .tb-p .b{justify-content:center;gap:5cqw}
+#tb-main:has(#tb-win:not([hidden])) .tb-p .r{font-size:clamp(3.4rem,min(40cqw,20vh),16rem)}
 .tb-solo .tb-p .n,.tb-solo .tb-p .s{text-align:center}
 .tb-turn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:clamp(6px,1.2vw,14px);align-items:stretch}
 .tb-turn .slot{min-height:clamp(64px,13vh,140px);font-size:clamp(2.4rem,min(6.4vw,9vh),5.4rem);background:var(--panel-3)}
@@ -611,24 +703,42 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .tb-sum{display:grid;place-items:center;align-content:center;gap:4px;min-width:clamp(80px,14vw,180px);border-radius:var(--r-sm);background:var(--cream);color:var(--ink)}
 .tb-sum small{font:600 .84rem/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .tb-sum b{font:700 clamp(2.2rem,min(5.4vw,7vh),4.6rem)/1 var(--display)}
-.tb-co{text-align:center;font:600 clamp(1.2rem,3.4vw,2.6rem)/1.15 var(--display);letter-spacing:.02em;color:var(--fg);min-height:1.15em;margin:0}
-.tb-co b{display:inline-block;padding:0 .3em;border-radius:var(--r);background:var(--cream);color:var(--ink)}
+.tb-co{text-align:center;font:700 clamp(1.4rem,min(6.4vw,8vh),4.6rem)/1.15 var(--display);letter-spacing:.02em;color:var(--fg);min-height:1.15em;margin:0}
+.tb-co .rt{display:inline-flex;flex-direction:row;gap:.25em;margin:0;vertical-align:middle}
+.tb-co b,.tb-co .rt b,.tb-co .rt b:first-child:nth-last-child(3),.tb-co .rt b:first-child:nth-last-child(3)~b{display:inline-block;padding:0 .3em;font-size:1em;line-height:1.15;border-radius:var(--r);background:var(--cream);color:var(--ink)}
 .tb-co .more i{font-style:normal}
 .tb-co:empty,#tb-main:has(#tb-win:not([hidden])) .tb-tip{display:none}
 #tb-cricket:not(:empty){padding:0 clamp(6px,1vw,14px) 6px;border-radius:var(--r);background:var(--cream)}
 /* Cricket: the points stand in the table too, so on a wide screen the table takes the right half */
 #tb-main:has(#tb-cricket table) .tb-co{display:none}
+/* every name and all points stand in the table: beside it only the player at the board */
+#tb-main:has(#tb-cricket table) .tb-p:not(.cur):not(:only-child){display:none}
+#tb-main:has(#tb-cricket table) .tb-players:not(:has(.cur)):has(.tb-p + .tb-p){display:none}
 @media (orientation:landscape){
-  #tb-main:has(#tb-cricket table){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(auto,1fr);grid-auto-rows:auto}
+  #tb-main:has(#tb-cricket table){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto minmax(auto,1fr);grid-auto-rows:auto}
   #tb-main:has(#tb-cricket table)>*{grid-column:1}
-  #tb-main:has(#tb-cricket table) .tb-players{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
-  #tb-main:has(#tb-cricket table) .tb-p .r{font-size:clamp(2.6rem,min(7vw,17vh),8rem)}
+  #tb-main:has(#tb-cricket table) .tb-turn .slot{font-size:clamp(1.8rem,min(4.4vw,8vh),4.4rem)}
+  #tb-main:has(#tb-cricket table) .tb-sum{min-width:clamp(64px,8vw,120px)}
   #tb-main>#tb-cricket:not(:empty){grid-column:2;grid-row:1 / span 6;display:grid}
   #tb-cricket .cr{height:100%}
 }
-#tb-cricket .cr{margin-top:0;font-size:clamp(1.3rem,3vw,2.4rem)}
-#tb-cricket .cr th.n{width:clamp(46px,7vw,90px)}
-#tb-cricket .cr thead th{font-size:clamp(1rem,1.9vw,1.5rem);max-width:none;padding-block:6px}
+#tb-cricket .cr{table-layout:fixed;margin-top:0;font-size:clamp(1.3rem,min(5vw,5.6vh),4.4rem)}
+#tb-cricket .cr thead th{font-size:clamp(1rem,min(3vw,4.4vh),2.6rem);max-width:none;padding:6px 2px}
+@media (orientation:portrait){
+  #tb-main:has(#tb-cricket table) .tb-tip{display:none}
+  #tb-main:has(#tb-cricket table) .tb-players{flex:0 0 auto}
+  /* name and points in one line: the height goes to the table */
+  #tb-main:has(#tb-cricket table) .tb-p{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto}
+  #tb-main:has(#tb-cricket table) .tb-p .n{display:grid;align-items:center}
+  #tb-main:has(#tb-cricket table) .tb-p .b{padding-block:1vh}
+  #tb-main:has(#tb-cricket table) .tb-p .r{font-size:min(24cqw,9vh)}
+  #tb-main:has(#tb-cricket table) .tb-p .s{display:none}
+  #tb-main:has(#tb-cricket table) .tb-turn .slot{min-height:7.4vh;font-size:min(6.4vh,13vw)}
+  #tb-main>#tb-cricket:not(:empty){flex:1 0 auto;display:grid}
+  #tb-cricket .cr{font-size:clamp(1.2rem,min(7vw,3.3vh),4.4rem)}
+  #tb-cricket .cr th,#tb-cricket .cr td{padding-block:.35vh}
+}
+@media (orientation:portrait) and (max-height:700px){#tb-main .tb-tip{display:none}.tb-p .r,.tb-players:has(.tb-p:nth-child(3)) .tb-p .r{font-size:clamp(2.6rem,9vh,4.4rem)}.tb-p .n{padding-block:4px}.tb-p .s{padding-bottom:4px;min-height:0}#tb-cricket .cr{font-size:2.6vh}#tb-main:has(#tb-cricket table) .tb-ctl{padding:4px 0}#tb-main:has(#tb-cricket table) .tb-ctl .btn{min-height:46px}}
 .tb-win{padding:clamp(12px,min(3vw,2.4vh),30px);border-radius:var(--r);background:var(--green);color:#fff;text-align:center;font:700 clamp(1.8rem,min(5vw,6.5vh),4rem)/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .tb-ctl{position:sticky;bottom:0;margin-top:auto;padding:8px 0;background:var(--bg);z-index:2}
 .tb-ctl[hidden]{display:none}
@@ -638,16 +748,18 @@ input[type=range]{accent-color:var(--cream);width:100%}
   .tb{padding-block:6px}
   .tb-top .btn{min-height:36px}
   .tb-status{font-size:1rem;min-height:0}
-  .tb-p .n{padding-block:4px;font-size:1.2rem}
+  .tb-p .n{padding-block:3px}
   .tb-p .s{padding-bottom:4px;min-height:0}
-  .tb-p .r,.tb-solo .tb-p .r{font-size:clamp(3rem,19vh,6rem)}
+  .tb-p .b{--remH:min(44cqw,27vh);padding-top:4px}
+  .tb-p .r,.tb-solo .tb-p .r{font-size:clamp(3rem,min(46cqw,27vh),7rem)}
+  .tb-p .co{font-size:.95rem;line-height:1.05}
   .tb-turn .slot{min-height:54px;font-size:2rem}
   .tb-sum{gap:1px}
   .tb-sum small{font-size:.74rem}
   .tb-sum b{font-size:1.7rem}
   .tb-tip{display:none}
-  .tb-co{font-size:1.2rem}
   .tb-win{padding:8px;font-size:1.6rem}
+  #tb-main:has(#tb-win:not([hidden])) .tb-status{display:none}
   .tb-ctl{padding:4px 0}
   .tb-ctl .btn{min-height:46px}
   #tb-cricket .cr{font-size:1.15rem}
@@ -660,7 +772,6 @@ input[type=range]{accent-color:var(--cream);width:100%}
   .tb-top .btn{flex:1 1 auto;padding:0 6px;font-size:.84rem}
   .tb-players{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
   .tb-turn .slot{min-height:clamp(56px,10.5vh,140px)}
-  #tb-main:has(#tb-cricket table) .tb-p .r{font-size:3rem}
 }
 .tb-wait{margin:auto;text-align:center;display:grid;gap:12px;max-width:520px;color:var(--muted)}
 .tb-wait b{font:700 clamp(1.8rem,4.4vw,2.8rem)/1.1 var(--display);color:var(--fg);text-transform:uppercase;letter-spacing:.01em}
@@ -3621,7 +3732,7 @@ const EN = {
   'Kamera wyłączona': 'Camera off', 'Jest nowa wersja': 'New version available', 'Odśwież': 'Refresh',
   'Oko Tarczy ma nowy adres.': 'Oko Tarczy has a new address.', 'Zapisz nagrania i statystyki do pliku': 'Save recordings and statistics to a file',
   'Kontynuuj grę': 'Continue game', 'Zagraj': 'Play', 'Graj': 'Play', 'Gra główna': 'Main game', 'Klasyka, podwójne na koniec': 'Finish on a double', '15–20 i bull': '15–20 and bull',
-  'Dookoła': 'Around', 'Trening 1–20': 'Practice 1–20', 'Więcej': 'More', '301 i treningi': '301 and practice', 'Narzędzia': 'Tools',
+  'Dookoła': 'Around', 'Trening 1–20': 'the Clock, 1–20', 'Więcej': 'More games', '301 i treningi': '301 & practice', 'Narzędzia': 'Tools',
   'Statystyki': 'Statistics', 'Średnie, historia': 'Averages, history', 'Kalibracja': 'Calibration', 'Siatka, zoom': 'Grid, zoom',
   'Ustawienia': 'Settings', 'Głos, AI, bateria': 'Voice, AI, battery', 'Drugi telefon': 'Second phone', 'Tablica, kamera': 'Scoreboard, camera',
   'Lektor': 'Caller', 'Kto czyta wyniki': 'Who calls the scores', 'Instrukcja': 'Guide', 'Jak ustawić telefon': 'Phone setup',
@@ -3673,9 +3784,9 @@ const EN = {
   'śr. ': 'avg ', 'trafienia ': 'hits ', ' na turę': ' per turn', 'środek bulla': 'bullseye', 'podwójne ': 'double ', 'potrójne ': 'treble ', 'pudło': 'miss',
   '. Przerzut': '. Bust', '. Remis': '. It’s a tie', '. Leg wygrywa ': '. Game shot and the leg, ', '. Wygrywa ': '. The winner is ', '. Wygrana!': '. Game shot!', '. Shanghai!': '. Shanghai!', '. Koniec gry': '. Game over', '. Teraz ': '. Now ', '. Zostało ': '. You require ', 'Bez punktów': 'No score', '. Minus ': '. Minus ', '. Plus ': '. Plus ',
   'zostało ': 'you require ', 'cel ': 'aim at ', ', masz ': ', you have ', 'runda ': 'round ', 'Otwarte: ': 'Open: ', 'dalej': 'next', 'Remis': 'Tie', 'Wygrywa ': 'Winner: ', 'Leg w ': 'Leg in ', ' lotkach · śr. ': ' darts · avg ', 'Zamknięte w ': 'Closed in ', ' lotkach · MPR ': ' darts · MPR ', 'Koniec: ': 'Finished: ', ' · trafienia ': ' · hits ', 'Koniec w rundzie ': 'Out in round ', 'Do końca!': 'All the way!', ' · wynik ': ' · score ', 'Shanghai! Wynik ': 'Shanghai! Score ', 'Wynik ': 'Score ',
-  'Pkt': 'Pts', 'Cel: <b>': 'Target: <b>', 'trafienie ': 'hit: ', 'Punkty': 'Points', 'Zamknięte': 'Closed', 'Trafienia': 'Hits', 'PRZERZUT': 'BUST', '<small>PRZERZUT</small>': '<small>BUST</small>', 'Zamknij: <b>': 'Finish: <b>', 'Znaczn.': 'Marks', 'Traf.': 'Hits', ' w ': ' in ', '<span class="src">poprawka</span>': '<span class="src">corrected</span>', 'wygr. ': 'won ', 'Gra ': 'Game ', 'Poprawka: ': 'Correction: ', ', zaczynasz': ', you start', ', zaczynasz. ': ', you start. ', 'Potrójne 20. 180!': 'Treble 20. 180!', 'Potrójne 20. 180! ': 'Treble 20. 180! ', 'potrójne 20. Razem 180': 'treble 20. Total 180', 'Głos włączony': 'Voice on',
+  'Pkt': 'Pts', 'Cel: <b>': 'Target: <b>', 'trafienie ': 'hit: ', 'Punkty': 'Points', 'Zamknięte': 'Closed', 'Trafienia': 'Hits', 'PRZERZUT': 'BUST', '<small>PRZERZUT</small>': '<small>BUST</small>', 'Zamknij:': 'Checkout:', 'Znaczn.': 'Marks', 'Traf.': 'Hits', ' w ': ' in ', '<span class="src">poprawka</span>': '<span class="src">corrected</span>', 'wygr. ': 'won ', 'Gra ': 'Game ', 'Poprawka: ': 'Correction: ', ', zaczynasz': ', you start', ', zaczynasz. ': ', you start. ', 'Potrójne 20. 180!': 'Treble 20. 180!', 'Potrójne 20. 180! ': 'Treble 20. 180! ', 'potrójne 20. Razem 180': 'treble 20. Total 180', 'Głos włączony': 'Voice on',
   // voice settings
-  'Tempo i komentarze': 'Speed and comments', 'Czytaj każdą lotkę (wyłączone: tylko wynik tury)': 'Call every dart (off: only the turn total)', 'Mów podpowiedź zakończenia (X01)': 'Say the checkout route (X01)', 'Śmieszne komentarze po turach': 'Funny comments after turns', 'Tempo mowy:': 'Speech speed:', 'Posłuchaj': 'Listen', 'Test głosu': 'Voice test', 'Nagrany głos z serwera wybierasz w menu, „Lektor”.': 'The recorded voice from the server speaks Polish only. In English the phone’s voice calls the scores.',
+  'Tempo i komentarze': 'Speed and comments', 'Czytaj każdą lotkę (wyłączone: tylko wynik tury)': 'Call every dart (off: only the turn total)', 'Mów podpowiedź zakończenia (X01)': 'Call the checkout (X01)', 'Śmieszne komentarze po turach': 'Funny comments after each turn', 'Tempo mowy:': 'Speech speed:', 'Posłuchaj': 'Listen', 'Test głosu': 'Voice test', 'Nagrany głos z serwera wybierasz w menu, „Lektor”.': 'The recorded voice from the server speaks Polish only. In English the phone’s voice calls the scores.',
   'Domyślny polski': 'Default English', 'Polskie głosy w telefonie: ': 'English voices on this phone: ', '. Nowe dochodzą po instalacji innego silnika mowy w Androidzie.': '. Installing another speech engine in Android adds more.', 'Przeglądarka nie podaje listy głosów; użyty będzie domyślny.': 'The browser does not list its voices; the default one will be used.',
   'błąd ': 'error ', 'ostatni błąd: ': 'last error: ', 'Lektor ElevenLabs nie odpowiada (': 'The ElevenLabs voice is not responding (', 'brak sieci': 'no network', '). Mówi lektor telefonu.': '). The phone’s voice takes over.', 'odpowiedź wolniejsza niż 2,5 s (następnym razem zdanie będzie z pamięci)': 'the answer took longer than 2.5 s (next time the sentence comes from memory)', 'telefon nie odtworzył nagrania': 'the phone did not play the recording',
   'Uwaga, ': 'Note, ', 'Włączony: ': 'On: ', ' (bez klucza mówi tylko zapamiętane zdania). ': ' (without a key it says only stored sentences). ', 'Wpisz klucz i stuknij „Sprawdź klucz”.': 'Enter the key and tap “Check the key”.', 'Wybierz głos (najpierw „Sprawdź klucz”).': 'Pick a voice (first “Check the key”).', 'Wyłączony.': 'Off.', ' Zapamiętane zdania w telefonie: ': ' Sentences stored on this phone: ',
@@ -3709,7 +3820,7 @@ const EN = {
   'za bardzo na wprost, przesuń telefon w bok': 'too much from the front, move the phone to the side', 'trochę za płasko, celuj w 45°': 'a bit too flat, aim for 45°', 'dobrze': 'good', 'za bardzo z boku, obróć telefon do tarczy': 'too much from the side, turn the phone towards the board', 'z prawej': 'on the right', 'z lewej': 'on the left',
   'Kąt': 'Angle', 'Telefon': 'Phone', 'Linia 20–3': 'Line 20–3', 'od pionu': 'off vertical', 'Tarcza jest mała w kadrze, użyj zoomu albo przysuń telefon.': 'The board is small in the picture, use the zoom or move the phone closer.',
   'Nie widzę czerwono-zielonych pierścieni. Sprawdź, czy cała tarcza jest w kadrze i czy jest dość światła.': 'No red and green rings found. Check that the whole board is in the picture and that there is enough light.', 'Nie udało się dopasować kształtu tarczy. Popraw światło albo ustaw punkty ręcznie.': 'The shape of the board could not be matched. Improve the light or set the points by hand.', 'Za mało widać pierścieni. Przybliż tarczę albo popraw światło.': 'Too little of the rings is visible. Zoom in or improve the light.', 'Dopasowanie jest niepewne. Sprawdź siatkę i popraw punkty ręcznie.': 'The match is uncertain. Check the grid and correct the points by hand.', 'Nie udało się dopasować tarczy. Ustaw punkty ręcznie.': 'The board could not be matched. Set the points by hand.', '<span class="busy">Szukam tarczy…</span>': '<span class="busy">Looking for the board…</span>', 'Znalazłem tarczę. Sprawdź, czy siatka leży na drutach.': 'Board found. Check that the grid lies on the wires.', 'Popraw punkty, zanim zaczniesz.': 'Correct the points before you start.', 'Wyjmij lotki z tarczy. Uczę się pustej tarczy.': 'Pull your darts. Learning the empty board.',
-  'Czekam na rzut': 'Ready for your throw', 'Ruch…': 'Movement…', 'Wyjmij lotki': 'Pull your darts', 'Coś zasłania tarczę': 'Something covers the board', 'Liczenie ręczne': 'Scoring by hand', 'Koniec lega': 'Leg finished', 'Uczę się tła…': 'Learning the background…',
+  'Czekam na rzut': 'Ready to throw', 'Ruch…': 'Movement…', 'Wyjmij lotki': 'Pull your darts', 'Coś zasłania tarczę': 'Something covers the board', 'Liczenie ręczne': 'Scoring by hand', 'Koniec lega': 'Leg finished', 'Uczę się tła…': 'Learning the background…',
   'Nowe tło zapisane.': 'New background saved.', 'Kamera stanęła. Wznawiam…': 'The camera has stopped. Resuming…', 'Kamera nadal stoi. Włączam ją od nowa.': 'The camera is still stuck. Restarting it.', 'Nie mogę złapać tarczy. Jeśli telefon się przesunął, stuknij Kalibruj.': 'Lost track of the board. If the phone has moved, tap Calibrate.', 'Obraz ciągle się zmienia. Postaw telefon nieruchomo (statyw albo oparcie) i sprawdź, czy w kadrze nic nie miga ani się nie rusza.': 'The picture keeps changing. Keep the phone still (tripod or support) and check that nothing in the picture flickers or moves.', 'Telefon drgnął. Nie liczę tego jako rzut.': 'The phone was bumped. This is not counted as a throw.',
   // diagnostics on the picture
   'brak lotki': 'no dart', 'brak zmian': 'no change', 'zasłonięte': 'covered', 'wyjęcie lotek': 'darts pulled out', 'nowe tło (ktoś przy tarczy)': 'new background (someone at the board)', 'lotka wyjęta': 'dart pulled out', 'tura pełna': 'turn full',
@@ -5470,7 +5581,9 @@ function winText(g, stats) {
   if (m === 'shanghai' && C.currentView(g).state === 'win') return TR('Shanghai! Wynik ') + o.score;
   return TR('Wynik ') + o.score;
 }
-const MARK = ['', '/', 'X', '⊗'];
+// Marks drawn, not typed: they fill their cell and read from the throwing line; a closed field is a green block as well.
+const MARK = ['', '<path d="M6 19 18 5"/>', '<path d="M5 5l14 14M19 5 5 19"/>', '<circle cx="12" cy="12" r="9.4"/><path d="m7.5 7.5 9 9m0-9-9 9"/>']
+  .map((p, i) => p && `<svg class="mk" viewBox="0 0 24 24" role="img" aria-label="${i}">${p}</svg>`);
 // The marks table stands like on a pub board; when it does not fit above the buttons (short phone, landscape) it lies down,
 // so the bull row and the points are always on screen.
 let crLast = null;
@@ -5508,7 +5621,7 @@ function bigOf(g, s, round) {
 }
 // One dart box of the current turn (phone and the scoreboard on another device).
 function fillSlot(el, d, f, i) {
-  el.className = 'slot ' + slotClass(d) + (d && d.unsure ? ' unsure' : '') + (f === 'void' ? ' void' : '') + (f === 'bust' ? ' bust' : '') + (f === 'nohit' ? ' nohit' : '') + (d && (!d.auto || d.fixed) ? ' tag' : '');
+  el.className = 'slot ' + slotClass(d) + (d && d.unsure ? ' unsure' : '') + (f === 'void' ? ' void' : '') + (f === 'bust' ? ' bust' : '') + (f === 'nohit' ? ' nohit' : '') + (d && (!d.auto || d.fixed) ? ' tag' : '') + (d && d.pts && d.label.length > 3 ? ' w4' : '');
   el.innerHTML = d ? (d.pts === 0 ? '0' : escapeHtml(d.label)) + (!d.auto ? TR('<span class="src">ręcznie</span>') : d.fixed ? TR('<span class="src">poprawka</span>') : '') : '–';
   el.setAttribute('aria-label', TR('Rzut ') + (i + 1) + (d ? ': ' + d.label : ''));
 }
@@ -5522,7 +5635,7 @@ function hintHtml(g, v, live, p) {
   if (m === 'x01') {
     const left = 3 - g.cur.darts.length;
     const route = C.checkout(v.rem, left, g.doubleOut);
-    if (route) return TR('Zamknij: <b>') + route.map(d => d.label).join(' &nbsp;') + '</b>';
+    if (route) return TR('Zamknij:') + ' <span class="rt">' + route.map(d => '<b>' + d.label + '</b>').join(' ') + '</span>';
     return v.rem <= 170 && g.doubleOut && left === 3 ? TR('Brak zamknięcia trzema lotkami') : '';
   }
   if (m === 'atc') {
@@ -5537,12 +5650,15 @@ function hintHtml(g, v, live, p) {
   if (m === 'cricket') return g.players.length > 1 ? TR('Punkty') : TR('Zamknięte');
   return '';
 }
+// Length of a name for the CSS: short names are big, a long one still fits its line.
+const nameLen = (n) => Math.max(6, nameOf(n).length);
 function renderGame() {
   const g = S.game, p = g.cur.p, m = C.modeOf(g);
   const v = C.currentView(g);
   const live = v.states.slice(); live[p] = v.after;   // standings with the darts of this turn
   const stats = C.gameStats(g);
   $('#cur-name').textContent = nameOf(g.players[p].name);
+  $('#cur-name').parentNode.style.setProperty('--len', nameLen(g.players[p].name));
   $('#cur-avg').textContent = statLine(m, stats[p]);
   const round = v.played[p] + 1, R = C.roundsOf(g);
   const legNo = (g.legs || []).reduce((a, b) => a + b, 0) + 1;
@@ -5551,6 +5667,7 @@ function renderGame() {
   const big = v.state === 'bust' ? String(v.before) : String(bigOf(g, live[p], v.played[p] + (g.cur.darts.length >= 3 ? 1 : 0)));
   rem.classList.toggle('bust', v.state === 'bust');
   rem.classList.toggle('long', big.length > 3);
+  rem.classList.toggle('n3', big.length === 3);
   rem.innerHTML = v.state === 'bust' ? big + TR('<small>PRZERZUT</small>') : escapeHtml(big);
   $$('#scr-stage .slot').forEach((el, i) => fillSlot(el, g.cur.darts[i], v.flags[i], i));
   $('#turn-sum-l').textContent = sumLabel(m);
@@ -5567,7 +5684,7 @@ function renderGame() {
       if (i === p) return;
       const el = document.createElement('div'); el.className = 'other';
       el.innerHTML = `<div class="n"></div><div class="r num"><span></span><small></small></div><div class="m num"></div>`;
-      el.querySelector('.n').textContent = nameOf(pl.name);
+      el.querySelector('.n').textContent = nameOf(pl.name); el.style.setProperty('--len', nameLen(pl.name));
       el.querySelector('.m').textContent = statLine(m, stats[i]);
       el.querySelector('.r small').textContent = g.legs && g.legs[i] ? TR('wygr. ') + g.legs[i] : '';
       el.querySelector('.r span').textContent = bigOf(g, live[i], v.played[i]);
@@ -5840,7 +5957,7 @@ function buildPad(host, onPick) {
   });
   const nums = document.createElement('div'); nums.className = 'nums';
   for (let n = 1; n <= 20; n++) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.n = n;
     b.addEventListener('click', () => { const m = mult; setMult(1); onPick(C.makeDart(n, m)); });
     nums.appendChild(b);
   }
@@ -5887,6 +6004,7 @@ function openFix(i, rem) {
   fix.wide = !!(d && d.snap && !d.snap.canvas);
   fix.zoom = fix.wide ? 1 : 3; fix.vx = fix.vy = 0;   // close-up opens magnified ×3 around the tip (Piotr, 2026-10-28)
   $('#fix-photo').hidden = !hasSnap;
+  $('.fixres').hidden = !d;   // a new dart is written by the key itself: an empty result box only raised questions
   $('#fix-pad-hint').textContent = hasSnap || d ? TR('Albo wybierz pole z klawiatury:') : TR('Wybierz pole:');
   $('#fix-wide').hidden = !(d && d.snap && d.snap.canvas && d.snap.wide);
   $('#fix-actions').hidden = !d;
@@ -6056,7 +6174,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.25e';
+const APP_VERSION = '2026.12.25f';
 $('#menu-title').innerHTML = 'Menu <span class="ver">' + TR('wersja ') + APP_VERSION + (FRIENDS ? TR(' (znajomi)') : '') + '</span>';
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -7641,7 +7759,7 @@ function tbRender() {
     const me = i === p, bust = me && v.state === 'bust';
     const big = bust ? v.before : bigOf(g, live[i], me ? v.played[p] + (g.cur.darts.length >= 3 ? 1 : 0) : v.played[i]);
     const sub = [statLine(m, stats[i]), g.legs && g.legs[i] ? TR('wygrane ') + g.legs[i] : '', bust ? TR('PRZERZUT') : ''].filter(Boolean).join(' · ');
-    return '<div class="tb-p' + (me && g.winner == null ? ' cur' : '') + '"><div class="n">' + escapeHtml(nameOf(pl.name)) + '</div><div class="r num' + (bust ? ' bust' : '') + '">' + escapeHtml(String(big)) + '</div><div class="s">' + escapeHtml(sub) + '</div></div>';
+    return '<div class="tb-p' + (me && g.winner == null ? ' cur' : '') + '" style="--len:' + nameLen(pl.name) + '"><div class="n">' + escapeHtml(nameOf(pl.name)) + '</div><div class="b"><div class="r num' + (bust ? ' bust' : '') + (String(big).length > 3 ? ' long' : String(big).length === 3 ? ' n3' : '') + '">' + escapeHtml(String(big)) + '</div><div class="co">' + (me && m !== 'cricket' ? hintHtml(g, v, live, p) : '') + '</div></div><div class="s">' + escapeHtml(sub) + '</div></div>';
   }).join('');
   const fx = !!(TB.st && TB.st.fx);
   $$('#tb-turn .slot').forEach((el, i) => {

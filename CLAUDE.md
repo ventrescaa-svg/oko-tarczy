@@ -111,7 +111,7 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
 - Stany: plakietka `#status` ma kolor i animację wg `data-s` (ready pulsuje na zielono, motion miga bursztynowo, pull/blocked czerwone, starting kręci się). Niepewna lotka: przerywana bursztynowa ramka z „?”. Animacje tylko przy `prefers-reduced-motion: no-preference`.
 - Sprawdzone w Playwright (`/tmp/pw` w sesji): ten sam przebieg kliknięć na starej i nowej wersji (6 trybów, 2 graczy, Cofnij, Dalej, wygrana, wszystkie przełączniki ustawień, statystyki) daje identyczne napisy na ekranie (57 stanów) i identyczny `localStorage`; obraz kamery ma tyle samo miejsca (412×915: 577 px, 360×640: 332 vs 331, poziom bez zmian). Zrzuty: `/mnt/project-files/oko-tarczy/redesign/`.
 
-## Wygląd „Transmisja” (2026.12.25d, obecny)
+## Wygląd „Transmisja” (2026.12.25d, obecny; rozmiary od 25f niżej)
 - Piotr (2026-12-25) wybrał styl A z trzech propozycji (obrazki i style CSS: `/mnt/project-files/oko-tarczy/przeglad-wygladu/propozycje/`). Zastąpił „Dart Arena” (sekcja niżej jest historyczna, układ ekranów i ikony zostały).
 - Zasady: płaska czerń, jedna czerwień (`--red`: gracz przy tarczy, góra okien, logo), kremowa płyta (`--cream`, tekst `--ink`) z tym, co najważniejsze, lotki jako pełne klocki (czerwony = potrójne, zielony = podwójne, czarny = pojedyncze), rogi 4 px, bez gradientów i poświat, animacja „wjazdu” bloków (`wipe`).
   Na ciemnym tle czerwony i zielony tekst to `--red-t`/`--green-t`, na kremowym `--green` i `--ink-2`.
@@ -119,6 +119,16 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
   Ukryty obraz z kamery (`camhidden`) = cały telefon jest tablicą wyników. Cricket: punkty są tylko w tabeli, duża liczba schowana.
 - Tablica na drugim urządzeniu (`.tb-*`) w tym samym stylu; w Crickecie na poziomym ekranie tabela stoi z prawej. Logowanie i konto: `strona/styl.css` (te same kolory). `znajomi.html` ma stary wygląd do najbliższego odświeżenia kopii.
 - Sprawdzone (Playwright, 320×568 do 1280×800, atrapa kamery): ten sam przebieg kliknięć na 25c i 25d daje te same napisy poza skróconymi w menu i tę samą grę w pamięci, rdzeń identyczny co do bajta, `test_logowania strona` dobrze. Na S26 niesprawdzone.
+
+## Napisy czytelne z linii rzutu (2026.12.25f)
+- Piotr (2026-12-25) dał wygląd 25e do recenzji ChatGPT i wkleił 12 uwag. Każda sprawdzona pomiarem na ekranie 360×780 (telefon 6,3 cala, 1 px CSS ok. 0,19 mm; granica zwykłego wzroku to 5 minut kątowych, czyli z 2,4 m litera ok. 3,5 mm = ok. 26 px czcionki Barlow Condensed).
+  Za małe były: nazwa gracza (4,5′), podpowiedź zakończenia (4,8′), znaki w Crickecie (3,9′), wyniki rywali (6′). Główna liczba (25′) była dobra.
+- Poprawione: większa nazwa, status, lotki, „Zamknij:” (każda lotka to osobny klocek `.rt b`, jeden pod drugim obok liczby), wyniki rywali (średnie znikają przy 3–4 graczach), obraz z kamery niższy o ok. 60 px, w poziomie karta wyniku zajmuje pół ekranu.
+  Cricket: zamknięte pole = pełny zielony klocek, znaki rysowane (`MARK`, SVG z `aria-label`, nie litery), gracz przy tarczy = czerwona komórka z nazwą. Tablica na tablecie: większe liczby, podpowiedź obok wyniku, w Crickecie tylko karta gracza przy tarczy, reszta (nazwy, punkty) w tabeli.
+  Klawiatura po wybraniu Podwójne/Potrójne pokazuje na klawiszach D20/T20. Angielski: „Ready to throw”, „Checkout:”, „More games”, „Around / the Clock”.
+- Odrzucone: chowanie części Menu gry (9 pozycji mieści się bez przewijania), „Next player” (nie pasuje w grze jednej osoby), pełne „Average” (brak miejsca), większe napisy w Ustawieniach i Statystykach (czyta się je z ręki).
+- CSS: rozmiary liczą się z `--pw` (1% szerokości karty wyniku; w poziomie pół ekranu, na tablicy `cqw`), `--remH` (wysokość wiersza z liczbą) i `--len` (długość nazwy z `nameLen`, wpisuje `renderGame`/`tbRender`). Przy zmianach sprawdzać 4 graczy i Cricket 4 graczy na 360×640 oraz 780×360, tam jest najciaśniej.
+- Sprawdzone (Playwright, 320×568 do 1280×800): bez przewijania od 360×780 w górę (360×640: Cricket 4 graczy ręcznie przewija się o 5 px, na 320×568 trochę więcej, mniej niż w 25e); ten sam przebieg kliknięć na 25e i 25f daje te same napisy, mowę i zapis; `test_logowania` strona, dane i serwer dobrze; rdzeń identyczny co do bajta. Na S26 z linii rzutu niesprawdzone.
 
 ## Język angielski do wyboru (2026.12.25e)
 - Piotr (2026-12-25): „Fajnie by było wprowadzić jeszcze język angielski”, „Do wyboru”. Domyślnie zawsze polski (także w telefonie ustawionym na angielski). Wybór: PL/EN w rogu menu głównego i strony logowania, w Ustawieniach na górze i na dole „Moje konto”.
