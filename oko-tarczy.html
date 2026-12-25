@@ -92,10 +92,11 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 #scr-intro{min-height:100%;padding-block:max(20px, env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-bottom, 0px));padding-left:var(--gutter-l);padding-right:var(--gutter-r);background:var(--m-arena)}
 .intro{max-width:620px;margin:0 auto;display:grid;gap:22px}
 .brand{display:grid;gap:12px}
-/* the logo: brushed letters and a red plate, both leaning like a dart in flight */
+/* the logo: light letters and a red plate, both leaning like a dart in flight. Plain colour on purpose: with
+   background-clip:text the letters of the (animated) plate were painted over "Oko" as well */
 .brand h1,.hero h1,.tb-brand{width:max-content;transform:skewX(-9deg);transform-origin:0 100%}
-.brand h1,.hero h1{font:700 3.1rem/1.08 var(--display);letter-spacing:.01em;margin:0 0 0 .1em;text-transform:uppercase;background:linear-gradient(180deg,#fff 30%,#c9c5bb 62%,#8f8b82 84%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand h1 span,.hero h1 span,.tb-brand b{background:var(--m-red);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 #4c070b,0 8px 22px rgba(170,16,24,.45);color:#fff;padding:0 .2em;border-radius:6px}
+.brand h1,.hero h1{font:700 3.1rem/1.08 var(--display);letter-spacing:.01em;margin:0 0 0 .1em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 #77736a,0 5px 14px rgba(0,0,0,.6)}
+.brand h1 span,.hero h1 span,.tb-brand b{background:var(--m-red);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 #4c070b,0 8px 22px rgba(170,16,24,.45);color:#fff;text-shadow:none;padding:0 .2em;border-radius:6px}
 .brand p{margin:0;color:var(--muted)}
 .diagram{background:var(--m-card);box-shadow:var(--e-tile);border-radius:var(--r);padding:12px}
 .diagram svg{display:block;width:100%;height:auto}
@@ -110,14 +111,14 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 #scr-home{min-height:100%;overflow-x:clip;padding-block:0 max(24px, env(safe-area-inset-bottom, 0px));padding-left:var(--gutter-l);padding-right:var(--gutter-r);background:var(--m-arena)}
 .home{max-width:620px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 /* the logo lies on the lower edge of the eye, like the title of a broadcast */
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:end;padding-top:env(safe-area-inset-top, 0px)}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:end}
 .hero>*{grid-area:1/1}
-.hero-eye{position:relative;width:calc(100% + 32px);max-width:640px;margin:0 -16px;height:clamp(180px, 32vh, 300px);overflow:hidden}
+.hero-eye{position:relative;width:calc(100% + 32px);max-width:640px;margin:0 -16px;height:calc(clamp(180px, 32vh, 300px) + env(safe-area-inset-top, 0px));overflow:hidden}
 .hero-eye img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block;-webkit-mask-image:linear-gradient(#000 58%, transparent);mask-image:linear-gradient(#000 58%, transparent)}
 /* two arena lamps above and the red rail of the hall below */
-.hero-eye:not(.drawn)::after{content:"";position:absolute;inset:0;background:radial-gradient(26% 34% at 7% 0,rgba(255,244,214,.5),transparent),radial-gradient(26% 34% at 93% 0,rgba(255,244,214,.38),transparent),linear-gradient(112deg,rgba(255,244,214,.13),transparent 38%),linear-gradient(248deg,rgba(255,244,214,.1),transparent 38%)}
+.hero-eye:not(.drawn)::after{content:"";position:absolute;inset:0;-webkit-mask-image:linear-gradient(#000 58%, transparent);mask-image:linear-gradient(#000 58%, transparent);background:radial-gradient(26% 34% at 7% 0,rgba(255,244,214,.5),transparent),radial-gradient(26% 34% at 93% 0,rgba(255,244,214,.38),transparent),linear-gradient(112deg,rgba(255,244,214,.13),transparent 38%),linear-gradient(248deg,rgba(255,244,214,.1),transparent 38%)}
 .hero-eye:not(.drawn)::before{content:"";position:absolute;z-index:1;left:-14%;right:-14%;bottom:16px;height:190px;border-radius:50%;border-bottom:3px solid var(--red);box-shadow:0 9px 20px -4px rgba(232,53,60,.55);-webkit-mask:linear-gradient(90deg,#000 12%,transparent 42%,transparent 58%,#000 88%);mask:linear-gradient(90deg,#000 12%,transparent 42%,transparent 58%,#000 88%)}
-.hero-eye.drawn{width:min(72%, 300px);max-width:none;height:auto;margin:20px auto 56px;overflow:visible}
+.hero-eye.drawn{width:min(72%, 300px);max-width:none;height:auto;margin:calc(20px + env(safe-area-inset-top, 0px)) auto 56px;overflow:visible}
 .hero-eye svg{width:100%;height:auto;display:block;overflow:visible}
 .brand-mark{position:relative;z-index:1;display:grid;gap:8px;justify-items:start}
 .hero h1{font-size:clamp(3rem, 15vw, 4.4rem)}
@@ -274,7 +275,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 /* three or four players: their row needs the height */
 @media (orientation:portrait){.board-panel:has(.other + .other) .active{--remH:clamp(3.8rem, min(calc(var(--pw) * 36), 16.5vh), 11rem)}}
 /* bust: the score of the turn's start stays, with a red label beside it */
-.rem.bust{display:flex;flex-direction:row-reverse;align-items:flex-end;gap:12px}
+.rem.bust{background:none;color:var(--cream);display:flex;flex-direction:row-reverse;align-items:flex-end;gap:12px}
 .rem small{font:700 1.3rem/1.2 var(--display);letter-spacing:.03em;padding:3px 9px;border-radius:var(--r-sm);background:var(--m-red);box-shadow:var(--e-red);color:#fff}
 .co{align-self:center;min-width:0;font:600 1.15rem/1.2 var(--display);letter-spacing:.02em;color:var(--ink-2)}
 .co b{display:table;margin:4px 0 0;padding:2px 10px;border-radius:var(--r-sm);background:var(--m-gold);box-shadow:var(--e-gold);color:var(--ink);font-size:clamp(1.7rem, min(calc(var(--pw) * 9), 4.4vh), 2.6rem);font-weight:700;line-height:1.1;letter-spacing:.02em}
@@ -6282,7 +6283,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.25h';
+const APP_VERSION = '2026.12.25i';
 $('#menu-title').innerHTML = 'Menu <span class="ver">' + TR('wersja ') + APP_VERSION + (FRIENDS ? TR(' (znajomi)') : '') + '</span>';
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
