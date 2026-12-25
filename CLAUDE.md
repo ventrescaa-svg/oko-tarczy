@@ -111,6 +111,15 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
 - Stany: plakietka `#status` ma kolor i animację wg `data-s` (ready pulsuje na zielono, motion miga bursztynowo, pull/blocked czerwone, starting kręci się). Niepewna lotka: przerywana bursztynowa ramka z „?”. Animacje tylko przy `prefers-reduced-motion: no-preference`.
 - Sprawdzone w Playwright (`/tmp/pw` w sesji): ten sam przebieg kliknięć na starej i nowej wersji (6 trybów, 2 graczy, Cofnij, Dalej, wygrana, wszystkie przełączniki ustawień, statystyki) daje identyczne napisy na ekranie (57 stanów) i identyczny `localStorage`; obraz kamery ma tyle samo miejsca (412×915: 577 px, 360×640: 332 vs 331, poziom bez zmian). Zrzuty: `/mnt/project-files/oko-tarczy/redesign/`.
 
+## Wygląd „Transmisja” (2026.12.25d, obecny)
+- Piotr (2026-12-25) wybrał styl A z trzech propozycji (obrazki i style CSS: `/mnt/project-files/oko-tarczy/przeglad-wygladu/propozycje/`). Zastąpił „Dart Arena” (sekcja niżej jest historyczna, układ ekranów i ikony zostały).
+- Zasady: płaska czerń, jedna czerwień (`--red`: gracz przy tarczy, góra okien, logo), kremowa płyta (`--cream`, tekst `--ink`) z tym, co najważniejsze, lotki jako pełne klocki (czerwony = potrójne, zielony = podwójne, czarny = pojedyncze), rogi 4 px, bez gradientów i poświat, animacja „wjazdu” bloków (`wipe`).
+  Na ciemnym tle czerwony i zielony tekst to `--red-t`/`--green-t`, na kremowym `--green` i `--ink-2`.
+- Gra: czerwony pasek z nazwą i średnią (`.who`), wynik `--rem` ok. 38% szerokości ekranu (mniejszy przy 3–4 graczach, krótkim ekranie i dłuższym napisie, klasa `.long` z `renderGame`), obok „Zamknij:” (`.co`, reszta podpowiedzi w `.more`).
+  Ukryty obraz z kamery (`camhidden`) = cały telefon jest tablicą wyników. Cricket: punkty są tylko w tabeli, duża liczba schowana.
+- Tablica na drugim urządzeniu (`.tb-*`) w tym samym stylu; w Crickecie na poziomym ekranie tabela stoi z prawej. Logowanie i konto: `strona/styl.css` (te same kolory). `znajomi.html` ma stary wygląd do najbliższego odświeżenia kopii.
+- Sprawdzone (Playwright, 320×568 do 1280×800, atrapa kamery): ten sam przebieg kliknięć na 25c i 25d daje te same napisy poza skróconymi w menu i tę samą grę w pamięci, rdzeń identyczny co do bajta, `test_logowania strona` dobrze. Na S26 niesprawdzone.
+
 ## Przegląd wyglądu (2026.12.25a)
 - Piotr (2026-12-25): przegląd i poprawki umiejętnością „Senior Product Designer”. Zmienione tylko CSS, układ HTML i napisy; rdzeń identyczny co do bajta, liczenie i zapis bez zmian.
 - Liczenie ręczne: klawiatura w pełnym rozmiarze tuż nad Cofnij/Dalej (klawisze rosną z wysokością ekranu, 42–64 px), wynik w wolnym miejscu nad nią (przewija się na niskim ekranie), bez plakietek „ręcznie”.
