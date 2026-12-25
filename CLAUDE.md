@@ -111,7 +111,18 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
 - Stany: plakietka `#status` ma kolor i animację wg `data-s` (ready pulsuje na zielono, motion miga bursztynowo, pull/blocked czerwone, starting kręci się). Niepewna lotka: przerywana bursztynowa ramka z „?”. Animacje tylko przy `prefers-reduced-motion: no-preference`.
 - Sprawdzone w Playwright (`/tmp/pw` w sesji): ten sam przebieg kliknięć na starej i nowej wersji (6 trybów, 2 graczy, Cofnij, Dalej, wygrana, wszystkie przełączniki ustawień, statystyki) daje identyczne napisy na ekranie (57 stanów) i identyczny `localStorage`; obraz kamery ma tyle samo miejsca (412×915: 577 px, 360×640: 332 vs 331, poziom bez zmian). Zrzuty: `/mnt/project-files/oko-tarczy/redesign/`.
 
-## Wygląd „Transmisja” (2026.12.25d, obecny; rozmiary od 25f niżej)
+## Wygląd „Premium Dart Arena” (2026.12.25g, obecny; rozmiary od 25f niżej)
+- Piotr (2026-12-25) dał obrazek koncepcyjny i opis: grafit, czerwień, krem, trochę zieleni i złota, kafelki 3D, wypukłe przyciski, lekkie animacje, bez zmiany działania. Zastąpił „Transmisję” (układ ekranów i zasady czytelności zostały).
+- CSS: `--m-*` = materiał (gradient tła), `--e-*` = krawędź (cienie: światło u góry, grubość na dole). Nowy element ma brać te zmienne, nie własne gradienty. Bez `backdrop-filter`, rozmyć i bibliotek.
+  Znaczenia: czerwony = gracz przy tarczy, potrójne i gra 501; złoty = następny krok (Dalej, Start, Zapisz), wybrana opcja i podpowiedź zakończenia; zielony = podwójne, zamknięte pole, wygrana; krem = „Kontynuuj grę”, tabela Cricketa, karta gracza przy tarczy na tablicy. Wciśnięty przycisk schodzi o 2 px.
+- Karta wyniku w grze jest grafitowa z kremową liczbą (gradient przez `background-clip:text`), w Crickecie kremowa (`.board-panel.cr-on`). Po wygranej bez obrazu z kamery i klawiatury zielona płyta z pucharem zajmuje wolne miejsce (`#scr-stage.won.manual/.camhidden`, tylko pionowo).
+- Tablica na drugim urządzeniu: w Crickecie na tablecie są karty wszystkich graczy obok tabeli (na telefonie tylko gracz przy tarczy), po wygranej karta zwycięzcy w złotej ramce (`.won`).
+- Animacje: tylko `transform` i `opacity`, raz na zdarzenie, tylko przy `prefers-reduced-motion: no-preference`. Uruchamia je `flash(el, klasa)` w `renderGame` (`shown`: `bump` = zmieniła się liczba, `swap` = inny gracz) i `TB.shown` w `tbRender`. To jedyne zmiany w skrypcie.
+- Logowanie i konto: `strona/styl.css` ma kopię tych zmiennych. `znajomi.html` ma stary wygląd do najbliższego odświeżenia kopii.
+- Sprawdzone (Playwright): rdzeń identyczny co do bajta; 233 zapisane stany w 6 trybach (1, 2 i 4 graczy, losowe lotki, Cofnij, Dalej, wygrane, odświeżenie) dają na 25f i 25g te same napisy, mowę i zapis; prawdziwe zdjęcia tury z paczki 22.12 jako kamera + tablica z udawanym przekaźnikiem: te same rzuty (1, D18), Cofnij i Dalej z tablicy;
+  `test_logowania` strona, dane i serwer dobrze; 320×568 do 1280×800 bez nowych przewinięć; przy procesorze zwolnionym 6× klatka 16,7 ms jak w 25f. Na S26, prawdziwej tarczy i dwóch prawdziwych urządzeniach niesprawdzone.
+
+## Wygląd „Transmisja” (2026.12.25d, historyczny od 25g)
 - Piotr (2026-12-25) wybrał styl A z trzech propozycji (obrazki i style CSS: `/mnt/project-files/oko-tarczy/przeglad-wygladu/propozycje/`). Zastąpił „Dart Arena” (sekcja niżej jest historyczna, układ ekranów i ikony zostały).
 - Zasady: płaska czerń, jedna czerwień (`--red`: gracz przy tarczy, góra okien, logo), kremowa płyta (`--cream`, tekst `--ink`) z tym, co najważniejsze, lotki jako pełne klocki (czerwony = potrójne, zielony = podwójne, czarny = pojedyncze), rogi 4 px, bez gradientów i poświat, animacja „wjazdu” bloków (`wipe`).
   Na ciemnym tle czerwony i zielony tekst to `--red-t`/`--green-t`, na kremowym `--green` i `--ink-2`.
