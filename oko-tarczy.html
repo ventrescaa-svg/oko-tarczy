@@ -401,7 +401,17 @@ input[type=range]{accent-color:var(--cream);width:100%}
 .set-group{display:grid;gap:4px;padding:12px 14px;border-radius:var(--r);background:rgba(6,9,7,.45);border:1px solid var(--line)}
 .set-h{display:flex;align-items:center;gap:8px;margin:0 0 4px!important;font:700 .9rem/1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--cream)}
 .set-h::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--green-deep)}
-.set-group>.toggle+.toggle{border-top:1px solid var(--line)}
+.set-group>.toggle+.toggle,.set-group>.hint+.toggle{border-top:1px solid var(--line)}
+.set-group>p.hint:empty{display:none}
+/* Everyday settings first; the technical ones folded under "Zaawansowane" (2026.12.25b) */
+.set-adv>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 16px 10px 14px;border-radius:var(--r);border:1px dashed var(--line-2);cursor:pointer;transition:border-color .2s, background-color .2s}
+.set-adv>summary::-webkit-details-marker{display:none}
+.set-adv>summary b{display:block;font:700 .9rem/1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--cream)}
+.set-adv>summary small{display:block;margin-top:5px;color:var(--muted);font-size:.82rem;line-height:1.3}
+.set-adv>summary::after{content:"";flex:none;margin-left:auto;width:9px;height:9px;border-right:2px solid var(--cream);border-bottom:2px solid var(--cream);transform:translateY(-3px) rotate(45deg);transition:transform .2s var(--ease)}
+.set-adv[open]>summary{border-style:solid;background:rgba(233,220,186,.04)}
+.set-adv[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.set-adv-body{display:grid;gap:14px;margin-top:14px}
 #gh-box{display:contents}
 #gh-box>.toggle+.toggle{border-top:1px solid var(--line)}
 .set-group .field{padding:6px 0}
@@ -826,7 +836,7 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <button class="btn" data-act="stats">Statystyki</button>
       <button class="btn" data-act="calib">Kalibracja kamery</button>
       <button class="btn" data-act="lektor">Lektor</button>
-      <button class="btn" data-act="settings">Ustawienia wykrywania</button>
+      <button class="btn" data-act="settings">Ustawienia</button>
       <button class="btn" data-act="board">Drugi telefon: tablica lub kamera</button>
       <button class="btn" data-act="cam">Ukryj obraz z kamery</button>
       <button class="btn" data-act="full">Pełny ekran</button>
@@ -914,34 +924,6 @@ input[type=range]{accent-color:var(--cream);width:100%}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="set-title">
     <h3 id="set-title">Ustawienia</h3>
     <div class="set-group">
-      <p class="set-h">Wykrywanie rzutów</p>
-      <div class="field">
-      <label for="opt-thr">Czułość: <b id="opt-thr-v" class="num">60</b> <span class="hint">(niżej = czulej)</span></label>
-      <input type="range" id="opt-thr" min="30" max="120" step="5" value="60">
-      </div>
-      <label class="toggle"><span>Ignoruj cienie lotek</span><input type="checkbox" id="opt-shadow" checked></label>
-      <label class="toggle"><span>Następna tura po wyjęciu lotek</span><input type="checkbox" id="opt-auto" checked></label>
-      <label class="toggle"><span>Śledź tarczę (chwiejący się statyw)</span><input type="checkbox" id="opt-track" checked></label>
-      <label class="toggle"><span>Dociągaj siatkę do drutów na początku tury</span><input type="checkbox" id="opt-snap" checked></label>
-      <label class="toggle"><span>Grot na ostrym obrazie (pełna rozdzielczość)</span><input type="checkbox" id="opt-hitip" checked></label>
-      <div class="field">
-      <span class="lab">Długość grota nad tarczą (uczy się z Twoich poprawek): <b id="opt-off" class="num">14 mm</b></span>
-      <button id="opt-off-reset" class="btn">Przywróć 14 mm</button>
-      </div>
-    </div>
-    <div class="set-group">
-      <p class="set-h">Sztuczna inteligencja</p>
-      <div class="field">
-      <label for="opt-ai">Model AI grota</label>
-      <select id="opt-ai">
-      <option value="off">Wyłączony</option>
-      <option value="bg">W tle (tylko zapisuje swoją odpowiedź do nauki)</option>
-      <option value="on">Poprawia wynik, gdy jest pewny</option>
-      </select>
-      <p class="hint" id="ai-info"></p>
-      </div>
-    </div>
-    <div class="set-group">
       <p class="set-h">Głos</p>
       <label class="toggle"><span>Czytaj każdą lotkę (wyłączone: tylko wynik tury)</span><input type="checkbox" id="opt-sayeach" checked></label>
       <label class="toggle"><span>Mów podpowiedź zakończenia (X01)</span><input type="checkbox" id="opt-covoice" checked></label>
@@ -949,29 +931,20 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <div class="field">
       <label for="opt-voicename">Głos</label>
       <select id="opt-voicename"></select>
-      <label for="opt-rate">Tempo mowy: <b id="opt-rate-v" class="num">1.05</b></label>
+      <label for="opt-rate">Tempo mowy: <b id="opt-rate-v" class="num">1,05</b></label>
       <input type="range" id="opt-rate" min="0.8" max="1.5" step="0.05" value="1.05">
       <div class="btn-row"><button id="opt-voice-listen" class="btn" type="button">Posłuchaj</button><button id="opt-voice-test" class="btn">Test głosu</button></div>
       <p class="hint" id="voice-info"></p>
       </div>
+      <p class="hint">Nagrany głos z serwera wybierasz w menu, „Lektor”.</p>
     </div>
-    <div class="set-group" id="pl-group" hidden>
-      <p class="set-h">Lektor dla graczy (tylko właściciel)</p>
-      <div class="field">
-      <label for="pl-key">Klucz API ElevenLabs (trafia tylko na serwer, gracze go nie zobaczą)</label>
-      <input type="password" id="pl-key" autocomplete="off" spellcheck="false" placeholder="sk_…">
-      <button id="pl-key-save" class="btn" type="button">Zapisz klucz na serwerze</button>
-      <label for="pl-voice">Głos</label>
-      <select id="pl-voice"></select>
-      <label for="pl-model">Jakość</label>
-      <select id="pl-model">
-      <option value="eleven_flash_v2_5">Szybki (zużywa o połowę mniej)</option>
-      <option value="eleven_multilingual_v2">Najlepsza jakość</option>
-      </select>
-      <button id="pl-rec" class="btn" type="button">Nagraj typowe zdania</button>
-      <p class="hint" id="pl-info" aria-live="polite"></p>
-      </div>
-      <label class="toggle"><span>Udostępnij ten głos graczom</span><input type="checkbox" id="pl-share"></label>
+    <div class="set-group">
+      <p class="set-h">W grze</p>
+      <label class="toggle"><span>Następna tura po wyjęciu lotek</span><input type="checkbox" id="opt-auto" checked></label>
+      <label class="toggle"><span>Siatka tarczy na obrazie w grze</span><input type="checkbox" id="opt-grid" checked></label>
+      <label class="toggle"><span>Latarka telefonu (światło od strony aparatu, mniej cieni)</span><input type="checkbox" id="opt-torch"></label>
+      <p class="hint" id="torch-info"></p>
+      <label class="toggle"><span>Oszczędzanie baterii (wolniej, gdy nic się nie dzieje; kamera 20 kl/s)</span><input type="checkbox" id="opt-eco" checked></label>
     </div>
     <div class="set-group" id="acc-group" hidden>
       <p class="set-h">Dane na koncie</p>
@@ -979,62 +952,108 @@ input[type=range]{accent-color:var(--cream);width:100%}
       <p class="hint" id="acc-info"></p>
       <p class="hint">Po zalogowaniu w innej przeglądarce albo telefonie masz to samo. Kalibracja, ustawienia kamery i klucze zostają tylko tutaj.</p>
     </div>
-    <div class="set-group">
-      <p class="set-h">Lektor ElevenLabs</p>
-      <label class="toggle"><span>Lektor ElevenLabs (własny klucz, przez internet)</span><input type="checkbox" id="el-on"></label>
-      <div class="field">
-      <label for="el-key">Klucz API ElevenLabs (zostaje tylko w tym telefonie)</label>
-      <input type="password" id="el-key" autocomplete="off" spellcheck="false" placeholder="sk_…">
-      <label for="el-voice">Głos ElevenLabs</label>
-      <select id="el-voice"></select>
-      <label for="el-model">Jakość</label>
-      <select id="el-model">
-      <option value="eleven_flash_v2_5">Szybki (zużywa o połowę mniej)</option>
-      <option value="eleven_multilingual_v2">Najlepsza jakość</option>
-      </select>
-      <div class="btn-row"><button id="el-test" class="btn" type="button">Sprawdź klucz</button><button id="el-listen" class="btn" type="button">Posłuchaj</button></div>
-      <div class="btn-row"><button id="pack-save" class="btn" type="button">Zapisz nagrania do pliku</button><button id="pack-load" class="btn" type="button">Wczytaj nagrania z pliku</button></div>
-      <input type="file" id="pack-file" accept=".zip,application/zip" hidden>
-      <button id="el-clear" class="btn" type="button">Usuń zapamiętane nagrania</button>
-      <p class="hint" id="el-info"></p>
-      <p class="hint">Każde zdanie jest pobierane raz i zapamiętane w telefonie. Nowe zdanie bez internetu, po wyczerpaniu limitu albo gdy odpowiedź trwa ponad 2,5 s, mówi zwykły lektor telefonu.</p>
-      <p class="hint">Plik przenosi nagrania i statystyki (skończone gry, mapę trafień) do innej przeglądarki albo telefonu. To, co tam już jest, zostaje. Klucza API nie ma w pliku.</p>
+    <details class="set-adv" id="set-adv">
+      <summary><span><b>Zaawansowane</b><small>Wykrywanie, model AI, kamera, własny klucz ElevenLabs, diagnostyka, Nauka AI</small></span></summary>
+      <div class="set-adv-body">
+        <div class="set-group">
+          <p class="set-h">Wykrywanie rzutów</p>
+          <div class="field">
+          <label for="opt-thr">Czułość: <b id="opt-thr-v" class="num">60</b> <span class="hint">(niżej = czulej)</span></label>
+          <input type="range" id="opt-thr" min="30" max="120" step="5" value="60">
+          </div>
+          <label class="toggle"><span>Ignoruj cienie lotek</span><input type="checkbox" id="opt-shadow" checked></label>
+          <label class="toggle"><span>Śledź tarczę (chwiejący się statyw)</span><input type="checkbox" id="opt-track" checked></label>
+          <label class="toggle"><span>Dociągaj siatkę do drutów na początku tury</span><input type="checkbox" id="opt-snap" checked></label>
+          <label class="toggle"><span>Grot na ostrym obrazie (pełna rozdzielczość)</span><input type="checkbox" id="opt-hitip" checked></label>
+          <div class="field">
+          <span class="lab">Długość grota nad tarczą (uczy się z Twoich poprawek): <b id="opt-off" class="num">14 mm</b></span>
+          <button id="opt-off-reset" class="btn">Przywróć 14 mm</button>
+          </div>
+        </div>
+        <div class="set-group">
+          <p class="set-h">Sztuczna inteligencja</p>
+          <div class="field">
+          <label for="opt-ai">Model AI grota</label>
+          <select id="opt-ai">
+          <option value="off">Wyłączony</option>
+          <option value="bg">W tle (tylko zapisuje swoją odpowiedź do nauki)</option>
+          <option value="on">Poprawia wynik, gdy jest pewny</option>
+          </select>
+          <p class="hint" id="ai-info"></p>
+          </div>
+        </div>
+        <div class="set-group">
+          <p class="set-h">Kamera i wydajność</p>
+          <label class="toggle"><span>Obraz przez kartę graficzną (szybciej, zwłaszcza w 4K)</span><input type="checkbox" id="opt-gpu" checked></label>
+          <label class="toggle"><span>Oszczędne śledzenie (bez liczenia tej samej klatki dwa razy)</span><input type="checkbox" id="opt-lean" checked></label>
+          <label class="toggle"><span>Kamera 4K (więcej szczegółów, większe obciążenie)</span><input type="checkbox" id="opt-4k"></label>
+          <p class="hint" id="cam-info"></p>
+          <label class="toggle"><span>Blokuj ekspozycję i ostrość aparatu</span><input type="checkbox" id="opt-lock"></label>
+        </div>
+        <div class="set-group">
+          <p class="set-h">Własny klucz ElevenLabs</p>
+          <label class="toggle"><span>Lektor ElevenLabs (własny klucz, przez internet)</span><input type="checkbox" id="el-on"></label>
+          <div class="field">
+          <label for="el-key">Klucz API ElevenLabs (zostaje tylko w tym telefonie)</label>
+          <input type="password" id="el-key" autocomplete="off" spellcheck="false" placeholder="sk_…">
+          <label for="el-voice">Głos ElevenLabs</label>
+          <select id="el-voice"></select>
+          <label for="el-model">Jakość</label>
+          <select id="el-model">
+          <option value="eleven_flash_v2_5">Szybki (zużywa o połowę mniej)</option>
+          <option value="eleven_multilingual_v2">Najlepsza jakość</option>
+          </select>
+          <div class="btn-row"><button id="el-test" class="btn" type="button">Sprawdź klucz</button><button id="el-listen" class="btn" type="button">Posłuchaj</button></div>
+          <div class="btn-row"><button id="pack-save" class="btn" type="button">Zapisz nagrania do pliku</button><button id="pack-load" class="btn" type="button">Wczytaj nagrania z pliku</button></div>
+          <input type="file" id="pack-file" accept=".zip,application/zip" hidden>
+          <button id="el-clear" class="btn" type="button">Usuń zapamiętane nagrania</button>
+          <p class="hint" id="el-info"></p>
+          <p class="hint">Każde zdanie jest pobierane raz i zapamiętane w telefonie. Nowe zdanie bez internetu, po wyczerpaniu limitu albo gdy odpowiedź trwa ponad 2,5 s, mówi zwykły lektor telefonu.</p>
+          <p class="hint">Plik przenosi nagrania i statystyki (skończone gry, mapę trafień) do innej przeglądarki albo telefonu. To, co tam już jest, zostaje. Klucza API nie ma w pliku.</p>
+          </div>
+        </div>
+        <div class="set-group" id="pl-group" hidden>
+          <p class="set-h">Lektor dla graczy (tylko właściciel)</p>
+          <div class="field">
+          <label for="pl-key">Klucz API ElevenLabs (trafia tylko na serwer, gracze go nie zobaczą)</label>
+          <input type="password" id="pl-key" autocomplete="off" spellcheck="false" placeholder="sk_…">
+          <button id="pl-key-save" class="btn" type="button">Zapisz klucz na serwerze</button>
+          <label for="pl-voice">Głos</label>
+          <select id="pl-voice"></select>
+          <label for="pl-model">Jakość</label>
+          <select id="pl-model">
+          <option value="eleven_flash_v2_5">Szybki (zużywa o połowę mniej)</option>
+          <option value="eleven_multilingual_v2">Najlepsza jakość</option>
+          </select>
+          <button id="pl-rec" class="btn" type="button">Nagraj typowe zdania</button>
+          <p class="hint" id="pl-info" aria-live="polite"></p>
+          </div>
+          <label class="toggle"><span>Udostępnij ten głos graczom</span><input type="checkbox" id="pl-share"></label>
+        </div>
+        <div class="set-group">
+          <p class="set-h">Podgląd i diagnostyka</p>
+          <label class="toggle"><span>Pokaż, co widzi wykrywanie (różowe)</span><input type="checkbox" id="opt-mask"></label>
+          <label class="toggle"><span>Pokaż diagnostykę (liczby na obrazie)</span><input type="checkbox" id="opt-diag"></label>
+        </div>
+        <div class="field ds set-group">
+          <p class="set-h">Nauka AI</p>
+          <label class="toggle"><span>Zbieraj rzuty do nauki AI</span><input type="checkbox" id="opt-collect" checked></label>
+          <p class="ds-count">Zebrane: <b id="ds-n" class="num">0 rzutów</b> <span id="ds-detail" class="hint"></span></p>
+          <p class="hint" id="ds-hint">Każdy rzut zapisuje się na telefonie jako mały wycinek obrazu z wynikiem. Źle policzone rzuty popraw stuknięciem w grot na zdjęciu, bo to najlepsza nauka. Po około 300 rzutach wyeksportuj plik i wyślij go w rozmowie.</p>
+          <div class="btn-row"><button id="ds-export" class="btn">Eksportuj (ZIP)</button><button id="ds-clear" class="btn warn">Usuń dane</button></div>
+          <div id="gh-box">
+          <label class="toggle"><span>Wysyłaj rzuty na GitHub (co 15 rzutów)</span><input type="checkbox" id="gh-on"></label>
+          <label class="toggle"><span>Wysyłaj też przez dane komórkowe (ok. 1–2 MB na paczkę)</span><input type="checkbox" id="gh-cell"></label>
+          <label for="gh-token">Token GitHub (zostaje tylko w tym telefonie)</label>
+          <input type="password" id="gh-token" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+          <label for="gh-repo">Repozytorium na dane</label>
+          <input type="text" id="gh-repo" autocomplete="off" spellcheck="false">
+          <div class="btn-row"><button id="gh-test" class="btn" type="button">Sprawdź połączenie</button><button id="gh-now" class="btn" type="button">Wyślij teraz</button></div>
+          <p class="hint" id="gh-info"></p>
+          </div>
+          </div>
       </div>
-    </div>
-    <div class="set-group">
-      <p class="set-h">Kamera i wydajność</p>
-      <label class="toggle"><span>Obraz przez kartę graficzną (szybciej, zwłaszcza w 4K)</span><input type="checkbox" id="opt-gpu" checked></label>
-      <label class="toggle"><span>Oszczędne śledzenie (bez liczenia tej samej klatki dwa razy)</span><input type="checkbox" id="opt-lean" checked></label>
-      <label class="toggle"><span>Oszczędzanie baterii (wolniej, gdy nic się nie dzieje; kamera 20 kl/s)</span><input type="checkbox" id="opt-eco" checked></label>
-      <label class="toggle"><span>Kamera 4K (więcej szczegółów, większe obciążenie)</span><input type="checkbox" id="opt-4k"></label>
-      <p class="hint" id="cam-info"></p>
-      <label class="toggle"><span>Blokuj ekspozycję i ostrość aparatu</span><input type="checkbox" id="opt-lock"></label>
-      <label class="toggle"><span>Latarka telefonu (światło od strony aparatu, mniej cieni)</span><input type="checkbox" id="opt-torch"></label>
-      <p class="hint" id="torch-info"></p>
-    </div>
-    <div class="set-group">
-      <p class="set-h">Podgląd i diagnostyka</p>
-      <label class="toggle"><span>Siatka tarczy na obrazie w grze</span><input type="checkbox" id="opt-grid" checked></label>
-      <label class="toggle"><span>Pokaż, co widzi wykrywanie (różowe)</span><input type="checkbox" id="opt-mask"></label>
-      <label class="toggle"><span>Pokaż diagnostykę (liczby na obrazie)</span><input type="checkbox" id="opt-diag"></label>
-    </div>
-    <div class="field ds set-group">
-      <p class="set-h">Nauka AI</p>
-      <label class="toggle"><span>Zbieraj rzuty do nauki AI</span><input type="checkbox" id="opt-collect" checked></label>
-      <p class="ds-count">Zebrane: <b id="ds-n" class="num">0 rzutów</b> <span id="ds-detail" class="hint"></span></p>
-      <p class="hint" id="ds-hint">Każdy rzut zapisuje się na telefonie jako mały wycinek obrazu z wynikiem. Źle policzone rzuty popraw stuknięciem w grot na zdjęciu, bo to najlepsza nauka. Po około 300 rzutach wyeksportuj plik i wyślij go w rozmowie.</p>
-      <div class="btn-row"><button id="ds-export" class="btn">Eksportuj (ZIP)</button><button id="ds-clear" class="btn warn">Usuń dane</button></div>
-      <div id="gh-box">
-      <label class="toggle"><span>Wysyłaj rzuty na GitHub (co 15 rzutów)</span><input type="checkbox" id="gh-on"></label>
-      <label class="toggle"><span>Wysyłaj też przez dane komórkowe (ok. 1–2 MB na paczkę)</span><input type="checkbox" id="gh-cell"></label>
-      <label for="gh-token">Token GitHub (zostaje tylko w tym telefonie)</label>
-      <input type="password" id="gh-token" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-      <label for="gh-repo">Repozytorium na dane</label>
-      <input type="text" id="gh-repo" autocomplete="off" spellcheck="false">
-      <div class="btn-row"><button id="gh-test" class="btn" type="button">Sprawdź połączenie</button><button id="gh-now" class="btn" type="button">Wyślij teraz</button></div>
-      <p class="hint" id="gh-info"></p>
-      </div>
-      </div>
+    </details>
     <button id="set-close" class="btn primary">Gotowe</button>
   </div>
 </div>
@@ -5725,7 +5744,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.25a';
+const APP_VERSION = '2026.12.25b';
 $('#menu-title').innerHTML = 'Menu <span class="ver">wersja ' + APP_VERSION + (FRIENDS ? ' (znajomi)' : '') + '</span>';
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -6481,7 +6500,6 @@ $('#btn-menu').addEventListener('click', () => {
   $('#sh-menu [data-act="cam"]').textContent = S.camHidden ? 'Pokaż obraz z kamery' : 'Ukryj obraz z kamery';
   $('#sh-menu [data-act="cam"]').hidden = S.manual;
   $('#sh-menu [data-act="calib"]').textContent = S.manual ? 'Włącz kamerę' : 'Kalibracja kamery';
-  $('#sh-menu [data-act="settings"]').hidden = S.manual;
   openSheet('#sh-menu');
 });
 $('#sh-menu').addEventListener('click', async (e) => {
@@ -6830,7 +6848,7 @@ $('#stats-body').addEventListener('click', (e) => {
 function elForm() {
   const c = elCfg();
   $('#el-on').checked = c.on; $('#el-key').value = c.key; $('#el-model').value = c.model; elFillVoices(store.get('elvoices', []) || [], c.voice);
-  $('#opt-rate').value = S.settings.rate || 1.05; $('#opt-rate-v').textContent = (+(S.settings.rate || 1.05)).toFixed(2);
+  $('#opt-rate').value = S.settings.rate || 1.05; $('#opt-rate-v').textContent = (+(S.settings.rate || 1.05)).toFixed(2).replace('.', ',');
 }
 function openSettings() {
   $('#opt-thr').value = S.settings.thr; $('#opt-thr-v').textContent = S.settings.thr;
@@ -6862,7 +6880,7 @@ $('#opt-sayeach').addEventListener('change', (e) => { S.settings.sayEach = e.tar
 $('#opt-fun').addEventListener('change', (e) => { S.settings.fun = e.target.checked; saveSettings(); });
 const voiceSample = () => { const was = S.settings.voice; S.settings.voice = true; try { speechSynthesis.cancel(); } catch (e) {} elStop(); speak('Potrójne 20. 180! ' + funPick('max')); S.settings.voice = was; };
 $('#opt-voicename').addEventListener('change', (e) => { S.settings.voiceName = e.target.value; saveSettings(); voiceSample(); });
-$('#opt-rate').addEventListener('input', (e) => { S.settings.rate = +e.target.value; $('#opt-rate-v').textContent = (+e.target.value).toFixed(2); saveSettings(); });
+$('#opt-rate').addEventListener('input', (e) => { S.settings.rate = +e.target.value; $('#opt-rate-v').textContent = (+e.target.value).toFixed(2).replace('.', ','); saveSettings(); });
 $('#opt-rate').addEventListener('change', voiceSample);
 $('#opt-voice-listen').addEventListener('click', voiceSample);
 $('#el-on').addEventListener('change', (e) => { elSave({ on: e.target.checked }); elInfo(); if (e.target.checked) elListen(); });
@@ -6908,6 +6926,8 @@ $('#opt-torch').addEventListener('change', async (e) => {
 $('#opt-off-reset').addEventListener('click', () => { S.point = { mm: 14, samples: [], max: S.point.max || 25 }; store.set('point', S.point); if (S.det) S.det.pointMm = 14; $('#opt-off').textContent = '14.0 mm'; });
 $('#opt-voice-test').addEventListener('click', () => { const was = S.settings.voice; S.settings.voice = true; speak('potrójne 20. Razem 180'); S.settings.voice = was; });
 $('#set-close').addEventListener('click', () => closeSheet('#sh-set'));
+$('#set-adv').open = !!store.get('setadv');   // "Zaawansowane" stays as the player left it
+$('#set-adv').addEventListener('toggle', (e) => store.set('setadv', e.target.open));
 
 /* ---------------- Tablica wyników na drugim urządzeniu (2026.11.01b; własny serwer 2026.12.23a) ----------------
    The phone that counts has a 6-character code (localStorage 'tablica'); the tablet opens the page with #tablica=CODE.

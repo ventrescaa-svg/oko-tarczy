@@ -122,6 +122,10 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
   tablica czekająca podaje aktualne nazwy („Drugi telefon”, „Połącz z drugim urządzeniem”), strona logowania mówi, że gry i statystyki są też na koncie, kontrast wersji w stopce menu.
 - Sprawdzone (Playwright, 412×915, 360×640, 915×412, atrapa kamery ze zdjęciem tarczy): ten sam przebieg kliknięć na starej i nowej wersji daje te same napisy poza zmienionymi i ten sam `localStorage`, bez błędów strony; `dist` buduje się i liczy.
   Zrzuty przed/po: `/mnt/project-files/oko-tarczy/przeglad-wygladu/`. Na S26 jeszcze nie oglądane.
+- 2026.12.25b: **porządek w Ustawieniach** (Piotr: „Robić”). Na górze codzienne: Głos, W grze (następna tura po wyjęciu lotek, siatka na obrazie, latarka, oszczędzanie baterii), Dane na koncie.
+  Reszta w zwijanym „Zaawansowane” (`details#set-adv`, otwarte/zamknięte pamięta `localStorage` `setadv`): Wykrywanie rzutów, Sztuczna inteligencja, Kamera i wydajność, Własny klucz ElevenLabs, Lektor dla graczy (właściciel), Podgląd i diagnostyka, Nauka AI.
+  Te same elementy i `id`, tylko przeniesione. Pozycja Menu gry nazywa się teraz „Ustawienia” (dawne „Ustawienia wykrywania” w opisach niżej) i jest widoczna także przy liczeniu ręcznym (głos).
+  Sprawdzone: kliknięcie każdego z 23 przełączników, suwaków i list zapisuje to samo co w 25a; tempo mowy z przecinkiem. Zrzut: `przeglad-wygladu/ustawienia.jpg`.
 
 ## Tablica wyników na drugim urządzeniu (2026.11.01b)
 - Piotr (2026-11-01) pytał o dwa telefony; najpierw prostsze: duży wynik na tablecie/laptopie/TV. Kafelek „Tablica wyników” w menu głównym i „Tablica wyników na tablecie” w Menu gry otwierają okno `sh-tb`.
