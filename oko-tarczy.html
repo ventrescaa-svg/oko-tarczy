@@ -820,6 +820,8 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 }
 #tb-cricket .cr{table-layout:fixed;margin-top:0;font-size:clamp(1.3rem,min(5vw,5.6vh),4.4rem)}
 #tb-cricket .cr thead th{font-size:clamp(1rem,min(3vw,4.4vh),2.6rem);max-width:none;padding:6px 2px}
+/* 3-4 cards beside the table: their bar is lower, so a short name must not outgrow it */
+@media (orientation:landscape) and (min-height:560px){#tb-main:has(#tb-cricket table) .tb-players:has(.tb-p:nth-child(3)) .tb-p .n{font-size:clamp(1.3rem,min(calc(130cqw / var(--len, 8)),5vh),4.6rem)}}
 @media (orientation:portrait) and (max-width:599px){
   /* name and points in one line: the height goes to the table */
   #tb-main:has(#tb-cricket table) .tb-p{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto}
@@ -6280,7 +6282,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.25g';
+const APP_VERSION = '2026.12.25h';
 $('#menu-title').innerHTML = 'Menu <span class="ver">' + TR('wersja ') + APP_VERSION + (FRIENDS ? TR(' (znajomi)') : '') + '</span>';
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
