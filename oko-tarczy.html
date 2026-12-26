@@ -158,7 +158,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .tile svg{box-sizing:border-box;width:36px;height:36px;padding:7px;flex:none;border-radius:var(--r-sm);background:#0d0d0f;box-shadow:var(--e-well);color:var(--gold)}
 .tile small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}
 /* online match: a whole row under the games; gold edge while a match is on */
-.tile.online{width:100%;margin-top:10px}
+.tiles-net{margin-top:10px}
 .tile.online.live{box-shadow:var(--e-tile),0 0 0 1px var(--gold)}
 .tile.online.live small{color:var(--gold)}
 /* ranking */
@@ -170,6 +170,13 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .rank td b{font:700 1.2rem/1 var(--display);color:var(--cream)}
 .rank tr.me td{background:rgba(236,200,121,.10)}
 .rank tr.me td:nth-child(2){color:var(--gold)}
+.rank tr.out td{color:var(--muted)}
+.rank tr.out td:nth-child(2){color:var(--fg)}
+.rank tr.out b{font-size:1.05rem;color:var(--muted)}
+.rank td small{display:block;font-weight:400;font-size:.78rem;color:var(--muted)}
+#rank-kind button,#rank-span button{font-size:1.1rem}
+#rank-span{margin-bottom:12px}
+#rank-body .rank+.hint{margin-top:12px}
 .rank-last{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .rank-last li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:var(--r-sm);background:var(--m-card);box-shadow:var(--e-tile)}
 .rank-last small{color:var(--muted);white-space:nowrap}
@@ -640,8 +647,8 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 #seg-mode button small{font:500 .74rem/1.1 var(--body);letter-spacing:0;color:var(--muted)}
 #seg-mode button[aria-pressed="true"]{background:var(--m-red);box-shadow:var(--e-red);color:#fff}
 #seg-mode button[aria-pressed="true"] small{color:#fff}
-#sh-new .btn-row,#sh-stats .btn-row,#set-close{position:sticky;bottom:0;z-index:2}
-#sh-new .btn-row,#sh-stats .btn-row{bottom:calc(-1 * var(--sheet-pb));margin:0 calc(-1 * var(--gutter-r)) calc(-1 * var(--sheet-pb)) calc(-1 * var(--gutter-l));padding:12px var(--gutter-r) var(--sheet-pb) var(--gutter-l);background:var(--panel);box-shadow:0 10px 0 var(--panel)}
+#sh-new .btn-row,#sh-stats .btn-row,#sh-rank .btn-row,#set-close{position:sticky;bottom:0;z-index:2}
+#sh-new .btn-row,#sh-stats .btn-row,#sh-rank .btn-row{bottom:calc(-1 * var(--sheet-pb));margin:0 calc(-1 * var(--gutter-r)) calc(-1 * var(--sheet-pb)) calc(-1 * var(--gutter-l));padding:12px var(--gutter-r) var(--sheet-pb) var(--gutter-l);background:var(--panel);box-shadow:0 10px 0 var(--panel)}
 #new-go{flex:2}
 #sh-stats .st-card .btn-row{position:static;margin:0;padding:0}
 #set-close{min-height:52px;box-shadow:var(--e-gold),0 0 0 12px var(--panel), 0 calc(var(--sheet-pb) + 6px) 0 12px var(--panel)}
@@ -985,7 +992,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
         <button class="qcard q-atc" data-quick="atc"><svg class="qi" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 16a10 10 0 1 1-3-7.1"/><path d="M26 5v5h-5"/><circle cx="16" cy="16" r="3"/></svg><b>Dookoła</b><small>Trening 1–20</small></button>
         <button class="qcard q-more" data-quick="" id="home-new"><svg class="qi" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="24" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/><circle cx="24" cy="16" r="2.5"/><circle cx="8" cy="24" r="2.5"/><circle cx="16" cy="24" r="2.5"/><circle cx="24" cy="24" r="2.5"/></svg><b>Więcej</b><small>301 i treningi</small></button>
       </div>
-      <button id="home-online" class="tile online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>Mecz online<small id="home-online-t">Ze znajomym przez internet, ranking</small></span></button>
+      <div class="tiles tiles-net">
+        <button id="home-online" class="tile online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>Mecz online<small id="home-online-t">Ze znajomym</small></span></button>
+        <button id="home-rank" class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.2 4.6 3.4 5M17 6h3c0 3-1.2 4.6-3.4 5M12 14v4M8 21h8M9.5 18h5"/></svg><span>Ranking<small>Wszyscy gracze</small></span></button>
+      </div>
 
       <p class="h-lab">Narzędzia</p>
       <div class="tiles">
@@ -1275,8 +1285,8 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 <div id="sh-rank" class="backdrop" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rank-title">
     <h3 id="rank-title">Ranking</h3>
-    <p class="hint">Liczą się legi meczów online, które potwierdziły telefony obu graczy.</p>
-    <div id="rank-body"></div>
+    <div class="seg" id="rank-kind"><button type="button" data-v="all">Wszyscy gracze</button><button type="button" data-v="net">Mecze online</button></div>
+    <div id="rank-body" aria-live="polite"></div>
     <div class="btn-row"><button id="rank-close" class="btn primary">Zamknij</button></div>
   </div>
 </div>
@@ -1325,6 +1335,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
       <label class="toggle"><span>Zapisuj gry, statystyki i ustawienia na koncie</span><input type="checkbox" id="acc-on"></label>
       <p class="hint" id="acc-info"></p>
       <p class="hint">Po zalogowaniu w innej przeglądarce albo telefonie masz to samo. Kalibracja, ustawienia kamery i klucze zostają tylko tutaj.</p>
+      <p class="hint">Z tych gier liczy się ranking: inni zalogowani widzą w nim Twój login, średnie i liczbę legów.</p>
     </div>
     <details class="set-adv" id="set-adv">
       <summary><span><b>Zaawansowane</b><small>Wykrywanie, model AI, kamera, własny klucz ElevenLabs, diagnostyka, Nauka AI</small></span></summary>
@@ -3966,6 +3977,7 @@ const EN = {
   'Język': 'Language', 'Język / Language': 'Language / Język',
   'Usuń historię': 'Delete history', 'W grze': 'During the game', 'Następna tura po wyjęciu lotek': 'Next turn when the darts are pulled out', 'Siatka tarczy na obrazie w grze': 'Board grid on the picture during the game', 'Latarka telefonu (światło od strony aparatu, mniej cieni)': 'Phone torch (light from the camera side, fewer shadows)', 'Oszczędzanie baterii (wolniej, gdy nic się nie dzieje; kamera 20 kl/s)': 'Battery saving (slower when nothing happens; camera 20 fps)',
   'Dane na koncie': 'Data on your account', 'Zapisuj gry, statystyki i ustawienia na koncie': 'Save games, statistics and settings on the account', 'Po zalogowaniu w innej przeglądarce albo telefonie masz to samo. Kalibracja, ustawienia kamery i klucze zostają tylko tutaj.': 'Sign in with another browser or phone and you have the same data. Calibration, camera settings and keys stay only here.',
+  'Z tych gier liczy się ranking: inni zalogowani widzą w nim Twój login, średnie i liczbę legów.': 'The ranking is made from these games: other signed-in players see your login, averages and number of legs.',
   'Zaawansowane': 'Advanced', 'Wykrywanie, model AI, kamera, własny klucz ElevenLabs, diagnostyka, Nauka AI': 'Detection, AI model, camera, your own ElevenLabs key, diagnostics, AI training', 'Wykrywanie rzutów': 'Dart detection', 'Czułość:': 'Sensitivity:', '(niżej = czulej)': '(lower = more sensitive)', 'Ignoruj cienie lotek': 'Ignore dart shadows', 'Śledź tarczę (chwiejący się statyw)': 'Track the board (wobbly tripod)', 'Dociągaj siatkę do drutów na początku tury': 'Snap the grid to the wires at the start of a turn', 'Grot na ostrym obrazie (pełna rozdzielczość)': 'Dart point on the sharp picture (full resolution)', 'Długość grota nad tarczą (uczy się z Twoich poprawek):': 'Point length above the board (learns from your corrections):', 'Przywróć 14 mm': 'Reset to 14 mm', 'Sztuczna inteligencja': 'Artificial intelligence', 'Model AI grota': 'AI model for the dart point', 'Wyłączony': 'Off', 'W tle (tylko zapisuje swoją odpowiedź do nauki)': 'In the background (only stores its answer for training)', 'Poprawia wynik, gdy jest pewny': 'Corrects the score when it is sure',
   'Kamera i wydajność': 'Camera and performance', 'Obraz przez kartę graficzną (szybciej, zwłaszcza w 4K)': 'Picture through the graphics chip (faster, especially in 4K)', 'Oszczędne śledzenie (bez liczenia tej samej klatki dwa razy)': 'Economical tracking (never processes the same frame twice)', 'Kamera 4K (więcej szczegółów, większe obciążenie)': '4K camera (more detail, heavier load)', 'Blokuj ekspozycję i ostrość aparatu': 'Lock camera exposure and focus', 'Podgląd i diagnostyka': 'Preview and diagnostics', 'Pokaż, co widzi wykrywanie (różowe)': 'Show what the detection sees (pink)', 'Pokaż diagnostykę (liczby na obrazie)': 'Show diagnostics (numbers on the picture)',
   'Nauka AI': 'AI training', 'Nauka AI · ': 'AI training · ', 'Zebrane rzuty do nauki AI': 'Throws collected for AI training', 'Zbieraj rzuty do nauki AI': 'Collect throws for AI training', 'Zebrane:': 'Collected:', 'Każdy rzut zapisuje się na telefonie jako mały wycinek obrazu z wynikiem. Źle policzone rzuty popraw stuknięciem w grot na zdjęciu, bo to najlepsza nauka. Po około 300 rzutach wyeksportuj plik i wyślij go w rozmowie.': 'Every throw is stored on the phone as a small piece of the picture with its score. Correct wrong scores by tapping the dart point on the photo, that teaches the model best. After about 300 throws export the file and send it in the chat.',
@@ -4002,7 +4014,18 @@ const EN = {
   'Zaloguj się.': 'Please sign in.', 'Brak dostępu.': 'No access.', 'Serwer kont chwilowo nie odpowiada. Spróbuj za chwilę.': 'The account server is not responding right now. Try again in a moment.', 'To może zrobić tylko właściciel.': 'Only the owner can do that.', 'Nie ma takiego głosu.': 'There is no such voice.', 'Na serwerze nie ma już miejsca na nagrania.': 'The server has no more room for recordings.', 'Nowe nagrania powstają dopiero na płatnym planie ElevenLabs.': 'New recordings need a paid ElevenLabs plan.', 'To nie wygląda na klucz API.': 'This does not look like an API key.', 'Wybierz głos.': 'Pick a voice.', 'Na koncie nie ma już miejsca.': 'The account is out of space.',
   // online match and ranking (2026.12.26a)
   "Mecz online": "Online match",
-  "Ze znajomym przez internet, ranking": "With a friend over the internet, ranking",
+  "Ze znajomym": "With a friend",
+  "Wszyscy gracze": "All players",
+  "Mecze online": "Online matches",
+  "Cały czas": "All time",
+  "30 dni": "30 days",
+  "brak gier": "no games",
+  "zamknięcie ": "checkout ",
+  "Serwer kont chwilowo nie odpowiada. Spróbuj za chwilę.": "The account server is not responding right now. Try again in a moment.",
+  "Liczą się skończone gry zapisane na kontach. Śr. to średnia trzech lotek w X01, MPR to znaczniki na turę w Crickecie, zamknięcie to najwyższe w X01. Miejsce dostaje się od 3 skończonych legów X01. Ranking widzą wszyscy zalogowani.": "Finished games kept on the accounts count. Avg is the three-dart average in X01, MPR is marks per round in Cricket, checkout is the highest one in X01. You get a place from 3 finished X01 legs. Everyone who is signed in can see the ranking.",
+  "Masz wyłączone „Dane na koncie” w Ustawieniach, więc Twoje nowe gry nie trafiają do rankingu.": "“Data on your account” is off in Settings, so your new games do not go to the ranking.",
+  "Twoje imię w grach": "Your name in games",
+  "Na tym koncie grali różni gracze. Do rankingu idą tylko gry wybranego. Tę listę widzisz tylko Ty.": "Several players have played on this account. Only the chosen one’s games go to the ranking. Only you can see this list.",
   "Nowa gra kończy mecz online.": "A new game ends the online match.",
   "Każdy rzuca w swoją tarczę, a jego telefon liczy jego lotki. Tura przechodzi na rywala po wyjęciu lotek. Oba telefony muszą mieć internet i być zalogowane; dane idą zaszyfrowane.": "Each of you throws at your own board and your own phone scores your darts. The turn passes to the opponent when the darts are pulled out. Both phones need the internet and must be signed in; the data is encrypted.",
   "Twoje imię": "Your name",
@@ -4730,7 +4753,7 @@ function renderHome() {
   hc.dataset.s = on ? 'ok' : S.stream ? 'warn' : 'off';
   $('#home-cam-t').textContent = on ? TR('Kamera włączona, tarcza skalibrowana') : S.stream ? TR('Kamera włączona, potrzebna kalibracja') : TR('Kamera wyłączona (włączy się przy grze)');
   const g = S.game, any = g && (g.turns.length || g.cur.darts.length), mc = mzCfg();
-  $('#home-online-t').textContent = !mc ? TR('Ze znajomym przez internet, ranking') : mc.peer ? TR('Grasz z: ') + nameOf(mc.peer.name) : TR('Czekam na rywala');
+  $('#home-online-t').textContent = !mc ? TR('Ze znajomym') : mc.peer ? TR('Grasz z: ') + nameOf(mc.peer.name) : TR('Czekam na rywala');
   $('#home-online').classList.toggle('live', !!mc);
   $('#home-continue').hidden = !(any && g.winner == null);
   if (any) $('#home-continue-t').textContent = (C.modeOf(g) === 'x01' ? g.start : MODE_LABEL[C.modeOf(g)]) + ' · ' + g.players.map(p => nameOf(p.name)).join(', ') + TR(' · runda ') + (Math.floor(g.turns.length / g.players.length) + 1);
@@ -5622,6 +5645,9 @@ function recordGame() {
   } else {
     const players = C.gameStats(g);
     const rec = { id: g.rec || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: at >= 0 ? hist[at].t : Date.now(), mode: C.modeOf(g), label: labelPl(g), start: g.start, opts: g.opts || {}, winner: g.tie ? null : g.winner, players, cam: !S.manual };
+    // online match: which of the players is this account's (for the ranking); stays after the match has ended
+    const me = mzOn() ? g.mz.sides.indexOf(mzCfg().side) : at >= 0 ? hist[at].me : -1;
+    if (me >= 0) rec.me = me;
     if (at >= 0) hist[at] = rec; else hist.push(rec);
     while (hist.length > 1000) hist.shift();
     g.rec = rec.id;
@@ -6436,7 +6462,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.26a';
+const APP_VERSION = '2026.12.26b';
 $('#menu-title').innerHTML = 'Menu <span class="ver">' + TR('wersja ') + APP_VERSION + (FRIENDS ? TR(' (znajomi)') : '') + '</span>';
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -6610,6 +6636,12 @@ async function accSync() {
   } catch (e) { ACC.err = (e && e.message) || String(e); accSoon(120e3); }
   finally { ACC.busy = false; accInfo(); }
   if (ACC.again) { ACC.again = false; accSoon(2000); }
+}
+// Sends the newest games now; an exchange already going (it may have started before them) is waited for first, at most `ms`.
+async function accNow(ms) {
+  const end = Date.now() + ms;
+  while (ACC.busy && Date.now() < end) await pause(100);
+  if (!ACC.busy) await accSync();
 }
 // Writes what came from the account; something changed here in the meantime stays and goes out next time.
 function accTake(d, mine) {
@@ -8374,7 +8406,7 @@ const MZ_HI = 8000, MZ_GONE = 25000, MZ_SALT = 'oko-tarczy mecz';
 const MZ_KEYS = ['num', 'mult', 'pts', 'label', 'auto', 'unsure', 'fixed', 'board', 'bounce'];   // what gameForStore keeps of a dart
 function mzSave() { if (MZ.cfg) MZ.cfg.seq = MZ.seq; store.set('mecz', MZ.cfg || null); }
 function mzDev() { let d = store.get('mzdev', ''); if (!/^[A-Z2-9]{12}$/.test(d)) { d = tbNewCode() + tbNewCode(); store.set('mzdev', d); } return d; }
-const mzUrl = (code) => location.origin + location.pathname + '#mecz=' + code;
+const mzUrl = (code) => location.origin + location.pathname.replace(/znajomi(\.html)?$/, '') + '#mecz=' + code;   // the main address: the guard sends a friend's account on to the friends' copy
 // The game as both phones keep it: the saved form, every dart named (rid), without what only this phone keeps (history, heat map).
 function mzState() {
   const g = S.game;
@@ -8719,7 +8751,7 @@ $('#mz-share').addEventListener('click', async () => {
 $('#mz-back').addEventListener('click', () => { closeSheet('#sh-mz'); if (S.mode !== 'game') $('#home-continue').click(); });
 $('#mz-end').addEventListener('click', () => { const c = mzCfg(); mzEnd(true); if (c && c.peer) toast(TR('Mecz zakończony. Gra zostaje na tym telefonie.')); });
 $('#mz-close').addEventListener('click', () => closeSheet('#sh-mz'));
-$('#mz-rank').addEventListener('click', () => openRank());
+$('#mz-rank').addEventListener('click', () => openRank('net'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && MZ.line) { MZ.line.kick(); mzHi(); if (mzOn() && S.mode === 'game') keepAwake(); } });   // back from a locked screen: at once, not after the next retry
 
 /* ---- account server: who am I, results, ranking ---- */
@@ -8768,35 +8800,76 @@ async function mzRepSend(now) {
     }
   } finally { MZ.repBusy = false; }
 }
-async function openRank() {
+/* Two rankings in one window (2026.12.26b). Piotr: "Bardziej chciałem stworzyć ranking wszystkich graczy".
+   all = every account, from the ordinary finished games kept on it: three-dart average in X01, a place from RANK_MIN legs on;
+   net = legs of online matches confirmed by both phones (points like Elo in chess). */
+const RANK = { kind: 'all', span: 'all', d: null, run: 0 }, RANK_MIN = 3;
+const rankName = (l) => escapeHtml(l ? l[0].toUpperCase() + l.slice(1) : '');
+async function openRank(kind) {
+  RANK.kind = kind || 'all'; RANK.d = null;
   openSheet('#sh-rank');
-  const b = $('#rank-body'), say = (t) => { b.innerHTML = '<p class="hint"></p>'; b.firstChild.textContent = t; };
-  say(TR('Wczytuję…'));
-  await mzRepSend(true);
-  const r = await mzApi('ranking', {});
-  if (r.kod !== 200 || !Array.isArray(r.d.gracze)) {
-    say(r.kod === 0 ? TR('Brak internetu. Ranking jest na serwerze kont.') : r.kod === 401 ? TR('Zaloguj się, żeby zobaczyć ranking.') : TR('Ranking działa na stronie z logowaniem (oko-tarczy.pages.dev).'));
+  rankSay(TR('Wczytuję…'));
+  // this phone's newest games first go to the account
+  await Promise.race([Promise.all([mzRepSend(true), accNow(4000)]), pause(4000)]);
+  rankLoad();
+}
+function rankSay(t) { rankSegs(); const b = $('#rank-body'); b.innerHTML = '<p class="hint"></p>'; b.firstChild.textContent = t; }
+function rankSegs() { $$('#rank-kind button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === RANK.kind))); }
+async function rankLoad(me) {
+  const run = ++RANK.run, r = await mzApi('ranking', me === undefined ? {} : { gracz: me });
+  if (run !== RANK.run) return;
+  if (r.kod !== 200 || !Array.isArray(r.d.gracze) || !Array.isArray(r.d.wszyscy)) {
+    RANK.d = null;
+    rankSay(r.kod === 0 ? TR('Brak internetu. Ranking jest na serwerze kont.') : r.kod === 401 ? TR('Zaloguj się, żeby zobaczyć ranking.') : r.kod === 200 || r.kod >= 500 ? TR('Serwer kont chwilowo nie odpowiada. Spróbuj za chwilę.') : TR('Ranking działa na stronie z logowaniem (oko-tarczy.pages.dev).'));
     return;
   }
-  const d = r.d, big = (l) => escapeHtml(l ? l[0].toUpperCase() + l.slice(1) : '');
-  if (!d.gracze.length) { say(TR('Nikt jeszcze nie skończył legu w meczu online. Załóż mecz i zaproś znajomego.') + (d.czeka ? ' ' + TR('Czeka na potwierdzenie rywala: ') + d.czeka + '.' : '')); return; }
-  let h = '<table class="rank"><thead><tr><th>#</th><th>' + TR('Gracz') + '</th><th>' + TR('Pkt') + '</th><th>' + TR('Legi') + '</th><th>' + TR('Śr.') + '</th><th>MPR</th></tr></thead><tbody>';
+  RANK.d = r.d; rankDraw();
+}
+function rankDraw() { if (!RANK.d) return; rankSegs(); $('#rank-body').innerHTML = RANK.kind === 'net' ? rankNet(RANK.d) : rankAll(RANK.d); }
+function rankAll(d) {
+  const none = { gry: 0, legi: 0, sr: null, n180: 0, zam: 0, mpr: null }, num = (x) => Number.isFinite(x) ? x : 0;
+  const all = d.wszyscy.map(p => Object.assign({ login: String(p.login), ja: !!p.ja }, none, p[RANK.span] || {}));
+  const inn = (p) => p.sr != null && p.legi >= RANK_MIN;
+  all.sort((a, b) => inn(b) - inn(a) || num(b.sr) - num(a.sr) || num(b.mpr) - num(a.mpr) || num(b.gry) - num(a.gry) || a.login.localeCompare(b.login, 'pl'));
+  let h = '<div class="seg" id="rank-span">' + [['all', TR('Cały czas')], ['d30', TR('30 dni')]].map(([k, t]) => '<button type="button" data-v="' + k + '" aria-pressed="' + (k === RANK.span) + '">' + escapeHtml(t) + '</button>').join('') + '</div>' +
+    '<table class="rank"><thead><tr><th>#</th><th>' + TR('Gracz') + '</th><th>' + TR('Śr.') + '</th><th>' + TR('Legi') + '</th><th>180</th><th>MPR</th></tr></thead><tbody>';
+  all.forEach((p, i) => {
+    const place = inn(p), cls = [p.ja ? 'me' : '', place ? '' : 'out'].filter(Boolean).join(' ');
+    const sub = !num(p.gry) ? TR('brak gier') : num(p.zam) ? TR('zamknięcie ') + num(p.zam) : '';
+    h += '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="num">' + (place ? i + 1 : '–') + '</td><td>' + rankName(p.login) + (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') + '</td><td class="num"><b>' + (p.sr != null ? fmt1(num(p.sr)) : '–') +
+      '</b></td><td class="num">' + num(p.legi) + '</td><td class="num">' + num(p.n180) + '</td><td class="num">' + (p.mpr != null ? dec(num(p.mpr).toFixed(2)) : '–') + '</td></tr>';
+  });
+  h += '</tbody></table><p class="hint">' + TR('Liczą się skończone gry zapisane na kontach. Śr. to średnia trzech lotek w X01, MPR to znaczniki na turę w Crickecie, zamknięcie to najwyższe w X01. Miejsce dostaje się od 3 skończonych legów X01. Ranking widzą wszyscy zalogowani.') + '</p>';
+  if (S.settings.acc === false) h += '<p class="hint">' + TR('Masz wyłączone „Dane na koncie” w Ustawieniach, więc Twoje nowe gry nie trafiają do rankingu.') + '</p>';
+  const m = d.moj, names = m && Array.isArray(m.imiona) ? m.imiona : [];
+  if (names.length > 1) h += '<label class="field">' + TR('Twoje imię w grach') + '<select id="rank-me">' + names.map(x => '<option value="' + escapeHtml(x.n) + '"' + (x.n === m.gracz ? ' selected' : '') + '>' + escapeHtml(nameOf(x.n)) + ' (' + num(x.gry) + ')</option>').join('') + '</select></label><p class="hint">' +
+    TR('Na tym koncie grali różni gracze. Do rankingu idą tylko gry wybranego. Tę listę widzisz tylko Ty.') + '</p>';
+  return h;
+}
+function rankNet(d) {
+  let h = '<p class="hint">' + TR('Liczą się legi meczów online, które potwierdziły telefony obu graczy.') + '</p>';
+  const wait = d.czeka ? '<p class="hint">' + TR('Czeka na potwierdzenie rywala: ') + d.czeka + '.</p>' : '';
+  if (!d.gracze.length) return h + '<p class="hint">' + TR('Nikt jeszcze nie skończył legu w meczu online. Załóż mecz i zaproś znajomego.') + '</p>' + wait;
+  h += '<table class="rank"><thead><tr><th>#</th><th>' + TR('Gracz') + '</th><th>' + TR('Pkt') + '</th><th>' + TR('Legi') + '</th><th>' + TR('Śr.') + '</th><th>MPR</th></tr></thead><tbody>';
   d.gracze.forEach((p, i) => {
-    h += '<tr' + (p.ja ? ' class="me"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + big(p.login) + '</td><td class="num"><b>' + p.pkt + '</b></td><td class="num">' + p.wygrane + '/' + p.legi +
+    h += '<tr' + (p.ja ? ' class="me"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + rankName(p.login) + '</td><td class="num"><b>' + p.pkt + '</b></td><td class="num">' + p.wygrane + '/' + p.legi +
       '</td><td class="num">' + (p.sr != null ? fmt1(p.sr) : '–') + '</td><td class="num">' + (p.mpr != null ? dec(p.mpr.toFixed(2)) : '–') + '</td></tr>';
   });
-  h += '</tbody></table><p class="hint">' + TR('Legi: wygrane / rozegrane. Śr.: średnia trzech lotek w X01. Na start każdy ma 1000 pkt; wygrana z mocniejszym daje więcej.') + '</p>';
-  if (d.czeka) h += '<p class="hint">' + TR('Czeka na potwierdzenie rywala: ') + d.czeka + '.</p>';
+  h += '</tbody></table><p class="hint">' + TR('Legi: wygrane / rozegrane. Śr.: średnia trzech lotek w X01. Na start każdy ma 1000 pkt; wygrana z mocniejszym daje więcej.') + '</p>' + wait;
   if (Array.isArray(d.ostatnie) && d.ostatnie.length) {
     h += '<p class="set-h">' + TR('Ostatnie legi') + '</p><ul class="rank-last">';
     for (const L of d.ostatnie) {
       const dt = new Date(L.t), z = (n) => String(n).padStart(2, '0');
-      h += '<li><span>' + big(L.gracze[L.w]) + ' ' + TR('wygrywa z') + ' ' + big(L.gracze[1 - L.w]) + '</span><small>' + (L.tryb === 'x01' ? (L.start || 501) : 'Cricket') + ' · ' + z(dt.getDate()) + '.' + z(dt.getMonth() + 1) + '</small></li>';
+      h += '<li><span>' + rankName(L.gracze[L.w]) + ' ' + TR('wygrywa z') + ' ' + rankName(L.gracze[1 - L.w]) + '</span><small>' + (L.tryb === 'x01' ? (L.start || 501) : 'Cricket') + ' · ' + z(dt.getDate()) + '.' + z(dt.getMonth() + 1) + '</small></li>';
     }
     h += '</ul>';
   }
-  b.innerHTML = h;
+  return h;
 }
+$('#home-rank').addEventListener('click', () => openRank());
+$('#rank-kind').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { RANK.kind = b.dataset.v; rankSegs(); rankDraw(); } });
+$('#rank-body').addEventListener('click', (e) => { const b = e.target.closest('#rank-span button'); if (b) { RANK.span = b.dataset.v; rankDraw(); } });
+$('#rank-body').addEventListener('change', (e) => { if (e.target.id === 'rank-me') rankLoad(e.target.value); });
 $('#rank-close').addEventListener('click', () => closeSheet('#sh-rank'));
 const mzHash = () => { const m = /mecz=([A-Za-z2-9]{6})/.exec(location.hash || ''); return m ? m[1].toUpperCase() : ''; };
 function mzFromLink() {

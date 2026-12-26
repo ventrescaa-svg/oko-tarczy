@@ -1,4 +1,4 @@
-// Serwer Oko Tarczy: konta, urządzenia i sesje (Konta, tam też wyniki meczów online i ranking), dane graczy (Dane),
+// Serwer Oko Tarczy: konta, urządzenia i sesje (Konta, tam też wyniki meczów online i rankingi), dane graczy (Dane),
 // wspólne nagrania lektora (Nagrania) i przekazywanie wiadomości drugiego telefonu i meczu online (Przekaz).
 // Cloudflare Worker bez własnego adresu; wywołuje go tylko strażnik strony (functions/_middleware.js).
 import { DurableObject } from 'cloudflare:workers';
@@ -94,7 +94,7 @@ export class Konta extends DurableObject {
     if (nazwa === 'moje') return ok({ konto: this.opis(this.jeden('SELECT * FROM konta WHERE id = ?', s.konto), s.urz) });
     if (nazwa === 'zmien-haslo') return this.zmienHaslo(s, d, adres);
     if (nazwa === 'wynik') return this.wynik(s, d);
-    if (nazwa === 'ranking') return ok(this.ranking(s));
+    if (nazwa === 'ranking') return ok(Object.assign(this.ranking(s), await this.wszyscy(s, d)));
     if (s.rola !== 'admin') return blad(403, 'rola', 'To może zrobić tylko właściciel.');
     switch (nazwa) {
       case 'lista': return ok({ konta: this.sql.exec("SELECT * FROM konta ORDER BY rola = 'admin' DESC, login").toArray().map(k => this.opis(k, s.urz)) });
@@ -268,6 +268,19 @@ export class Konta extends DurableObject {
     const ostatnie = legi.filter(L => L.gracze.every(l => aktywni.has(l))).slice(-10).reverse().map(L => ({ t: L.t, gracze: L.gracze, w: L.w, tryb: L.tryb, start: L.start }));
     return { gracze, ostatnie, czeka, ja: s.login };
   }
+  // Ranking wszystkich graczy (2026.12.26b): każde czynne konto, liczone ze zwykłych skończonych gier zapisanych na koncie (Dane).
+  // Imiona, które ktoś wpisał w swoich grach, widzi tylko on sam; reszta widzi login i liczby.
+  async wszyscy(s, d) {
+    const moje = this.env.DANE.get(this.env.DANE.idFromName(s.konto));
+    if (typeof d.gracz === 'string') await moje.ustawGracza(czysty(d.gracz, 40));
+    const konta = this.sql.exec('SELECT id, login FROM konta WHERE aktywne = 1').toArray(); let moj = null;
+    const wszyscy = await Promise.all(konta.map(async (k) => {
+      let x = null; try { x = await this.env.DANE.get(this.env.DANE.idFromName(k.id)).skrot(k.login); } catch (e) { console.error('ranking', k.login, e && e.message || e); }
+      if (k.id === s.konto && x) moj = { gracz: x.gracz, imiona: x.imiona };
+      return { login: k.login, ja: k.id === s.konto, all: x && x.all, d30: x && x.d30 };
+    }));
+    return { wszyscy, moj };
+  }
   limit(n) { return Math.max(1, Math.min(LIMIT_MAX, Math.round(+n) || LIMIT)); }
   ustaw(d, s) {
     const k = this.jeden('SELECT * FROM konta WHERE id = ?', String(d.id));
@@ -336,6 +349,32 @@ export class Przekaz extends DurableObject {
 // Każdy wpis ma czas zmiany t (z telefonu) i numer n (kolejność na serwerze): telefon pyta tylko o wpisy nowsze niż ostatnio widziane.
 // v = null oznacza skasowany; taki wpis zostaje, żeby drugi telefon też go skasował.
 const WPIS = /^(gra|mapa)\/[a-z0-9]{1,40}$|^ust$|^teraz$/, WPIS_MAX = 300e3, PORCJA = 1.5e6, KONTO_MAX = 30e6;
+// Skrót gier jednego konta do rankingu, od początku i z ostatnich 30 dni. Na jednym telefonie grają też inni, więc liczy się tylko właściciel konta:
+// w meczu online wiadomo, który to gracz (me); w innych grach ten, którego wybrał, a bez wyboru imię takie jak login albo najczęstsze.
+const imieKlucz = (x) => czysty(x, 40).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+const BEZ_IMIENIA = /^(gracz|player) ?\d*$/;
+function skrotGier(gry, login, wybrany, od30) {
+  const ile = new Map(), dobre = gry.filter(g => g && Array.isArray(g.players) && g.players.length && g.players.every(p => p && typeof p === 'object'));
+  for (const g of dobre) for (const p of g.players) { const k = imieKlucz(p.name); if (k) { const x = ile.get(k) || { n: czysty(p.name, 40), gry: 0 }; x.gry++; ile.set(k, x); } }
+  const kolejno = [...ile.entries()].sort((a, b) => (BEZ_IMIENIA.test(a[0]) - BEZ_IMIENIA.test(b[0])) || b[1].gry - a[1].gry);   // przy równej liczbie: wcześniejszy
+  const ja = ile.has(imieKlucz(wybrany)) ? imieKlucz(wybrany) : ile.has(imieKlucz(login)) ? imieKlucz(login) : kolejno.length ? kolejno[0][0] : '';
+  const licz = (x, max) => Number.isFinite(x) && x > 0 ? Math.min(x, max) : 0;
+  const pusty = () => ({ gry: 0, legi: 0, pkt: 0, lotki: 0, n180: 0, zam: 0, znaki: 0, lotkiCr: 0 }), all = pusty(), d30 = pusty();
+  for (const g of dobre) {
+    let i = Number.isInteger(g.me) && g.players[g.me] ? g.me : g.players.findIndex(p => imieKlucz(p.name) === ja);
+    if (i < 0 && g.players.length === 1 && BEZ_IMIENIA.test(imieKlucz(g.players[0].name))) i = 0;   // sam, bez wpisanego imienia
+    if (i < 0) continue;
+    const p = g.players[i], lotki = Math.floor(licz(p.darts, 3000));
+    if (!lotki) continue;
+    for (const s of g.t > od30 ? [all, d30] : [all]) {
+      s.gry++;
+      if (g.mode === 'x01') { s.legi++; s.lotki += lotki; s.pkt += licz(p.pts, 60 * lotki); s.n180 += Math.floor(licz(p.n180, lotki / 3)); s.zam = Math.max(s.zam, Math.floor(licz(p.co, 170))); }
+      else if (g.mode === 'cricket') { s.lotkiCr += lotki; s.znaki += licz(p.marks, 3 * lotki); }
+    }
+  }
+  const gotowe = (s) => ({ gry: s.gry, legi: s.legi, sr: s.lotki ? Math.round(s.pkt / s.lotki * 30) / 10 : null, n180: s.n180, zam: s.zam, mpr: s.lotkiCr ? Math.round(s.znaki / s.lotkiCr * 300) / 100 : null });
+  return { all: gotowe(all), d30: gotowe(d30), gracz: ja ? ile.get(ja).n : '', imiona: kolejno.map(x => x[1]).slice(0, 30) };
+}
 const odp = (kod, dane) => new Response(JSON.stringify(dane), { status: kod, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 export class Dane extends DurableObject {
   constructor(ctx, env) {
@@ -345,9 +384,18 @@ export class Dane extends DurableObject {
   }
   tabele() {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS wpisy(k TEXT PRIMARY KEY, t INTEGER NOT NULL, n INTEGER NOT NULL, v TEXT);
-      CREATE UNIQUE INDEX IF NOT EXISTS wpisy_n ON wpisy(n);`);
+      CREATE UNIQUE INDEX IF NOT EXISTS wpisy_n ON wpisy(n);
+      CREATE TABLE IF NOT EXISTS ja(id INTEGER PRIMARY KEY CHECK(id = 1), gracz TEXT NOT NULL);`);
   }
   async skasuj() { await this.ctx.storage.deleteAll(); this.tabele(); }
+  // Do rankingu: który gracz z gier na tym koncie to właściciel konta (wybiera go sam w oknie rankingu).
+  ustawGracza(gracz) { this.sql.exec('INSERT INTO ja VALUES(1, ?) ON CONFLICT(id) DO UPDATE SET gracz = excluded.gracz', gracz); }
+  skrot(login) {
+    const gry = [];
+    for (const w of this.sql.exec("SELECT v FROM wpisy WHERE k > 'gra/' AND k < 'gra/~' AND v IS NOT NULL")) try { gry.push(JSON.parse(w.v)); } catch (e) { /* uszkodzony wpis */ }
+    const j = this.sql.exec('SELECT gracz FROM ja').toArray()[0];
+    return skrotGier(gry, login, j ? j.gracz : '', Date.now() - 30 * DOBA);
+  }
   // Jedna wymiana w obie strony: { od, czysc: [początki nazw], wpisy: [{ k, t, v }] } -> { n, wpisy: [{ k, t, v }], odrzucone: [k], wiecej }.
   async fetch(req) {
     let d; try { d = await req.json(); } catch (e) { return odp(400, { blad: 'json' }); }

@@ -3,7 +3,7 @@
 #   npm ci; bash narzedzia/test_logowania/uruchom.sh serwer     polecenia i dostęp (także próby obejścia)
 #   bash narzedzia/test_logowania/uruchom.sh dane [katalog]     dane gracza na koncie i lektor z serwera (udawany ElevenLabs), dwie przeglądarki
 #   bash narzedzia/test_logowania/uruchom.sh strona [katalog]   przeglądarka (Playwright): logowanie, panel, tablica, blokada; zrzuty do katalogu
-#   bash narzedzia/test_logowania/uruchom.sh mecz [katalog]     mecz online dwóch kont (przekaźnik, tury, cofanie, legi) i ranking
+#   bash narzedzia/test_logowania/uruchom.sh mecz [katalog]     mecz online dwóch kont (przekaźnik, tury, cofanie, legi), też z wersją dla znajomych, i rankingi
 cd "$(dirname "$0")/../.." || exit 1
 export WRANGLER_SEND_METRICS=false CI=1
 W="npx --yes wrangler@4.177.0"; D=$(mktemp -d)

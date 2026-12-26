@@ -1,5 +1,5 @@
-// Mecz online i ranking (2026.12.26a): dwa telefony (właściciel i znajomy z wersją główną) liczą ręcznie, przekaźnik i serwer kont lokalnie.
-//   bash narzedzia/test_logowania/uruchom.sh mecz [katalog na zrzuty]     (CZESC=2 na początku: tylko druga z trzech części)
+// Mecz online i rankingi (2026.12.26a–b): dwa telefony (właściciel i znajomy) liczą ręcznie, przekaźnik i serwer kont lokalnie.
+//   bash narzedzia/test_logowania/uruchom.sh mecz [katalog na zrzuty]     (CZESC=2 na początku: tylko druga z czterech części)
 const { chromium, devices } = require('playwright'), fs = require('fs'), os = require('os'), { execFileSync } = require('child_process');
 const B = 'http://localhost:8788', out = (process.argv[2] || '/tmp/zrzuty') + '/'; fs.mkdirSync(out, { recursive: true });
 let zle = 0; const t = (n, ok, x) => { if (!ok) zle++; console.log((ok ? 'ok   ' : 'ZLE  ') + n + (ok ? '' : ' ' + JSON.stringify(x))); };
@@ -37,8 +37,8 @@ try { film = os.tmpdir() + '/oko-mecz.y4m'; execFileSync('ffmpeg', ['-y', '-logl
   await a.goto(B + '/#start'); await a.waitForSelector('#f:not([hidden])');
   await a.fill('#kod', 'TEST-TEST'); await a.fill('#login', 'Piotr'); await a.fill('#haslo', 'tajne1234'); await a.click('#wejdz'); await a.waitForURL('**/konto');
   const nm = await api(a, 'dodaj', { login: 'marek', wersja: 'glowna' }); t('konto znajomego', nm.kod === 200, nm);
-  const hasla = {}; for (const l of ['zosia', 'kasia', 'ola', 'adam']) hasla[l] = (await api(a, 'dodaj', { login: l, wersja: 'glowna' })).d.haslo;
-  const zaloguj = async (l, hash) => { const p = await nowy(); await p.goto(B + '/' + (hash || '')); await p.waitForSelector('#f:not([hidden])'); await p.fill('#login', l); await p.fill('#haslo', hasla[l]); await p.click('#wejdz'); return p; };
+  const hasla = {}; for (const l of ['zosia', 'kasia', 'ola', 'adam', 'jan', 'ewa']) hasla[l] = (await api(a, 'dodaj', { login: l, wersja: l === 'ola' || l === 'ewa' ? 'znajomi' : 'glowna' })).d.haslo;   // ola i ewa: wersja dla znajomych
+  const zaloguj = async (l, hash, przed) => { const p = await nowy(); await p.goto(B + '/' + (hash || '')); await p.waitForSelector('#f:not([hidden])'); if (przed) await p.evaluate(przed[0], przed[1]); await p.fill('#login', l); await p.fill('#haslo', hasla[l]); await p.click('#wejdz'); return p; };
   const menu = async (p) => { await p.evaluate(() => { document.querySelectorAll('.backdrop').forEach(x => { x.hidden = true; }); if (window.OkoTarczy.S.mode !== 'home') document.querySelector('#btn-menu').click(); }); if (await p.evaluate(() => window.OkoTarczy.S.mode !== 'home')) await klik(p, '#sh-menu [data-act="home"]'); await p.waitForSelector('#scr-home:not([hidden])'); };
 
   // Trzy części naraz, każda na swojej parze kont.
@@ -130,8 +130,11 @@ try { film = os.tmpdir() + '/oko-mecz.y4m'; execFileSync('ffmpeg', ['-y', '-logl
   t('Menu gry ma „Mecz online”', await a.locator('#sh-menu [data-act="online"]').isVisible());
   await klik(a, '#sh-menu [data-act="online"]'); await a.waitForSelector('#sh-mz:not([hidden])');
   t('okno meczu w trakcie', /Grasz z: Marek/.test(await tekst(a, '#mz-run-h')) && /Połączono/.test(await tekst(a, '#mz-info')), [await tekst(a, '#mz-run-h'), await tekst(a, '#mz-info')]);
+  const hist = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('okotarczy:history')).map(r => r.me));
+  t('w historii wiadomo, kim się grało', (await hist(a)).join() === '0' && (await hist(m)).join() === '1', [await hist(a), await hist(m)]);
   await klik(a, '#mz-rank'); await a.waitForSelector('#rank-body table', { timeout: 8000 });
   t('ranking w aplikacji', /Piotr.*1016/.test((await tekst(a, '#rank-body')).replace(/\s+/g, ' ')), await tekst(a, '#rank-body'));
+  r = await api(a, 'ranking'); const pw = r.d.wszyscy.find(x => x.login === 'piotr'); t('leg online liczy się też w rankingu wszystkich', pw.all.legi === 1 && pw.all.sr === 150.5 && pw.all.zam === 121, pw);
   await a.screenshot({ path: out + 'm6-ranking.png' });
   await a.evaluate(() => { document.querySelectorAll('.backdrop').forEach(x => { x.hidden = true; }); });
 
@@ -179,7 +182,7 @@ try { film = os.tmpdir() + '/oko-mecz.y4m'; execFileSync('ffmpeg', ['-y', '-logl
 
   };
   const czesc2 = async () => {   // Cricket i 301 z przerzutem; złe wiadomości i drugie zaproszenie w trakcie meczu
-  const [a, m] = await Promise.all([zaloguj('kasia'), zaloguj('ola')]);
+  const [a, m] = await Promise.all([zaloguj('kasia'), zaloguj('ola')]);   // ola gra w wersji dla znajomych
   for (const p of [a, m]) await p.waitForSelector('#scr-home:not([hidden])', { timeout: 15000 });
   const otworz = async (p, n) => { await klik(p, '#home-online'); await p.waitForSelector('#mz-start:not([hidden])'); await p.fill('#mz-name', n); await p.locator('#mz-manual').check({ force: true }); };
   const mecz = async (tryb) => {
@@ -200,7 +203,7 @@ try { film = os.tmpdir() + '/oko-mecz.y4m'; execFileSync('ffmpeg', ['-y', '-logl
 
   // wiadomości, których prawdziwa aplikacja nie wysyła: z obcym kodem w nazwie, ze złym trybem, z niemożliwymi punktami
   await m.evaluate(() => {
-    const O = window.OkoTarczy, dev = JSON.parse(localStorage.getItem('okotarczy:mzdev')), g = JSON.parse(O.MZ.last), send = (s, x) => O.MZ.line.send({ d: dev, to: O.MZ.cfg.peer.dev, t: 'g', s, g: Object.assign(JSON.parse(JSON.stringify(g)), x) });
+    const O = window.OkoTarczy, dev = JSON.parse(localStorage.getItem('okotarczy-z:mzdev')), g = JSON.parse(O.MZ.last), send = (s, x) => O.MZ.line.send({ d: dev, to: O.MZ.cfg.peer.dev, t: 'g', s, g: Object.assign(JSON.parse(JSON.stringify(g)), x) });
     send(O.MZ.seq + 5, { mode: 'shanghai' }); send(O.MZ.seq + 6, { players: [{ name: 'x' }] }); send(O.MZ.seq + 7, { cur: null }); send('9', {});
     send(O.MZ.seq + 8, { players: [{ name: '<img src=x onerror="window.zlo=1">' }, { name: 'Marek' }], start: 501, winner: 1, turns: g.turns.map(x => Object.assign({}, x, { before: '<b class="zlo">', after: 1, total: 999 })) });
   });
@@ -252,7 +255,38 @@ try { film = os.tmpdir() + '/oko-mecz.y4m'; execFileSync('ffmpeg', ['-y', '-logl
     await k.screenshot({ path: out + 'm7-kamera-czeka.png' });
   } else console.log('(bez ffmpeg: część z kamerą pominięta)');
   };
-  const pada = (await Promise.allSettled([czesc1, czesc2, czesc3].map((f, i) => !process.env.CZESC || process.env.CZESC.includes(i + 1) ? f() : null))).map((r, i) => r.reason && 'część ' + (i + 1) + ': ' + r.reason.message.slice(0, 800)).filter(Boolean);
+  const czesc4 = async () => {   // ranking wszystkich graczy ze zwykłych gier: jan (najnowsza wersja, gra też z Kubą), ewa (wersja dla znajomych)
+  const X = (id, dni, gracze, w) => ({ id, t: Date.now() - dni * 86400e3, mode: 'x01', label: '501', start: 501, opts: {}, winner: w || 0, cam: false, players: gracze.map(([name, pts, darts, n180, co]) => ({ name, pts, darts, n180, co, turns: Math.ceil(darts / 3), avg: pts / darts * 3 })) });
+  const CR = { id: 'c1', t: Date.now(), mode: 'cricket', label: 'Cricket', start: 501, opts: {}, winner: 0, cam: false, players: [{ name: 'Jan', darts: 30, marks: 25, mpr: 2.5 }, { name: 'Kuba', darts: 30, marks: 10, mpr: 1 }] };
+  const janGry = [X('s1', 60, [['Jan', 501, 15, 1, 121]]), X('s2', 50, [['jan ', 501, 21, 0, 40]]), X('d1', 2, [['Kuba', 501, 30, 0, 20], ['Jan', 400, 30, 0]]), X('d2', 1, [['Kuba', 501, 24, 0, 32], ['Jan', 300, 24, 0]]), CR];
+  const ewaGry = [X('e1', 1, [['Gracz 1', 501, 30, 0, 20]]), X('e2', 1, [['Gracz 1', 1e9, 30, 5000, 9999]])];   // druga gra: zmyślone liczby
+  const zapisz = (k, g) => [([k, g]) => localStorage.setItem(k, JSON.stringify(g)), [k, g]];
+  const [j, e] = await Promise.all([zaloguj('jan', '', zapisz('okotarczy:history', janGry)), zaloguj('ewa', '', zapisz('okotarczy-z:history', ewaGry))]);
+  for (const p of [j, e]) await p.waitForSelector('#scr-home:not([hidden])', { timeout: 15000 });
+  t('wersja dla znajomych ma ranking i mecz', /\/znajomi$/.test(new URL(e.url()).pathname) && await e.locator('#home-rank').isVisible() && await e.locator('#home-online').isVisible() && /dla znajomych/.test(await tekst(e, '#home-ver')), e.url());
+  const otworz = async (p) => { await klik(p, '#home-rank'); await p.waitForSelector('#rank-body table', { timeout: 12000 }); };
+  const wiersz = (p, n) => p.evaluate(n => { const r = [...document.querySelectorAll('#rank-body tbody tr')].find(x => x.children[1].firstChild.textContent === n); return r && { ja: r.classList.contains('me'), c: [...r.children].map(c => c.textContent) }; }, n);
+  await otworz(e); await otworz(j);
+  let w = await wiersz(j, 'Jan');   // (501 + 501 + 400 + 300) / (15 + 21 + 30 + 24) * 3 = 56,7
+  t('Jan: tylko jego gry, z miejscem', w.ja && /^\d+$/.test(w.c[0]) && w.c.slice(2).join() === '56,7,4,1,2,50' && /zamknięcie 121/.test(w.c[1]), w);
+  w = await wiersz(j, 'Ewa'); t('Ewa: za mało legów na miejsce, zmyślone liczby przycięte', w && !w.ja && w.c[0] === '–' && w.c[2] === '115,1' && w.c[3] === '2' && w.c[4] === '10', w);
+  t('konto bez gier też jest na liście', (await wiersz(j, 'Zosia') || { c: [] }).c[2] === '–', await wiersz(j, 'Zosia'));
+  const miejsca = await j.evaluate(() => [...document.querySelectorAll('#rank-body tbody tr')].map(r => r.children[0].textContent)); t('najpierw gracze z miejscem', miejsca.findIndex(x => x === '–') === miejsca.filter(x => x !== '–').length, miejsca);
+  await j.waitForTimeout(400); await j.screenshot({ path: out + 'r1-ranking.png' });
+  await klik(j, '#rank-span [data-v="d30"]'); w = await wiersz(j, 'Jan'); t('30 dni', w.c[2] === '38,9' && w.c[3] === '2' && w.c[0] === '–', w);
+  t('wybór imienia widzi tylko Jan', /Kuba/.test(await tekst(j, '#rank-me')) && !/Kuba/.test(JSON.stringify((await api(e, 'ranking')).d)) && !(await e.locator('#rank-me').count()));
+  await j.selectOption('#rank-me', 'Kuba'); await j.waitForFunction(() => [...document.querySelectorAll('#rank-body tr.me b')].some(b => b.textContent === '55,7'), null, { timeout: 8000 });
+  await klik(j, '#rank-span [data-v="all"]'); w = await wiersz(j, 'Jan'); t('po wyborze Kuby liczą się jego gry', w.c.slice(2).join() === '55,7,2,0,1,00', w);
+  await j.selectOption('#rank-me', 'Jan'); await j.waitForFunction(() => [...document.querySelectorAll('#rank-body tr.me b')].some(b => b.textContent === '56,7'), null, { timeout: 8000 }); t('i z powrotem', true);
+  await klik(j, '#rank-kind [data-v="net"]'); t('druga zakładka: mecze online', /meczów online/.test(await tekst(j, '#rank-body')));
+  // skończona gra od razu w rankingu; po „Usuń historię” znika
+  await j.evaluate(() => { document.querySelectorAll('.backdrop').forEach(x => { x.hidden = true; }); });
+  await e.evaluate(() => { document.querySelectorAll('.backdrop').forEach(x => { x.hidden = true; }); const h = JSON.parse(localStorage.getItem('okotarczy-z:history')); h.pop(); h.push(Object.assign({}, h[0], { id: 'e3', t: Date.now() }), Object.assign({}, h[0], { id: 'e4', t: Date.now() })); localStorage.setItem('okotarczy-z:history', JSON.stringify(h)); });
+  await otworz(e); w = await wiersz(e, 'Ewa'); t('nowe gry są w rankingu od razu po otwarciu', w.ja && w.c[3] === '4', w);
+  for (const [n, sz] of [['320', 320], ['412', 412]]) { await e.setViewportSize({ width: sz, height: 760 }); await e.waitForTimeout(200); t('ranking mieści się na ' + n, await e.evaluate(() => { const s = document.querySelector('#sh-rank .sheet'), T = s.querySelector('table'); return T.getBoundingClientRect().right <= s.getBoundingClientRect().right && s.scrollWidth <= s.clientWidth; })); await e.screenshot({ path: out + 'r2-ranking-' + n + '.png' }); }
+  await e.evaluate(() => { document.querySelectorAll('.backdrop').forEach(x => { x.hidden = true; }); }); await e.waitForTimeout(300); await e.locator('#home-rank').scrollIntoViewIfNeeded(); await e.screenshot({ path: out + 'r3-menu.png' });
+  };
+  const pada = (await Promise.allSettled([czesc1, czesc2, czesc3, czesc4].map((f, i) => !process.env.CZESC || process.env.CZESC.includes(i + 1) ? f() : null))).map((r, i) => r.reason && 'część ' + (i + 1) + ': ' + r.reason.message.slice(0, 800)).filter(Boolean);
   t('wszystkie części do końca', !pada.length, pada);
   t('bez błędów na stronach', strony.every(p => !p.bledy.length), strony.map(p => p.bledy));
   console.log(zle ? 'BŁĘDY: ' + zle : 'wszystko dobrze'); await br.close();

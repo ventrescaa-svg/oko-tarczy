@@ -281,15 +281,25 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
 
 ## Mecz online i ranking (2026.12.26a)
 - Piotr (2026-12-26): „Czy mozemy stworzyc rozgrywke online?”, potem „Dodaj tez ranking uzytkownikow”. Zrobiony etap 1: mecz 1 na 1 na kod lub link (`#mecz=KOD`, QR), 301/501/701 i Cricket, każdy przy swojej tarczy ze swoją kamerą albo ręcznie. Bez podglądu kamery rywala i bez szukania obcych graczy.
-- Kafelek „Mecz online” w menu głównym i pozycja w Menu gry (`#sh-mz`, `openMz`). Obaj muszą być zalogowani i mieć `oko-tarczy.html` (konto z „Wersją” najnowszą). `znajomi.html` meczu jeszcze nie ma, dostanie go przy odświeżeniu kopii.
+- Kafelek „Mecz online” w menu głównym i pozycja w Menu gry (`#sh-mz`, `openMz`). Obaj muszą być zalogowani; działa też między `oko-tarczy.html` a `znajomi.html` (od 26b).
 - Kod: `MZ` i funkcje `mz*` w 2. skrypcie, rdzeń bez zmian. Połączenie to ten sam przekaźnik i szyfrowanie co tablica (`tbLine` z `o.salt`/`o.link`).
   Zasada: grę zmienia tylko telefon gracza, który rzuca. Po każdej zmianie wysyła całą grę z numerem (`seq`), drugi bierze tylko nowszą i potwierdza. Dzięki temu odświeżenie strony i przerwa w internecie niczego nie gubią. W turze rywala (`mzLocked`) wykrywanie stoi, klawiatura i „Dalej” są zablokowane, lotki widać i słychać na żywo.
   „Cofnij” i „Następny leg” od drugiego gracza idą jako prośba (`do`); cofnąć można tylko własne lotki. Po końcu meczu gra zostaje na telefonie jako zwykła.
   `mzClean`: gra rywala jest budowana u siebie od nowa (nazwy, pola, miejsca), a punkty liczy własny rdzeń. Na stronie leżą tokeny, więc nic z cudzej wiadomości nie może trafić wprost do `innerHTML`; nowe pole lotki trzeba dopisać i tam.
 - `S.game.mz` = {id, sides, mid} (`mid` = numer lega). `localStorage`: `mecz`, `mzdev`, `mzname`, `mzmanual`, `mzset`, `meczwyn` (wyniki do wysłania). Dopóki mecz trwa, `accTake` nie bierze z konta ostatniej gry z innego urządzenia.
 - Ranking (`serwer/serwer.js`, klasa `Konta`, tabela `wyniki`): `wynik` przysyłają oba telefony, leg liczy się dopiero, gdy oba konta podały tego samego zwycięzcę; `ranking` liczy Elo od nowa (start 1000, K = 32), legi, średnią X01, MPR i 10 ostatnich legów. Cofnięta wygrana znika. Widzi go każdy zalogowany. Dwa zmówione konta mogą nabijać punkty, na grę ze znajomymi to wystarcza.
-- Test: `bash narzedzia/test_logowania/uruchom.sh mecz` (ok. 50 s, trzy części naraz: tury i ranking, Cricket z przerzutem i złymi wiadomościami, kamera z nieruchomym zdjęciem). Niesprawdzone: dwa prawdziwe telefony, prawdziwa tarcza z kamerą, iPhone.
+- Test: `bash narzedzia/test_logowania/uruchom.sh mecz` (ok. 55 s, cztery części naraz: tury i ranking meczów, Cricket z przerzutem i złymi wiadomościami, kamera z nieruchomym zdjęciem, ranking wszystkich; `CZESC=2` = tylko druga). Niesprawdzone: dwa prawdziwe telefony, prawdziwa tarcza z kamerą, iPhone.
 - Dalej, gdy Piotr zechce: podgląd kamery rywala, więcej niż dwóch graczy, mecz do N wygranych legów.
+
+## Ranking wszystkich graczy i nowa wersja dla znajomych (2026.12.26b)
+- Piotr (2026-12-26): „A gdzie rankingi graczy?”, „A bardziej chcialem stworzyc ranking wszystkich graczy”. Kafelek „Ranking” w menu głównym (obok „Mecz online”) otwiera `#sh-rank` z dwiema zakładkami: „Wszyscy gracze” (domyślna) i „Mecze online” (Elo z 26a, `rankNet`).
+- „Wszyscy gracze” (`rankAll`): każde czynne konto, liczone ze zwykłych skończonych gier zapisanych na koncie (`gra/<id>` w obiekcie `Dane`), cały czas albo 30 dni. Kolejność według średniej trzech lotek w X01, miejsce od `RANK_MIN` = 3 legów; niżej reszta (też konta bez gier). Do tego legi, 180, najwyższe zamknięcie, MPR.
+- Serwer: `ranking` zwraca też `wszyscy` i `moj`. `Konta.wszyscy` pyta obiekt `Dane` każdego konta (`skrot`), a liczy `skrotGier` (przycina niemożliwe liczby; gry przysyła telefon, więc da się je zmyślić, na granie ze znajomymi to wystarcza).
+  Na jednym telefonie grają różni ludzie, a liczy się tylko właściciel konta: w meczu online wiadomo, który to gracz (`rec.me` w historii), w innych grach ten wybrany w oknie rankingu („Twoje imię w grach”, tabela `ja`), a bez wyboru imię takie jak login albo najczęstsze. Imiona z cudzych gier widzi tylko ich konto, inni widzą login i liczby (napisane na stronie logowania i w Ustawieniach).
+- Przed wczytaniem rankingu telefon wysyła swoje nowe gry (`accSync`). Przy wyłączonych „Danych na koncie” nowe gry nie trafiają do rankingu.
+- **`znajomi.html` odświeżone do 2026.12.26b** (zgoda Piotra na karcie 2026-12-26; poprzednia była 2026.12.04c, bez danych na koncie). Uwagi „znajomi.html jeszcze tego nie ma” w starszych sekcjach są nieaktualne. Ich gry z telefonu wchodzą na konto przy pierwszym otwarciu nowej wersji.
+  Zaproszenie na mecz (`mzUrl`) prowadzi zawsze na adres główny, a strażnik przenosi konto „dla znajomych” na `/znajomi` (kod po „#” zostaje).
+- Test: czwarta część `uruchom.sh mecz` (ranking) i mecz między obiema wersjami w drugiej.
 
 ## Przeprowadzka na Cloudflare (2026.12.04b–c, w toku)
 - Piotr (2026-12-04): „jak to zabezpieczyć przed kopiowaniem”. W 100% się nie da (przeglądarka pobiera cały kod). Wybrał (karta decyzji): repozytorium prywatne + strona na Cloudflare Pages (darmowo, nowy adres), zamiast GitHub Pro. APK odradzone: to ta sama strona w pliku ZIP, bez iPhone'a, ręczne aktualizacje, WebView Androida nie ma `speechSynthesis`.
