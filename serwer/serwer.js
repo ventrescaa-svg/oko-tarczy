@@ -1,5 +1,5 @@
-// Serwer Oko Tarczy: konta, urządzenia i sesje (Konta), dane graczy (Dane), wspólne nagrania lektora (Nagrania)
-// i przekazywanie wiadomości drugiego telefonu (Przekaz).
+// Serwer Oko Tarczy: konta, urządzenia i sesje (Konta, tam też wyniki meczów online i ranking), dane graczy (Dane),
+// wspólne nagrania lektora (Nagrania) i przekazywanie wiadomości drugiego telefonu i meczu online (Przekaz).
 // Cloudflare Worker bez własnego adresu; wywołuje go tylko strażnik strony (functions/_middleware.js).
 import { DurableObject } from 'cloudflare:workers';
 
@@ -54,6 +54,7 @@ export class Konta extends DurableObject {
         CREATE TABLE IF NOT EXISTS sesje(skrot TEXT PRIMARY KEY, konto TEXT NOT NULL, urz TEXT NOT NULL, wygasa INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS wyzwania(w TEXT PRIMARY KEY, wygasa INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS proby(k TEXT PRIMARY KEY, ile INTEGER NOT NULL, koniec INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS wyniki(mid TEXT NOT NULL, login TEXT NOT NULL, t INTEGER NOT NULL, v TEXT NOT NULL, PRIMARY KEY(mid, login));
         CREATE INDEX IF NOT EXISTS urz_konto ON urzadzenia(konto);
         CREATE INDEX IF NOT EXISTS ses_konto ON sesje(konto);`);
     });
@@ -92,6 +93,8 @@ export class Konta extends DurableObject {
     if (nazwa === 'wyloguj') { this.usunUrz(s.urz); return ok(null, { sesja: '' }); }
     if (nazwa === 'moje') return ok({ konto: this.opis(this.jeden('SELECT * FROM konta WHERE id = ?', s.konto), s.urz) });
     if (nazwa === 'zmien-haslo') return this.zmienHaslo(s, d, adres);
+    if (nazwa === 'wynik') return this.wynik(s, d);
+    if (nazwa === 'ranking') return ok(this.ranking(s));
     if (s.rola !== 'admin') return blad(403, 'rola', 'To może zrobić tylko właściciel.');
     switch (nazwa) {
       case 'lista': return ok({ konta: this.sql.exec("SELECT * FROM konta ORDER BY rola = 'admin' DESC, login").toArray().map(k => this.opis(k, s.urz)) });
@@ -222,6 +225,49 @@ export class Konta extends DurableObject {
     this.sql.exec('INSERT INTO konta VALUES(?, ?, ?, ?, ?, 1, ?, ?, ?, ?)', id, login, 'gracz', d.wersja === 'glowna' ? 'glowna' : 'znajomi', this.limit(d.limit), sol, h, znaki(16), Date.now());
     return ok({ login, haslo });
   }
+  // Mecz online (2026.12.26a): telefon każdego z dwóch graczy zgłasza wynik legu (w = 0 albo 1, null = cofnięty).
+  // Do rankingu idzie tylko leg zgłoszony z obu kont z tym samym zwycięzcą, więc nikt nie dopisze sobie wygranej z kimś, kto nie grał.
+  wynik(s, d) {
+    const mid = String(d.mid || ''), gracze = Array.isArray(d.gracze) ? d.gracze.map(x => czysty(x, 40).toLowerCase()) : [];
+    if (!/^[A-Z2-9]{6,24}$/.test(mid) || gracze.length !== 2 || gracze[0] === gracze[1] || !gracze.includes(s.login)) return blad(400, 'wynik', 'Zły wynik.');
+    if (!(d.w === null || d.w === 0 || d.w === 1) || !(d.tryb === 'x01' || d.tryb === 'cricket')) return blad(400, 'wynik', 'Zły wynik.');
+    if (!gracze.every(l => this.jeden('SELECT 1 FROM konta WHERE login = ?', l))) return blad(400, 'gracz', 'Nie ma takiego gracza.');
+    if (this.jeden('SELECT COUNT(*) AS n FROM wyniki WHERE login = ? AND t > ?', s.login, Date.now() - DOBA).n >= 500) return blad(429, 'proby', 'Za dużo wyników jednego dnia.');
+    const para = (a, f) => Array.isArray(a) && a.length === 2 && a.every(x => Number.isFinite(x) && x >= 0 && x < 1000) ? a.map(f) : null;
+    const v = JSON.stringify({ gracze, w: d.w, tryb: d.tryb, start: [301, 501, 701].includes(d.start) ? d.start : null,
+      s: para(d.s, x => Math.round(x * 100) / 100), lotki: para(d.lotki, Math.round) });
+    this.sql.exec('INSERT INTO wyniki VALUES(?, ?, ?, ?) ON CONFLICT(mid, login) DO UPDATE SET t = excluded.t, v = excluded.v', mid, s.login, Date.now(), v);
+    return ok();
+  }
+  // Ranking liczony za każdym razem od nowa ze wszystkich potwierdzonych legów, po kolei: Elo (start 1000, K = 32),
+  // legi wygrane i rozegrane, średnia trzech lotek w X01 i MPR w Crickecie (ważone liczbą lotek).
+  ranking(s) {
+    const zgl = new Map();
+    for (const r of this.sql.exec('SELECT mid, login, t, v FROM wyniki').toArray()) { if (!zgl.has(r.mid)) zgl.set(r.mid, []); zgl.get(r.mid).push(r); }
+    const legi = []; let czeka = 0;
+    for (const z of zgl.values()) {
+      const v = z.map(r => JSON.parse(r.v)), a = v[0];
+      const zgodne = z.length === 2 && a.w !== null && v.every(x => x.w === a.w && x.tryb === a.tryb && x.gracze.join() === a.gracze.join()) && z.every(r => a.gracze.includes(r.login));
+      if (zgodne) legi.push(Object.assign({}, a, { t: Math.max(z[0].t, z[1].t) }));
+      else if (z.length === 1 && z[0].login === s.login && a.w !== null) czeka++;
+    }
+    legi.sort((x, y) => x.t - y.t);
+    const aktywni = new Set(this.sql.exec('SELECT login FROM konta WHERE aktywne = 1').toArray().map(k => k.login));
+    const G = new Map(), gracz = (l) => { if (!G.has(l)) G.set(l, { login: l, pkt: 1000, legi: 0, wygrane: 0, x01: [0, 0], cr: [0, 0] }); return G.get(l); };
+    for (const L of legi) {
+      const A = gracz(L.gracze[0]), B = gracz(L.gracze[1]), oczek = 1 / (1 + Math.pow(10, (B.pkt - A.pkt) / 400)), zmiana = 32 * ((L.w === 0 ? 1 : 0) - oczek);
+      A.pkt += zmiana; B.pkt -= zmiana;
+      [A, B].forEach((p, i) => {
+        p.legi++; if (L.w === i) p.wygrane++;
+        if (L.s && L.lotki && L.lotki[i] > 0) { const sum = L.tryb === 'x01' ? p.x01 : p.cr; sum[0] += L.s[i] * L.lotki[i]; sum[1] += L.lotki[i]; }
+      });
+    }
+    const gracze = [...G.values()].filter(p => aktywni.has(p.login)).map(p => ({ login: p.login, pkt: Math.round(p.pkt), legi: p.legi, wygrane: p.wygrane,
+      sr: p.x01[1] ? Math.round(p.x01[0] / p.x01[1] * 10) / 10 : null, mpr: p.cr[1] ? Math.round(p.cr[0] / p.cr[1] * 100) / 100 : null, ja: p.login === s.login }))
+      .sort((a, b) => b.pkt - a.pkt || b.wygrane - a.wygrane || a.login.localeCompare(b.login));
+    const ostatnie = legi.filter(L => L.gracze.every(l => aktywni.has(l))).slice(-10).reverse().map(L => ({ t: L.t, gracze: L.gracze, w: L.w, tryb: L.tryb, start: L.start }));
+    return { gracze, ostatnie, czeka, ja: s.login };
+  }
   limit(n) { return Math.max(1, Math.min(LIMIT_MAX, Math.round(+n) || LIMIT)); }
   ustaw(d, s) {
     const k = this.jeden('SELECT * FROM konta WHERE id = ?', String(d.id));
@@ -253,6 +299,8 @@ export class Konta extends DurableObject {
     this.ctx.storage.transactionSync(() => {
       this.sql.exec('DELETE FROM sesje WHERE konto = ?', id);
       this.sql.exec('DELETE FROM urzadzenia WHERE konto = ?', id);
+      const k = this.jeden('SELECT login FROM konta WHERE id = ?', id);
+      if (k) this.sql.exec('DELETE FROM wyniki WHERE login = ?', k.login);
       this.sql.exec('DELETE FROM konta WHERE id = ?', id);
     });
     await this.env.DANE.get(this.env.DANE.idFromName(id)).skasuj();

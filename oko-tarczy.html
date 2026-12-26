@@ -157,6 +157,22 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 /* the icon sits in a small well */
 .tile svg{box-sizing:border-box;width:36px;height:36px;padding:7px;flex:none;border-radius:var(--r-sm);background:#0d0d0f;box-shadow:var(--e-well);color:var(--gold)}
 .tile small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}
+/* online match: a whole row under the games; gold edge while a match is on */
+.tile.online{width:100%;margin-top:10px}
+.tile.online.live{box-shadow:var(--e-tile),0 0 0 1px var(--gold)}
+.tile.online.live small{color:var(--gold)}
+/* ranking */
+.rank{width:100%;border-collapse:collapse;font-size:.95rem}
+.rank th{font:600 .74rem/1.2 var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+.rank td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}
+.rank th:nth-child(2),.rank td:nth-child(2){text-align:left;width:100%;font-weight:600;overflow-wrap:anywhere}
+.rank th:first-child,.rank td:first-child{text-align:left;color:var(--muted);padding-left:2px}
+.rank td b{font:700 1.2rem/1 var(--display);color:var(--cream)}
+.rank tr.me td{background:rgba(236,200,121,.10)}
+.rank tr.me td:nth-child(2){color:var(--gold)}
+.rank-last{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rank-last li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:var(--r-sm);background:var(--m-card);box-shadow:var(--e-tile)}
+.rank-last small{color:var(--muted);white-space:nowrap}
 .home-langs{position:absolute;z-index:2;top:max(8px,env(safe-area-inset-top));right:4px;display:flex;gap:6px}
 .home-langs button{min-width:44px;height:44px;border:0;border-radius:var(--r-sm);background:var(--m-tile);box-shadow:var(--e-tile);color:var(--fg);font:700 1.05rem/1 var(--display);letter-spacing:.04em}
 .home-langs button[aria-pressed="true"]{background:var(--m-gold);box-shadow:var(--e-gold);color:var(--ink)}
@@ -256,6 +272,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .chip[data-s="win"]{background:var(--m-green);box-shadow:var(--e-green);color:#fff}
 .chip[data-s="win"] i{background:#fff}
 .chip[data-s="manual"] i{background:var(--cream)}
+.chip[data-s="opp"] i{background:var(--gold)}
 .active{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who who" "co rem" "darts darts" "cr cr" "win win";column-gap:12px;align-items:end;--remH:clamp(4.4rem, min(calc(var(--pw) * 46), 21vh), 13rem);grid-template-rows:auto minmax(var(--remH),auto) auto auto auto}
 .active .who{grid-area:who}
 .active .co{grid-area:co}
@@ -389,6 +406,8 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 #scr-stage.won .game-bottom{display:none}
 #scr-stage.won .active{--remH:4.2rem}
 #scr-stage.won .pad-inline{opacity:.3;pointer-events:none}
+#scr-stage.mz-wait .pad-inline{opacity:.35}   /* online match: the other player is throwing (a tap says so) */
+#scr-stage.mz-wait #btn-next{opacity:.45}
 @media (orientation:portrait){
   #scr-stage.won .pad-inline{display:none}
   /* no picture and no keypad above it: the plate of the winner takes the free height, with a big cup */
@@ -598,6 +617,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .menu .btn[data-act="cam"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 7h4l2-3h6l2 3h4v13H3z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")}
 .menu .btn[data-act="full"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
 .menu .btn[data-act="intro"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Crect x='7' y='2' width='10' height='20' rx='2'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E")}
+.menu .btn[data-act="online"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9'/%3E%3C/svg%3E")}
 .menu .btn[data-act="board"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='13' rx='2'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3C/svg%3E")}
 .field{display:grid;gap:6px}
 .field label,.field .lab{font-size:.92rem;color:var(--muted)}
@@ -735,7 +755,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .cam2-panel{padding:0 max(16px,var(--gutter-r)) calc(14px + env(safe-area-inset-bottom)) max(16px,var(--gutter-l));background:var(--panel);display:grid;gap:8px;align-content:start}
 .cam2-panel h3{box-shadow:0 3px 14px rgba(214,28,36,.4);margin:0 calc(-1 * max(16px,var(--gutter-r))) 4px calc(-1 * max(16px,var(--gutter-l)));padding:9px 16px;background:var(--m-red);font:700 1.5rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
 .cam2-last{font:700 3.4rem/1 var(--display);color:var(--cream)}
-.tb-qr{display:grid;place-items:center;padding:12px;border-radius:var(--r-sm);background:#fff;color:#111;text-align:center;width:max-content;max-width:min(100%,260px);margin:8px auto 4px}
+.tb-qr{display:grid;place-items:center;padding:12px;border-radius:var(--r-sm);background:#fff;color:#111;text-align:center;width:max-content;max-width:260px;margin:8px auto 4px}
 .tb-qr img,.tb-qr svg{display:block;width:220px;height:220px;image-rendering:pixelated}
 .tb-code{font:700 2.4rem/1 var(--display);letter-spacing:.16em;text-align:center;color:var(--cream)}
 #tb-in{text-transform:uppercase;letter-spacing:.2em;font:700 1.4rem/1 var(--display);text-align:center}
@@ -965,6 +985,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
         <button class="qcard q-atc" data-quick="atc"><svg class="qi" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 16a10 10 0 1 1-3-7.1"/><path d="M26 5v5h-5"/><circle cx="16" cy="16" r="3"/></svg><b>Dookoła</b><small>Trening 1–20</small></button>
         <button class="qcard q-more" data-quick="" id="home-new"><svg class="qi" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="24" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/><circle cx="24" cy="16" r="2.5"/><circle cx="8" cy="24" r="2.5"/><circle cx="16" cy="24" r="2.5"/><circle cx="24" cy="24" r="2.5"/></svg><b>Więcej</b><small>301 i treningi</small></button>
       </div>
+      <button id="home-online" class="tile online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>Mecz online<small id="home-online-t">Ze znajomym przez internet, ranking</small></span></button>
 
       <p class="h-lab">Narzędzia</p>
       <div class="tiles">
@@ -1142,6 +1163,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
       <button class="btn" data-act="calib">Kalibracja kamery</button>
       <button class="btn" data-act="lektor">Lektor</button>
       <button class="btn" data-act="settings">Ustawienia</button>
+      <button class="btn" data-act="online" hidden>Mecz online</button>
       <button class="btn" data-act="board">Drugi telefon: tablica lub kamera</button>
       <button class="btn" data-act="cam">Ukryj obraz z kamery</button>
       <button class="btn" data-act="full">Pełny ekran</button>
@@ -1177,6 +1199,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
       <div class="seg" id="seg-players"><button data-v="1" aria-pressed="true">1</button><button data-v="2" aria-pressed="false">2</button><button data-v="3" aria-pressed="false">3</button><button data-v="4" aria-pressed="false">4</button></div>
     </div>
     <div class="names" id="names"></div>
+    <p class="hint" id="new-mz" hidden>Nowa gra kończy mecz online.</p>
     <div class="btn-row"><button id="new-go" class="btn primary">Zacznij</button><button id="new-cancel" class="btn ghost">Anuluj</button></div>
   </div>
 </div>
@@ -1213,6 +1236,48 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
       <div class="btn-row"><button id="tb-go" class="btn primary">Pokaż tablicę</button><button id="tb-gocam" class="btn">Bądź drugą kamerą</button></div>
     </div>
     <div class="btn-row"><button id="tb-close" class="btn">Zamknij</button></div>
+  </div>
+</div>
+
+<div id="sh-mz" class="backdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mz-title">
+    <h3 id="mz-title">Mecz online</h3>
+    <p class="hint">Każdy rzuca w swoją tarczę, a jego telefon liczy jego lotki. Tura przechodzi na rywala po wyjęciu lotek. Oba telefony muszą mieć internet i być zalogowane; dane idą zaszyfrowane.</p>
+    <div id="mz-start">
+      <div class="field"><label for="mz-name">Twoje imię</label><input type="text" id="mz-name" maxlength="18" autocomplete="off"></div>
+      <label class="toggle"><span>Liczę ręcznie, bez kamery</span><input type="checkbox" id="mz-manual"></label>
+      <div class="set-group">
+        <p class="set-h">Zaproś rywala</p>
+        <div class="seg" id="mz-mode"><button type="button" data-v="301">301</button><button type="button" data-v="501">501</button><button type="button" data-v="701">701</button><button type="button" data-v="cricket">Cricket</button></div>
+        <label class="toggle" id="mz-dout-row"><span>Kończenie na podwójnym (double out)</span><input type="checkbox" id="mz-dout" checked></label>
+        <button id="mz-create" class="btn primary">Załóż mecz</button>
+      </div>
+      <div class="set-group">
+        <p class="set-h">Mam kod od rywala</p>
+        <div class="field"><label for="mz-in">Kod meczu</label><input type="text" id="mz-in" maxlength="6" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="ABC234"></div>
+        <button id="mz-join" class="btn primary">Dołącz</button>
+      </div>
+    </div>
+    <div id="mz-run" class="set-group" hidden>
+      <p class="set-h" id="mz-run-h"></p>
+      <div id="mz-invite" hidden>
+        <div class="tb-qr" id="mz-qr"></div>
+        <p class="tb-code num" id="mz-code"></p>
+        <div class="btn-row"><button id="mz-share" class="btn">Wyślij zaproszenie</button></div>
+      </div>
+      <p class="hint" id="mz-info" aria-live="polite"></p>
+      <div class="btn-row"><button id="mz-back" class="btn primary">Wróć do meczu</button><button id="mz-end" class="btn warn">Zakończ mecz</button></div>
+    </div>
+    <div class="btn-row"><button id="mz-rank" class="btn">Ranking</button><button id="mz-close" class="btn">Zamknij</button></div>
+  </div>
+</div>
+
+<div id="sh-rank" class="backdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rank-title">
+    <h3 id="rank-title">Ranking</h3>
+    <p class="hint">Liczą się legi meczów online, które potwierdziły telefony obu graczy.</p>
+    <div id="rank-body"></div>
+    <div class="btn-row"><button id="rank-close" class="btn primary">Zamknij</button></div>
   </div>
 </div>
 
@@ -3934,7 +3999,70 @@ const EN = {
   '<div class="heat-key"><span>rzadko</span><i></i><span>często</span></div>': '<div class="heat-key"><span>rarely</span><i></i><span>often</span></div>', 'Cała tarcza': 'Whole board', 'Zbliżenie': 'Close-up', 'Ukryj lotki': 'Hide darts', 'Pokaż lotki': 'Show darts',
   '<span class="src">ręcznie</span>': '<span class="src">by hand</span>', 'Brak zamknięcia trzema lotkami': 'No three-dart checkout', 'Najkrótszy leg (lotki): ': 'Shortest leg (darts): ',
   // messages from the server
-  'Zaloguj się.': 'Please sign in.', 'Brak dostępu.': 'No access.', 'Serwer kont chwilowo nie odpowiada. Spróbuj za chwilę.': 'The account server is not responding right now. Try again in a moment.', 'To może zrobić tylko właściciel.': 'Only the owner can do that.', 'Nie ma takiego głosu.': 'There is no such voice.', 'Na serwerze nie ma już miejsca na nagrania.': 'The server has no more room for recordings.', 'Nowe nagrania powstają dopiero na płatnym planie ElevenLabs.': 'New recordings need a paid ElevenLabs plan.', 'To nie wygląda na klucz API.': 'This does not look like an API key.', 'Wybierz głos.': 'Pick a voice.', 'Na koncie nie ma już miejsca.': 'The account is out of space.'
+  'Zaloguj się.': 'Please sign in.', 'Brak dostępu.': 'No access.', 'Serwer kont chwilowo nie odpowiada. Spróbuj za chwilę.': 'The account server is not responding right now. Try again in a moment.', 'To może zrobić tylko właściciel.': 'Only the owner can do that.', 'Nie ma takiego głosu.': 'There is no such voice.', 'Na serwerze nie ma już miejsca na nagrania.': 'The server has no more room for recordings.', 'Nowe nagrania powstają dopiero na płatnym planie ElevenLabs.': 'New recordings need a paid ElevenLabs plan.', 'To nie wygląda na klucz API.': 'This does not look like an API key.', 'Wybierz głos.': 'Pick a voice.', 'Na koncie nie ma już miejsca.': 'The account is out of space.',
+  // online match and ranking (2026.12.26a)
+  "Mecz online": "Online match",
+  "Ze znajomym przez internet, ranking": "With a friend over the internet, ranking",
+  "Nowa gra kończy mecz online.": "A new game ends the online match.",
+  "Każdy rzuca w swoją tarczę, a jego telefon liczy jego lotki. Tura przechodzi na rywala po wyjęciu lotek. Oba telefony muszą mieć internet i być zalogowane; dane idą zaszyfrowane.": "Each of you throws at your own board and your own phone scores your darts. The turn passes to the opponent when the darts are pulled out. Both phones need the internet and must be signed in; the data is encrypted.",
+  "Twoje imię": "Your name",
+  "Liczę ręcznie, bez kamery": "I score by hand, without the camera",
+  "Zaproś rywala": "Invite an opponent",
+  "Załóż mecz": "Create a match",
+  "Mam kod od rywala": "I have a code from my opponent",
+  "Kod meczu": "Match code",
+  "Dołącz": "Join",
+  "Wyślij zaproszenie": "Send an invitation",
+  "Wróć do meczu": "Back to the match",
+  "Zakończ mecz": "End the match",
+  "Ranking": "Ranking",
+  "Liczą się legi meczów online, które potwierdziły telefony obu graczy.": "Legs of online matches count once the phones of both players have confirmed them.",
+  "Rzuca ": "Throwing: ",
+  ": brak połączenia": ": not connected",
+  "Grasz z: ": "Playing with: ",
+  "Czekam na rywala": "Waiting for the opponent",
+  "Lotki rywala poprawia rywal na swoim telefonie.": "Your opponent corrects their own darts on their phone.",
+  " zaczyna": " starts",
+  "Ta przeglądarka nie obsługuje połączenia.": "This browser does not support the connection.",
+  " jest z powrotem.": " is back.",
+  " nie odpowiada. Mecz poczeka.": " is not responding. The match will wait.",
+  "Ten mecz ma już dwóch graczy.": "This match already has two players.",
+  "Rywal ma inną wersję aplikacji. Odświeżcie ją na obu telefonach.": "Your opponent has a different version of the app. Refresh it on both phones.",
+  " zakończył mecz. Gra zostaje na tym telefonie.": " ended the match. The game stays on this phone.",
+  "Mecz online. ": "Online match. ",
+  "Leg wygrywa ": "Leg to ",
+  "przerzut": "bust",
+  "bez znaczników": "no marks",
+  "bez punktów": "no score",
+  "Cofnąć może tylko ": "Only this player can undo it: ",
+  "Cofam…": "Undoing…",
+  "Następny leg…": "Next leg…",
+  "Łączę z meczem ": "Joining match ",
+  "Brak połączenia z serwerem. Sprawdź internet; próbuję dalej.": "No connection to the server. Check the internet; still trying.",
+  "Podaj rywalowi kod albo wyślij mu zaproszenie. Rywal otwiera Oko Tarczy, „Mecz online” i wpisuje kod.": "Give your opponent the code or send an invitation. They open Oko Tarczy, “Online match” and type the code.",
+  "Telefon z tym kodem nie odpowiada. Sprawdź kod; rywal musi mieć otwarte okno meczu. Próbuję dalej.": "No phone answers with this code. Check the code; your opponent must keep the match window open. Still trying.",
+  "Czekam na telefon rywala…": "Waiting for the opponent's phone…",
+  "Połączono.": "Connected.",
+  " nie odpowiada (wygaszony ekran albo brak internetu). Mecz poczeka.": " is not responding (screen off or no internet). The match will wait.",
+  "Bez logowania wynik nie trafi do rankingu.": "Without signing in, the result will not go to the ranking.",
+  "Oba telefony są na tym samym koncie, więc ten mecz nie liczy się do rankingu.": "Both phones use the same account, so this match does not count for the ranking.",
+  "Wygrane legi liczą się do rankingu.": "Won legs count for the ranking.",
+  "Kod QR niedostępny (brak internetu?). Podaj rywalowi kod.": "QR code unavailable (no internet?). Give your opponent the code.",
+  "Zagrajmy mecz w darta w Oko Tarczy. Kod meczu: ": "Let's play a darts match in Oko Tarczy. Match code: ",
+  "Zaproszenie skopiowane. Wklej je rywalowi.": "Invitation copied. Paste it to your opponent.",
+  "Podaj rywalowi kod: ": "Give your opponent the code: ",
+  "Mecz zakończony. Gra zostaje na tym telefonie.": "Match ended. The game stays on this phone.",
+  "Brak internetu. Ranking jest na serwerze kont.": "No internet. The ranking is on the account server.",
+  "Zaloguj się, żeby zobaczyć ranking.": "Sign in to see the ranking.",
+  "Ranking działa na stronie z logowaniem (oko-tarczy.pages.dev).": "The ranking works on the site with sign-in (oko-tarczy.pages.dev).",
+  "Nikt jeszcze nie skończył legu w meczu online. Załóż mecz i zaproś znajomego.": "Nobody has finished a leg in an online match yet. Create a match and invite a friend.",
+  "Czeka na potwierdzenie rywala: ": "Waiting for the opponent's confirmation: ",
+  "Gracz": "Player",
+  "Śr.": "Avg",
+  "Legi: wygrane / rozegrane. Śr.: średnia trzech lotek w X01. Na start każdy ma 1000 pkt; wygrana z mocniejszym daje więcej.": "Legs: won / played. Avg: three-dart average in X01. Everyone starts with 1000 points; beating a stronger player gives more.",
+  "Ostatnie legi": "Recent legs",
+  "wygrywa z": "beats",
+  'Masz otwarty inny mecz. Zakończ go, żeby dołączyć do nowego.': 'You have another match open. End it to join the new one.'
 };
 const TR = (t) => LANG === 'en' && EN[t] !== undefined ? EN[t] : t;
 // A text that came from the other device, which may use the other language.
@@ -3986,6 +4114,20 @@ function saveGame() { if (!TB.cam) store.set('game', gameForStore()); }
 S.game = loadGame();
 // Scoreboard link (tablet); here because renderGame/setStatus/speak use it (code further down, 'Tablica wyników').
 const TB = { viewer: false, cam: false, code: '', line: null, run: 0, tm: 0, tabs: new Map(), on: false, heard: 0, since: 0, last: '', sentAt: 0, wait: 0, err: '', logged: false, from: '', num: 0, pic: null, order: '', g: null, st: null, lock: null };
+// Online match (code further down, 'Mecz online'); here because setStatus, renderGame and the game buttons ask whose turn it is.
+// cfg = localStorage 'mecz': { on, code, side: 'h' (created the match, player 1) | 'v' (joined, player 2), id, name, manual, set, peer: { dev, name, k }, seq }
+const MZ = { cfg: undefined, line: null, run: 0, seq: 0, last: '', acked: 0, sentAt: 0, heard: 0, alive: false, lost: false, tm: 0, hiAt: 0, q: 0, login: '', loginAt: 0, repBusy: false, repAt: 0, since: 0 };
+function mzCfg() {
+  if (MZ.cfg === undefined) { const c = store.get('mecz', null); MZ.cfg = c && c.on && /^[A-Z2-9]{6}$/.test(c.code || '') ? c : null; MZ.seq = MZ.cfg ? MZ.cfg.seq || 0 : 0; }
+  return MZ.cfg;
+}
+// This game is the online match (not a scoreboard or a second camera).
+function mzOn() { const c = mzCfg(), g = S.game; return !!(c && c.peer && g && g.mz && g.mz.id === c.id && !TB.viewer && !TB.cam); }
+function mzMine(p) { return S.game.mz.sides[p] === MZ.cfg.side; }
+// The other player is at the board: this phone does not change the game, its camera waits.
+function mzLocked() { return mzOn() && !mzMine(S.game.cur.p); }
+function mzOpp() { const g = S.game, i = g.mz.sides.findIndex(x => x !== MZ.cfg.side); return nameOf(g.players[i].name); }
+function mzWaitText() { return MZ.alive ? TR('Rzuca ') + mzOpp() : mzOpp() + TR(': brak połączenia'); }
 
 /* ---------------- Speech ---------------- */
 let voices = [];
@@ -4261,9 +4403,11 @@ const STATUS_TEXT = {
   manual: TR('Liczenie ręczne'), win: TR('Koniec lega'), starting: TR('Uczę się tła…')
 };
 function setStatus(s) {
-  if (S.status === s) return;
+  if (s !== 'win' && s !== 'idle' && mzLocked()) s = 'opp';   // online match: the other player is throwing
+  const t = s === 'opp' ? mzWaitText() : (STATUS_TEXT[s] || s);
+  if (S.status === s && $('#status-t').textContent === t) return;
   S.status = s;
-  const c = $('#status'); c.dataset.s = s; $('#status-t').textContent = STATUS_TEXT[s] || s;
+  const c = $('#status'); c.dataset.s = s; $('#status-t').textContent = t;
   tbPush();
 }
 
@@ -4585,7 +4729,9 @@ function renderHome() {
   const on = !!(S.stream && S.cal && S.det), hc = $('#home-cam');
   hc.dataset.s = on ? 'ok' : S.stream ? 'warn' : 'off';
   $('#home-cam-t').textContent = on ? TR('Kamera włączona, tarcza skalibrowana') : S.stream ? TR('Kamera włączona, potrzebna kalibracja') : TR('Kamera wyłączona (włączy się przy grze)');
-  const g = S.game, any = g && (g.turns.length || g.cur.darts.length);
+  const g = S.game, any = g && (g.turns.length || g.cur.darts.length), mc = mzCfg();
+  $('#home-online-t').textContent = !mc ? TR('Ze znajomym przez internet, ranking') : mc.peer ? TR('Grasz z: ') + nameOf(mc.peer.name) : TR('Czekam na rywala');
+  $('#home-online').classList.toggle('live', !!mc);
   $('#home-continue').hidden = !(any && g.winner == null);
   if (any) $('#home-continue-t').textContent = (C.modeOf(g) === 'x01' ? g.start : MODE_LABEL[C.modeOf(g)]) + ' · ' + g.players.map(p => nameOf(p.name)).join(', ') + TR(' · runda ') + (Math.floor(g.turns.length / g.players.length) + 1);
 }
@@ -5149,6 +5295,9 @@ function processFrame(now) {
     setStatus(C.turnOpen(S.game) ? 'ready' : (S.game.winner != null ? 'win' : 'pull'));
     return;
   }
+  // Online match: the other player throws at his own board; this camera only keeps the board tracked and learns the empty board again
+  // when the turn comes back (mzApply), so nothing done here meanwhile (pulling darts, walking by) is counted.
+  if (mzLocked()) return;
   S.det.turnFull = !C.turnOpen(S.game);
   S.fps = S.lastFrameAt ? 0.85 * (S.fps || 10) + 0.15 * (1000 / Math.max(1, now - S.lastFrameAt)) : 10;
   if (S.lastFrameAt) perfAdd('odstęp klatek', now - S.lastFrameAt);
@@ -5365,7 +5514,7 @@ async function aiDart(d, e, Hpi, g) {
 }
 
 function onDart(e) {
-  if (S.game.winner != null) return;
+  if (S.game.winner != null || mzLocked()) return;
   hiRefine(e);
   const sc = C.scoreAt(e.board[0], e.board[1]);
   const tipV = toVideo(e.tip), rawV = toVideo(e.tipRaw);
@@ -5442,7 +5591,7 @@ function captureWide() {
 
 const legLabel = (g) => C.modeOf(g) === 'x01' || (C.modeOf(g) === 'cricket' && g.players.length > 1) ? TR('Następny leg') : TR('Jeszcze raz');
 function nextTurn(manual) {
-  if (S.game.winner != null) return;
+  if (S.game.winner != null || mzLocked()) return;
   camTurn();
   S.nextAt = performance.now();
   // Darts not on the board when the turn ends (bounced out, or off the board) count as misses (Piotr, 2026-10-28).
@@ -5451,11 +5600,12 @@ function nextTurn(manual) {
   C.commitTurn(S.game);
   trimMemory();
   if (manual && S.det) S.resetPending = true;
+  if (mzOn() && !$('#sh-fix').hidden && !fix.rem) closeSheet('#sh-fix');   // the open dart now belongs to the other player
   afterChange();
-  speak(turnPrompt());
+  speak(mzLocked() ? TR('Rzuca ') + mzOpp() : turnPrompt());
 }
 
-function afterChange() { if (TB.cam) { renderGame(); return; } recordGame(); heatSync(); saveGame(); store.set('gameat', Date.now()); renderGame(); accSoon(S.game.winner != null ? 2000 : 15000); }
+function afterChange() { if (TB.cam) { renderGame(); return; } recordGame(); heatSync(); saveGame(); store.set('gameat', Date.now()); renderGame(); mzPush(); mzReport(); mzStatus(); accSoon(S.game.winner != null ? 2000 : 15000); }
 
 /* ---------------- History of finished games (statistics) ---------------- */
 // A finished game is written once; Cofnij or a correction that changes the result rewrites or removes it.
@@ -5768,7 +5918,7 @@ function renderGame() {
   $('#cur-avg').textContent = statLine(m, stats[p]);
   const round = v.played[p] + 1, R = C.roundsOf(g);
   const legNo = (g.legs || []).reduce((a, b) => a + b, 0) + 1;
-  $('#hud-round').textContent = gameLabel(g) + TR(' · Runda ') + Math.min(round, R || round) + (R ? '/' + R : '') + (legNo > 1 ? ' · ' + (m === 'x01' || m === 'cricket' ? 'Leg ' : TR('Gra ')) + legNo : '');
+  $('#hud-round').textContent = gameLabel(g) + TR(' · Runda ') + Math.min(round, R || round) + (R ? '/' + R : '') + (legNo > 1 ? ' · ' + (m === 'x01' || m === 'cricket' ? 'Leg ' : TR('Gra ')) + legNo : '') + (mzOn() ? ' · online' : '');
   const rem = $('#cur-rem');
   const big = v.state === 'bust' ? String(v.before) : String(bigOf(g, live[p], v.played[p] + (g.cur.darts.length >= 3 ? 1 : 0)));
   rem.classList.toggle('bust', v.state === 'bust');
@@ -5807,8 +5957,9 @@ function renderGame() {
     $('#btn-newleg').textContent = legLabel(g);
     co.textContent = '';
   } else win.hidden = true;
-  $('#btn-next').disabled = g.winner != null;
+  $('#btn-next').disabled = g.winner != null || mzLocked();
   $('#scr-stage').classList.toggle('won', g.winner != null);
+  $('#scr-stage').classList.toggle('mz-wait', mzLocked());
   fitCricket();
   tbPush();
 }
@@ -6082,6 +6233,7 @@ function buildPad(host, onPick) {
 function manualDart(d) {
   d = Object.assign({}, d, { auto: false });
   if (S.game.winner != null) return;
+  if (mzLocked()) { toast(mzWaitText() + '.'); return; }
   if (!C.turnOpen(S.game)) { toast(TR('Tura jest pełna. Stuknij Dalej.')); return; }
   if (S.det && S.proc && S.frameData && S.det.turnRef && S.settings.collect) {
     const P = S.proc, k = Math.min(1, 640 / Math.max(P.pw, P.ph));
@@ -6103,6 +6255,7 @@ const fixDart = () => fix.rem ? fix.rem.d : S.game.cur.darts[fix.i];
 const fixCal = () => fix.rem ? fix.rem.cal : S.cal;
 function openFix(i, rem) {
   const g = S.game;
+  if (!rem && mzLocked()) { toast(TR('Lotki rywala poprawia rywal na swoim telefonie.')); return; }
   fix.i = i; fix.rem = rem || null;
   const d = i >= 0 ? fixDart() : null;
   fix.dart = d ? Object.assign({}, d) : null;
@@ -6283,7 +6436,7 @@ function learnPoint(d, trueTip) {
    Every dart seen by the camera keeps a crop of the picture before and after the throw.
    When the turn ends, the crop goes to IndexedDB with the final score, the point the player
    tapped (when corrected) and the geometry. Exported as one ZIP to train the tip model. */
-const APP_VERSION = '2026.12.25i';
+const APP_VERSION = '2026.12.26a';
 $('#menu-title').innerHTML = 'Menu <span class="ver">' + TR('wersja ') + APP_VERSION + (FRIENDS ? TR(' (znajomi)') : '') + '</span>';
 if (FRIENDS) {   // friends' copy: no GitHub upload; collecting throws is their choice, the file goes by hand
   $('#gh-box').hidden = true;
@@ -6471,7 +6624,7 @@ function accTake(d, mine) {
     if (changed || st.del.includes(w.k) || (st.wipe && w.k.includes('/'))) continue;
     let v = null; try { v = w.v === null ? null : JSON.parse(w.v); } catch (e) { continue; }
     if (w.k === 'teraz') {
-      if (v && S.mode === 'home' && v.players && v.cur) { game = { v, t: w.t }; st.h.teraz = accHash(w.v); }
+      if (v && S.mode === 'home' && v.players && v.cur && !(mzCfg() && mzCfg().peer)) { game = { v, t: w.t }; st.h.teraz = accHash(w.v); }
       else if (x) st.h.teraz = h;   // a game is on: the other one waits, this one goes out with its next change
       continue;
     }
@@ -6985,7 +7138,8 @@ function startManual() {
 $('#btn-manual').addEventListener('click', () => startManual());
 $('#btn-intro-home').addEventListener('click', () => showScreen('home'));
 // The game buttons; the scoreboard on the second phone runs the same functions. False = nothing was done.
-function gameUndo() {
+function gameUndo(asked) {
+  if (!asked && mzOn()) { const r = mzUndo(); if (r !== 'here') return r !== 'none'; }   // online: only one's own darts
   const last = S.game.cur.darts[S.game.cur.darts.length - 1];
   const r = C.undo(S.game);
   if (r === 'dart' && last) { last.deleted = 'undone'; harvestTurn([last]); }
@@ -7000,6 +7154,7 @@ $('#btn-undo').addEventListener('click', () => { if (!gameUndo()) toast(TR('Nie 
 $('#btn-undo-win').addEventListener('click', () => $('#btn-undo').click());
 $('#btn-key').addEventListener('click', () => { if (C.turnOpen(S.game)) openFix(-1); else toast(TR('Tura jest pełna. Stuknij Dalej.')); });
 function gameNext() {
+  if (mzLocked()) return false;
   // A double tap (or a tap just after the camera saw the darts pulled) must not give the next player an empty turn (test 2026-11-07).
   if (!S.game.cur.darts.length && performance.now() - (S.nextAt || 0) < 1200) return false;
   nextTurn(true); if (!S.manual) setStatus('ready');
@@ -7007,6 +7162,7 @@ function gameNext() {
 }
 $('#btn-next').addEventListener('click', gameNext);
 function gameLeg() {
+  if (mzLocked()) { mzAsk('leg'); return true; }   // online: the phone of the leg's winner starts the next one
   const g = S.game;
   harvestTurn(g.cur.darts);
   const legs = (g.legs || g.players.map(() => 0)).slice();
@@ -7014,9 +7170,10 @@ function gameLeg() {
   const starter = ((g.starter || 0) + 1) % g.players.length;
   S.game = C.createGame({ mode: C.modeOf(g), opts: g.opts, start: g.start, doubleOut: g.doubleOut, players: g.players.map(p => p.name), starter, legs });
   S.game.starter = starter;
+  if (g.mz) S.game.mz = Object.assign({}, g.mz, { mid: tbNewCode() });   // the same match, a new leg
   if (S.det) S.resetPending = true;
   afterChange(); setStatus(S.manual ? 'manual' : 'ready');
-  speak(S.game.players.length > 1 ? nameOf(S.game.players[S.game.cur.p].name) + TR(', zaczynasz') : TR('Nowa gra'));
+  speak(S.game.players.length > 1 ? nameOf(S.game.players[S.game.cur.p].name) + (mzLocked() ? TR(' zaczyna') : TR(', zaczynasz')) : TR('Nowa gra'));
   return true;
 }
 $('#btn-newleg').addEventListener('click', gameLeg);
@@ -7040,6 +7197,7 @@ $('#btn-menu').addEventListener('click', () => {
   $('#sh-menu [data-act="cam"]').textContent = S.camHidden ? TR('Pokaż obraz z kamery') : TR('Ukryj obraz z kamery');
   $('#sh-menu [data-act="cam"]').hidden = S.manual;
   $('#sh-menu [data-act="calib"]').textContent = S.manual ? TR('Włącz kamerę') : TR('Kalibracja kamery');
+  $('#sh-menu [data-act="online"]').hidden = !mzCfg();
   openSheet('#sh-menu');
 });
 $('#sh-menu').addEventListener('click', async (e) => {
@@ -7057,6 +7215,7 @@ $('#sh-menu').addEventListener('click', async (e) => {
   else if (act === 'full') { try { await document.documentElement.requestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock(screen.orientation.type).catch(() => {}); } catch (err) { toast(TR('Pełny ekran niedostępny.')); } }
   else if (act === 'intro') showScreen('intro');
   else if (act === 'board') openTb();
+  else if (act === 'online') openMz();
   else if (act === 'home') leaveToHome();
   else if (act === 'update') updGo();
 });
@@ -7074,6 +7233,7 @@ function openNew() {
   $('#opt-atc-bull').checked = ng.bull; $('#opt-atc-skip').checked = ng.skip;
   syncNew();
   renderNames(g.players.map(p => p.name));
+  $('#new-mz').hidden = !mzCfg();
   openSheet('#sh-new');
 }
 function syncSeg(id, v) { $$(id + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v)))); }
@@ -7103,6 +7263,7 @@ segPick('#seg-rounds-score', (v) => { ng.rScore = +v; });
 segPick('#seg-rounds-shanghai', (v) => { ng.rShanghai = +v; });
 $('#new-cancel').addEventListener('click', () => closeSheet('#sh-new'));
 $('#new-go').addEventListener('click', () => {
+  if (mzCfg()) mzEnd(true);   // a new game of one's own ends the online match
   const names = $$('#names input').map((i, k) => rawName(i.value.trim() || 'Gracz ' + (k + 1)));
   ng.bull = $('#opt-atc-bull').checked; ng.skip = $('#opt-atc-skip').checked;
   store.set('newgame', ng);
@@ -7492,14 +7653,14 @@ function tbCfg() {
 const tbUrl = (code, kind) => location.origin + location.pathname + '#' + (kind || 'tablica') + '=' + code;
 // One line to the relay on our own site (functions/_middleware.js, serwer/serwer.js): it hands the encrypted messages of
 // side 'h' to every 'v' and back, and keeps nothing. Reconnects by itself; 'p' / 'o' checks that the line is alive.
-function tbRelay(topic, side, onOpen, onMsg) {
+function tbRelay(topic, side, onOpen, onMsg, link) {
   const url = location.origin.replace(/^http/, 'ws') + '/api/przekaz/' + topic + '?s=' + side;
   const m = { url, ready: false, tries: 0, ws: null, tm: 0, ping: 0, seen: 0, dead: false };
   const down = () => {
     clearTimeout(m.tm); clearInterval(m.ping);
     const w = m.ws; m.ws = null; const was = m.ready; m.ready = false;
     if (w) { w.onopen = w.onmessage = w.onclose = w.onerror = null; try { w.close(); } catch (e) {} }
-    if (was) tbLink();
+    if (was) (link || tbLink)();
     if (!m.dead) m.tm = setTimeout(m.open, Math.min(30000, 2000 * Math.pow(2, Math.min(4, m.tries++))));
   };
   m.open = () => {
@@ -7522,10 +7683,11 @@ function tbRelay(topic, side, onOpen, onMsg) {
   m.open();
   return m;
 }
-// One encrypted line for a code. side 'h' = the phone, 'v' = the tablet.
-async function tbLine(code, side, onMsg, onOpen) {
+// One encrypted line for a code. side 'h' = the phone, 'v' = the tablet. o: { salt, link } for another kind of line (online match).
+async function tbLine(code, side, onMsg, onOpen, o) {
+  o = o || {};
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
-  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('oko-tarczy tablica'), iterations: 100000 }, base, 384));
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(o.salt || 'oko-tarczy tablica'), iterations: 100000 }, base, 384));
   const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
   const topic = Array.from(bits.slice(32), b => b.toString(16).padStart(2, '0')).join('');
   const me = tbNewCode() + tbNewCode(), seen = new Map();
@@ -7556,7 +7718,8 @@ async function tbLine(code, side, onMsg, onOpen) {
   L.ready = () => L.links.filter(x => x.ready).length;
   L.kick = () => L.links.forEach(x => { if (!x.ws) { x.tries = 0; x.open(); } });
   L.stop = () => { L.dead = true; L.links.forEach(x => x.stop()); };
-  L.links = [tbRelay(topic, side, () => { if (!L.dead) { tbLink(); onOpen(); } }, got)];
+  const link = o.link || tbLink;
+  L.links = [tbRelay(topic, side, () => { if (!L.dead) { link(); onOpen(); } }, got, link)];
   return L;
 }
 function tbStop() { TB.ctl = null;
@@ -7592,7 +7755,7 @@ async function tbHostStart() {
   }, 5000);
 }
 function tbState() {
-  const st = S.mode !== 'game' ? TR('Przerwa') : S.manual ? TR('Liczenie ręczne') : (STATUS_TEXT[S.status] || '');
+  const st = S.mode !== 'game' ? TR('Przerwa') : S.status === 'opp' ? mzWaitText() : S.manual ? TR('Liczenie ręczne') : (STATUS_TEXT[S.status] || '');
   for (const d of S.game.cur.darts) if (!d.rid) d.rid = tbNewCode();   // name of a dart, so a correction finds the right one
   return { t: 'state', l: LANG, g: gameForStore(), st, v: APP_VERSION, fx: tbCfg().fix !== false };
 }
@@ -7606,6 +7769,7 @@ function tbHostOrder(id, m) {
   const say = (err) => TB.line.send({ t: 'done', to: id, q: m.q, err: err || '' });
   if (!['pic', 'spot', 'set', 'add', 'del', 'undo', 'next', 'leg'].includes(m.t)) return;
   if (tbCfg().fix === false) { say(TR('Telefon nie pozwala poprawiać z tablicy.')); return; }
+  if (mzLocked()) { say(mzWaitText() + '.'); return; }   // online match: the other player's darts
   if (m.t === 'undo' || m.t === 'next' || m.t === 'leg') {
     if (S.mode !== 'game') { say(TR('Gra na telefonie jest przerwana. Wróć na nim do gry.')); return; }
     if (m.at !== tbAt(g) || (m.t === 'leg') !== (g.winner != null) && m.t !== 'undo') { say(TR('Tura już się zmieniła.')); tbPush(true); return; }
@@ -8060,7 +8224,7 @@ function camTry(e) {
 // Only the second camera saw it. Wait a moment for this phone, never while something moves at the board.
 function camLone(r) {
   const now = performance.now(), age = now - r.t;
-  if (r.rid || CAM.reps.get(r.id) !== r) return;
+  if (r.rid || CAM.reps.get(r.id) !== r || mzLocked()) return;
   const busy = !S.det || S.det.moving || S.resetPending || S.status === 'motion' || S.status === 'blocked' || S.status === 'starting' || (S.stab && S.stab.lost);
   if (age < CAM2.lone || busy) { if (age < CAM2.late) setTimeout(() => camLone(r), 200); return; }
   if (S.mode !== 'game' || S.manual || !S.cal || !C.turnOpen(S.game)) return;
@@ -8080,7 +8244,7 @@ function camLone(r) {
 function camPulled() {
   const n = CAM.turn, k = S.game.cur.darts.length;
   setTimeout(() => {
-    if (n !== CAM.turn || !k || k !== S.game.cur.darts.length || S.mode !== 'game' || S.manual || S.game.winner != null || !S.settings.autoNext || !S.det || S.det.moving || S.status === 'blocked') return;
+    if (n !== CAM.turn || !k || k !== S.game.cur.darts.length || S.mode !== 'game' || S.manual || S.game.winner != null || mzLocked() || !S.settings.autoNext || !S.det || S.det.moving || S.status === 'blocked') return;
     logNote('lotki wyjęte (widziała druga kamera)');
     nextTurn(false); S.resetPending = true; setStatus('ready');
   }, 3000);
@@ -8192,7 +8356,456 @@ function tbOpen(h) {
   if (TB.viewer && (TB.cam !== (h.kind === 'kamera') || TB.code !== h.code)) { location.reload(); return; }   // from one role to another: start clean
   if (h.kind === 'kamera') { if (!TB.cam) camView(h.code); } else tbView(h.code);
 }
-window.addEventListener('hashchange', () => { const h = tbHash(); if (h) tbOpen(h); else tbLeave(); });
+window.addEventListener('hashchange', () => { if (mzHash() && !TB.viewer) { mzFromLink(); return; } const h = tbHash(); if (h) tbOpen(h); else tbLeave(); });
+
+/* ---------------- Mecz online (2026.12.26a) ----------------
+   Piotr (2026-12-26): "Czy możemy stworzyć rozgrywkę online?", then "Dodaj też ranking użytkowników".
+   Two phones, each at its own board with its own camera (or keypad), play one game of X01 or Cricket. The phone that creates the
+   match (side 'h') is player 1, the one that joins with the code (side 'v') player 2. Both keep the whole game, but only the phone of
+   the player at the board changes it; after every change it sends the whole game (the saved form) with a number, and the other phone
+   takes a newer number. That phone pauses its camera (processFrame) and shows the other player's darts live. The turn moves on when
+   the darts are pulled out (or Dalej), and with it the right to change the game. Everybody undoes and corrects only his own darts:
+   Cofnij of the last turn and Następny leg go to the phone whose turn it is as a request ('do').
+   The line is the same encrypted relay as the scoreboard (tbLine with another salt): the relay sees neither names nor scores.
+   A finished leg goes from both phones to the account server (/api/wynik); the ranking (/api/ranking) counts a leg only when both
+   players' phones have reported the same winner (serwer/serwer.js, Konta). */
+const MZ_PV = 1;   // protocol: phones with another number do not play together
+const MZ_HI = 8000, MZ_GONE = 25000, MZ_SALT = 'oko-tarczy mecz';
+const MZ_KEYS = ['num', 'mult', 'pts', 'label', 'auto', 'unsure', 'fixed', 'board', 'bounce'];   // what gameForStore keeps of a dart
+function mzSave() { if (MZ.cfg) MZ.cfg.seq = MZ.seq; store.set('mecz', MZ.cfg || null); }
+function mzDev() { let d = store.get('mzdev', ''); if (!/^[A-Z2-9]{12}$/.test(d)) { d = tbNewCode() + tbNewCode(); store.set('mzdev', d); } return d; }
+const mzUrl = (code) => location.origin + location.pathname + '#mecz=' + code;
+// The game as both phones keep it: the saved form, every dart named (rid), without what only this phone keeps (history, heat map).
+function mzState() {
+  const g = S.game;
+  g.turns.forEach(t => t.darts.forEach(d => { if (!d.rid) d.rid = tbNewCode(); }));
+  g.cur.darts.forEach(d => { if (!d.rid) d.rid = tbNewCode(); });
+  const o = gameForStore(); delete o.rec; delete o.hid; delete o.ht;
+  return o;
+}
+function mzMsg(m) { const c = mzCfg(); if (MZ.line && c) MZ.line.send(Object.assign({ d: mzDev(), to: c.peer ? c.peer.dev : '' }, m)); }
+function mzSend() { if (!MZ.last) return; MZ.sentAt = Date.now(); mzMsg({ t: 'g', s: MZ.seq, g: JSON.parse(MZ.last), k: MZ.login }); }
+// After every change of the game (afterChange): when it changed here, the other phone gets it with the next number.
+function mzPush() {
+  if (!mzOn()) return;
+  const js = JSON.stringify(mzState());
+  if (js === MZ.last) return;
+  MZ.last = js; MZ.seq++; mzSave();
+  mzSend();
+}
+
+/* ---- the line ---- */
+async function mzLineStart() {
+  const c = mzCfg();
+  if (!c || MZ.line || TB.viewer) return;
+  const run = ++MZ.run;
+  let line;
+  try {
+    line = await tbLine(c.code, c.side, (id, m) => { if (MZ.line === line) mzGot(m); }, () => { if (MZ.line === line) mzHi(); }, { salt: MZ_SALT, link: mzAlive });
+  } catch (e) { toast(TR('Ta przeglądarka nie obsługuje połączenia.')); return; }
+  if (MZ.run !== run || mzCfg() !== c) { line.stop(); return; }
+  MZ.line = line; MZ.since = Date.now();
+  if (mzOn() && !MZ.last) MZ.last = JSON.stringify(mzState());   // after a reload: the saved game is the one with our number
+  clearInterval(MZ.tm); MZ.tm = setInterval(mzTick, 2000);
+  mzLogin().then(() => { if (MZ.line === line) { mzHi(); mzReport(); } });
+  mzShow();
+}
+function mzLineStop() { MZ.run++; clearInterval(MZ.tm); const l = MZ.line; MZ.line = null; if (l) setTimeout(l.stop, 500); }
+function mzHi() {
+  const c = mzCfg(); if (!c || !MZ.line) return;
+  MZ.hiAt = Date.now();
+  if (!c.peer) { if (c.side === 'v') mzMsg({ t: 'join', name: c.name, k: MZ.login, pv: MZ_PV, v: APP_VERSION }); return; }
+  mzMsg({ t: 'hi', s: MZ.seq, k: MZ.login, pv: MZ_PV });
+}
+function mzTick() {
+  const c = mzCfg(); if (!c || !MZ.line) return;
+  const now = Date.now();
+  if (now - MZ.hiAt > (c.peer ? MZ_HI : 3000)) mzHi();
+  if (c.peer && MZ.last && MZ.acked < MZ.seq && now - MZ.sentAt > 2500) mzSend();   // not confirmed: once more
+  mzAlive();
+  if (!c.peer && !$('#sh-mz').hidden) mzSheet();
+  mzRepSend();
+}
+// Is the other phone there? Told on the screen only when it changes after the match has started.
+function mzAlive() {
+  const c = mzCfg();
+  const a = !!(c && c.peer && MZ.line && MZ.line.ready() && Date.now() - MZ.heard < MZ_GONE);
+  if (a === MZ.alive) return;
+  MZ.alive = a;
+  if (mzOn() && S.mode === 'game' && (!a || MZ.lost)) toast(a ? mzOpp() + TR(' jest z powrotem.') : mzOpp() + TR(' nie odpowiada. Mecz poczeka.'), 3500);
+  if (!a) MZ.lost = true;
+  mzShow();
+}
+// The status follows whose turn it is (by hand nothing else sets it when the turn moves on).
+function mzStatus() {
+  if (!mzOn() || S.mode !== 'game' || (S.status === 'opp') === mzLocked()) return;
+  setStatus(S.game.winner != null ? 'win' : S.manual ? 'manual' : C.turnOpen(S.game) ? 'ready' : 'pull');
+}
+function mzShow() {
+  if (S.status === 'opp') $('#status-t').textContent = mzWaitText();
+  if (!$('#sh-mz').hidden) mzSheet();
+  if (S.mode === 'home') renderHome();
+}
+function mzGot(m) {
+  const c = mzCfg(), me = mzDev();
+  if (!c || !m || m.d === me || (m.to && m.to !== me)) return;
+  if (m.t === 'join') { mzJoined(m); return; }
+  if (!c.peer) {
+    if (c.side !== 'v') return;
+    if (m.t === 'g' && m.g) mzFirst(m);
+    else if (m.t === 'full' || m.t === 'old') { toast(m.t === 'full' ? TR('Ten mecz ma już dwóch graczy.') : TR('Rywal ma inną wersję aplikacji. Odświeżcie ją na obu telefonach.'), 6000); mzEnd(false); }
+    return;
+  }
+  if (m.d !== c.peer.dev) return;
+  MZ.heard = Date.now(); mzAlive();
+  if (m.k && m.k !== c.peer.k) { c.peer.k = String(m.k).slice(0, 40); mzSave(); mzReport(); }
+  if (m.t === 'hi') {
+    if (m.pv !== MZ_PV && !MZ.oldTold) { MZ.oldTold = true; toast(TR('Rywal ma inną wersję aplikacji. Odświeżcie ją na obu telefonach.'), 6000); }
+    if (m.s < MZ.seq) mzSend(); else MZ.acked = MZ.seq;
+  } else if (m.t === 'a') MZ.acked = Math.max(MZ.acked, +m.s || 0);
+  else if (m.t === 'g') mzIn(m);
+  else if (m.t === 'do') mzDo(m);
+  else if (m.t === 'done') { if (m.err) toast(m.err === 'none' ? TR('Nie ma czego cofnąć.') : TR('Tura już się zmieniła.')); }
+  else if (m.t === 'bye') { const n = nameOf(c.peer.name); mzEnd(false); toast(n + TR(' zakończył mecz. Gra zostaje na tym telefonie.'), 5000); }
+}
+
+/* ---- starting: player 1 makes the code, player 2 types it ---- */
+// Player 1's phone: somebody joined with the code.
+function mzJoined(m) {
+  const c = mzCfg();
+  if (c.side !== 'h') return;
+  if (m.pv !== MZ_PV) { mzMsg({ t: 'old', to: m.d, v: APP_VERSION }); toast(TR('Rywal ma inną wersję aplikacji. Odświeżcie ją na obu telefonach.'), 6000); return; }
+  if (c.peer) { if (c.peer.dev === m.d) mzSend(); else mzMsg({ t: 'full', to: m.d }); return; }   // the same phone again: it did not get the game
+  let name = String(m.name || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 18) || rawName(TR('Gracz ') + 2);
+  if (name === c.name) name += ' 2';   // statistics go by name
+  c.peer = { dev: m.d, name, k: String(m.k || '').slice(0, 40) };
+  harvestTurn(S.game.cur.darts);
+  S.game = C.createGame({ mode: c.set.mode, start: c.set.start, doubleOut: c.set.dout, players: [c.name, name] });
+  S.game.mz = { id: c.id, sides: ['h', 'v'], mid: tbNewCode() };
+  MZ.seq = 0; MZ.last = ''; MZ.acked = 0; MZ.heard = Date.now(); MZ.lost = false;
+  mzSave();
+  if (S.det) S.resetPending = true;
+  afterChange();   // sends the game: the other phone starts too
+  logNote('mecz online: start (' + c.set.mode + ')');
+  mzAlive(); mzGo();
+}
+// Player 2's phone: the first game from player 1.
+function mzFirst(m) {
+  const c = mzCfg(), ng = mzClean(m.g);
+  if (!ng || !Number.isInteger(m.s)) return;
+  c.id = ng.mz.id; c.peer = { dev: m.d, name: ng.players[0].name, k: String(m.k || '').slice(0, 40) };
+  MZ.seq = 0; MZ.last = ''; MZ.acked = 0; MZ.heard = Date.now(); MZ.lost = false;
+  mzSave();
+  mzApply(ng, m.s, true);
+  logNote('mecz online: start');
+  mzAlive(); mzGo();
+}
+// Both phones go to the game (with the camera, unless "Liczę ręcznie").
+function mzGo() {
+  closeSheet('#sh-mz');
+  if (S.mode === 'cal') return;   // calibrating: the game waits in "Kontynuuj grę"
+  const g = S.game, who = nameOf(g.players[g.cur.p].name);
+  if (mzCfg().manual) startManual(); else if (S.mode === 'game' && !S.manual) enterGame(); else playFromHome();
+  keepAwake();   // also when counting by hand: the screen must not go dark while the other player throws
+  setStatus(S.manual ? 'manual' : 'ready');
+  speak(TR('Mecz online. ') + who + (mzLocked() ? TR(' zaczyna') : TR(', zaczynasz')));
+}
+
+/* ---- the other phone's game ---- */
+// The other phone's game is built again here from its plain facts (names, fields hit, places on the board): scores, turns and the winner
+// are counted by this phone's own core, and nothing else from the message gets into the page. null = not a game of a match.
+function mzClean(o) {
+  try {
+    const txt = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, '').slice(0, n), int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b ? x : a, id = (x) => /^[A-Z2-9]{6,24}$/.test(x) ? x : '';
+    if (!o.mz || !id(o.mz.id) || !id(o.mz.mid) || !['x01', 'cricket'].includes(o.mode) || ![301, 501, 701].includes(o.start)) return null;
+    if (!Array.isArray(o.players) || o.players.length !== 2 || !Array.isArray(o.turns) || o.turns.length > 1000) return null;
+    const dart = (d) => {
+      const num = int(d.num, 0, 25), r = Object.assign(num > 20 && num < 25 ? C.makeDart(0, 0) : C.makeDart(num, int(d.mult, 0, 3)), { auto: !!d.auto, unsure: !!d.unsure, fixed: !!d.fixed });
+      if (Array.isArray(d.board) && d.board.length === 2 && d.board.every(Number.isFinite)) r.board = d.board.slice();
+      if (d.bounce) r.bounce = true;
+      if (id(d.rid)) r.rid = d.rid;
+      return r;
+    };
+    const darts = (a) => a.slice(0, 3).map(dart), p = (x) => int(x, 0, 1);
+    const g = C.createGame({ mode: o.mode, start: o.start, doubleOut: !!o.doubleOut, players: o.players.map((x, i) => txt(x && x.name, 24) || 'Gracz ' + (i + 1)), legs: [0, 1].map(i => int((o.legs || [])[i], 0, 999)) });
+    if (o.starter !== undefined) g.starter = p(o.starter);
+    g.mz = { id: o.mz.id, sides: ['h', 'v'], mid: o.mz.mid };
+    for (const t of o.turns) { g.cur = { p: p(t.p), darts: darts(t.darts) }; C.commitTurn(g); }
+    g.cur = { p: p(o.cur.p), darts: darts(o.cur.darts) };
+    const v = C.currentView(g), over = v.state === 'win' || v.state === 'done';
+    g.winner = over ? v.winner : null; g.tie = over && !!v.tie;
+    return g;
+  } catch (e) { return null; }
+}
+function mzIn(m) {
+  if (!Number.isInteger(m.s) || m.s < 0) return;
+  mzMsg({ t: 'a', s: m.s });
+  const c = mzCfg();
+  if (!m.g || !m.g.mz || m.g.mz.id !== c.id) return;
+  if (m.s < MZ.seq) { mzSend(); return; }   // ours is newer: the other phone gets it
+  if (m.s === MZ.seq && c.side === 'h') return;   // the same; or both changed at once: player 1's stays
+  const ng = mzClean(m.g);
+  if (ng) mzApply(ng, m.s);
+}
+function mzApply(ng, seq, first) {
+  const old = S.game, c = mzCfg(), wasLocked = !first && mzLocked(), same = !!(old.mz && old.mz.mid === ng.mz.mid);
+  // Darts of this phone's player keep their pictures and detector data (only stripped for sending).
+  const own = new Map();
+  old.turns.forEach(t => t.darts.forEach(d => { if (d.rid) own.set(d.rid, d); }));
+  old.cur.darts.forEach(d => { if (d.rid) own.set(d.rid, d); });
+  const keep = (d, p) => {
+    const o = ng.mz.sides[p] === c.side && own.get(d.rid);
+    if (!o) return d;
+    MZ_KEYS.forEach(k => { if (k in d) o[k] = d[k]; else delete o[k]; });
+    return o;
+  };
+  const g = Object.assign({}, ng, {
+    turns: ng.turns.map(t => Object.assign({}, t, { darts: t.darts.map(d => keep(d, t.p)) })),
+    cur: { p: ng.cur.p, darts: ng.cur.darts.map(d => keep(d, ng.cur.p)) }
+  });
+  if (same) { g.rec = old.rec; g.hid = old.hid; g.ht = old.ht; } else harvestTurn(old.cur.darts);
+  if (!$('#sh-fix').hidden && !fix.rem && (!same || g.cur.p !== old.cur.p || g.turns.length !== old.turns.length)) closeSheet('#sh-fix');
+  S.game = g;
+  MZ.seq = seq; MZ.last = JSON.stringify(mzState()); MZ.acked = seq; mzSave();
+  afterChange();
+  if (first || S.mode !== 'game') return;
+  if (wasLocked && !mzLocked()) { S.nextAt = performance.now(); if (S.det && !S.manual) S.resetPending = true; }   // our turn: learn the empty board again
+  setStatus(g.winner != null ? 'win' : S.manual ? 'manual' : C.turnOpen(g) ? 'ready' : 'pull');
+  mzSpeak(old, g, same);
+}
+// The other player's darts and turn, read out on this phone; then whose turn it is.
+function mzSpeak(o, g, same) {
+  const opp = (p) => g.mz.sides[p] !== MZ.cfg.side, each = S.settings.sayEach !== false, m = C.modeOf(g), out = [];
+  if (!same) { speak(nameOf(g.players[g.cur.p].name) + (opp(g.cur.p) ? TR(' zaczyna') : TR(', zaczynasz'))); return; }
+  const T = g.turns.length, oT = o.turns.length;
+  if (T === oT + 1 && g.turns[oT].p === o.cur.p && opp(o.cur.p)) {   // the other player's turn has ended
+    const t = g.turns[oT];
+    if (each) t.darts.slice(o.cur.darts.length).filter(d => !d.bounce).forEach(d => out.push(sayDart(d)));
+    out.push(nameOf(g.players[t.p].name) + ': ' + mzTurnWords(g, oT));
+    if (!opp(g.cur.p) && g.winner == null) out.push(turnPrompt());
+  } else if (T === oT && g.cur.p === o.cur.p && opp(g.cur.p) && g.cur.darts.length > o.cur.darts.length) {
+    if (each || g.winner != null) g.cur.darts.slice(o.cur.darts.length).forEach(d => out.push(sayDart(d)));
+  }
+  if (g.winner != null && o.winner == null) out.push((m === 'x01' || m === 'cricket' ? TR('Leg wygrywa ') : TR('Wygrywa ')) + nameOf(g.players[g.winner].name));
+  if (out.length) speak(out.join('. '));
+}
+function mzTurnWords(g, i) {
+  const t = g.turns[i];
+  if (t.state === 'bust') return TR('przerzut');
+  if (C.modeOf(g) === 'cricket') { const v = C.replay(g).views[i], k = (v && v.marks) || 0; return k ? k + ' ' + plural(k, 'znacznik', 'znaczniki', 'znaczników') : TR('bez znaczników'); }
+  return t.total ? String(t.total) : TR('bez punktów');
+}
+
+/* ---- Cofnij and Następny leg: each player only his own darts ---- */
+// 'here' = undo on this phone; 'asked' = the other phone does it; 'no' = not allowed (said); 'none' = nothing to undo.
+function mzUndo() {
+  const g = S.game, last = g.turns[g.turns.length - 1], whose = g.cur.darts.length ? g.cur.p : last ? last.p : -1;
+  if (whose < 0) return 'none';
+  if (!mzMine(whose)) { toast(TR('Cofnąć może tylko ') + nameOf(g.players[whose].name) + '.'); return 'no'; }
+  if (!mzLocked()) return 'here';
+  return mzAsk('undo') ? 'asked' : 'no';
+}
+function mzAsk(a) {
+  if (!MZ.line || !MZ.alive) { toast(mzOpp() + TR(' nie odpowiada. Mecz poczeka.')); return false; }
+  mzMsg({ t: 'do', a, at: tbAt(S.game), q: ++MZ.q });
+  toast(a === 'undo' ? TR('Cofam…') : TR('Następny leg…'), 1500);
+  return true;
+}
+// This phone's turn: the other player asks to undo his last turn or to start the next leg.
+function mzDo(m) {
+  const g = S.game, ans = (err) => mzMsg({ t: 'done', q: m.q, err: err || '' });
+  if (!mzOn()) return;
+  if (mzLocked()) { ans(); mzSend(); return; }   // not ours any more: the other phone gets the newest game
+  if (m.a === 'leg') {
+    if (g.winner == null) { ans(); mzSend(); return; }   // the next leg has started already
+    if (m.at !== tbAt(g)) { ans('turn'); mzSend(); return; }
+    if (!$('#sh-fix').hidden && !fix.rem) closeSheet('#sh-fix');
+    gameLeg(); ans(); return;
+  }
+  if (m.a !== 'undo') return;
+  const last = g.turns[g.turns.length - 1];
+  if (m.at !== tbAt(g)) { ans('turn'); mzSend(); return; }
+  if (g.cur.darts.length || !last || mzMine(last.p)) { ans('none'); return; }
+  if (!$('#sh-fix').hidden && !fix.rem) closeSheet('#sh-fix');
+  gameUndo(true);
+  logNote('mecz online: rywal cofnął swoją turę');
+  ans();
+}
+// Leaving: the other phone is told; the game stays here as an ordinary one.
+function mzEnd(tell) {
+  if (!mzCfg()) return;
+  if (tell) mzMsg({ t: 'bye' });
+  mzLineStop();
+  MZ.cfg = null; MZ.seq = 0; MZ.last = ''; MZ.acked = 0; MZ.alive = false; MZ.lost = false;
+  store.set('mecz', null);
+  if (S.game.mz) { delete S.game.mz; saveGame(); }
+  logNote('mecz online: koniec');
+  if (S.mode === 'game') { if (S.det && !S.manual) S.resetPending = true; renderGame(); setStatus(S.game.winner != null ? 'win' : S.manual ? 'manual' : C.turnOpen(S.game) ? 'ready' : 'pull'); }
+  mzShow();
+}
+
+/* ---- the sheet ---- */
+let mzPick = Object.assign({ mode: 'x01', start: 501, dout: true }, store.get('mzset', {}));
+function mzName() { return rawName($('#mz-name').value.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 18)) || (MZ.login ? MZ.login[0].toUpperCase() + MZ.login.slice(1, 18) : 'Gracz 1'); }
+function openMz(code) {
+  if (code) $('#mz-in').value = code;
+  if (code && mzCfg() && mzCfg().code !== code) toast(TR('Masz otwarty inny mecz. Zakończ go, żeby dołączyć do nowego.'), 6000);
+  const n = store.get('mzname', '') || (S.game.players[0].name !== 'Gracz 1' ? S.game.players[0].name : '');
+  $('#mz-name').value = n ? nameOf(n) : '';
+  $('#mz-manual').checked = !!store.get('mzmanual', S.manual);
+  openSheet('#sh-mz'); mzSheet();
+  mzLogin().then(() => { if (!$('#mz-name').value && MZ.login) $('#mz-name').placeholder = MZ.login[0].toUpperCase() + MZ.login.slice(1); mzSheet(); });
+}
+function mzSheet() {
+  const c = mzCfg();
+  $('#mz-start').hidden = !!c; $('#mz-run').hidden = !c;
+  syncSeg('#mz-mode', mzPick.mode === 'cricket' ? 'cricket' : mzPick.start);
+  $('#mz-dout-row').hidden = mzPick.mode === 'cricket'; $('#mz-dout').checked = mzPick.dout !== false;
+  if (!c) return;
+  const wait = !c.peer, host = wait && c.side === 'h', ready = !!(MZ.line && MZ.line.ready());
+  $('#mz-invite').hidden = !host;
+  if (host) { $('#mz-code').textContent = c.code; mzQr(c.code); }
+  $('#mz-run-h').textContent = wait ? (c.side === 'h' ? TR('Czekam na rywala') : TR('Łączę z meczem ') + c.code) : TR('Grasz z: ') + nameOf(c.peer.name);
+  $('#mz-back').hidden = wait;
+  $('#mz-end').textContent = wait ? TR('Anuluj') : TR('Zakończ mecz');
+  let t;
+  if (!MZ.line || !ready) t = Date.now() - MZ.since > 12000 ? TR('Brak połączenia z serwerem. Sprawdź internet; próbuję dalej.') : TR('Łączę z serwerem…');
+  else if (host) t = TR('Podaj rywalowi kod albo wyślij mu zaproszenie. Rywal otwiera Oko Tarczy, „Mecz online” i wpisuje kod.');
+  else if (wait) t = Date.now() - MZ.since > 15000 ? TR('Telefon z tym kodem nie odpowiada. Sprawdź kod; rywal musi mieć otwarte okno meczu. Próbuję dalej.') : TR('Czekam na telefon rywala…');
+  else t = MZ.alive ? TR('Połączono.') : nameOf(c.peer.name) + TR(' nie odpowiada (wygaszony ekran albo brak internetu). Mecz poczeka.');
+  if (c.peer) t += ' ' + (!MZ.login ? TR('Bez logowania wynik nie trafi do rankingu.') : MZ.login === c.peer.k ? TR('Oba telefony są na tym samym koncie, więc ten mecz nie liczy się do rankingu.') : TR('Wygrane legi liczą się do rankingu.'));
+  $('#mz-info').textContent = t;
+}
+async function mzQr(code) {
+  const box = $('#mz-qr');
+  if (box.dataset.code === code) return;
+  box.innerHTML = ''; box.dataset.code = '';
+  try {
+    if (!window.qrcode) await aiLoadScript(TB_QR, TB_QR_SRI);
+    const q = window.qrcode(0, 'M'); q.addData(mzUrl(code)); q.make();
+    const c = mzCfg(); if (!c || c.code !== code) return;
+    box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); box.dataset.code = code;
+  } catch (e) { box.textContent = TR('Kod QR niedostępny (brak internetu?). Podaj rywalowi kod.'); }
+}
+function mzBegin(c) {
+  store.set('mzname', c.name); store.set('mzmanual', c.manual);
+  MZ.cfg = c; MZ.seq = 0; MZ.last = ''; MZ.acked = 0; MZ.alive = false; MZ.lost = false; MZ.since = Date.now();
+  mzSave(); mzSheet(); mzLineStart();
+}
+$('#home-online').addEventListener('click', () => openMz());
+$('#mz-mode').addEventListener('click', (e) => {
+  const v = e.target.closest('button'); if (!v || !v.dataset.v) return;
+  if (v.dataset.v === 'cricket') mzPick.mode = 'cricket'; else { mzPick.mode = 'x01'; mzPick.start = +v.dataset.v; }
+  store.set('mzset', mzPick); mzSheet();
+});
+$('#mz-dout').addEventListener('change', (e) => { mzPick.dout = e.target.checked; store.set('mzset', mzPick); });
+$('#mz-in').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+$('#mz-create').addEventListener('click', () => {
+  speak('');   // unlock speech on Android after a tap
+  mzBegin({ on: true, code: tbNewCode(), side: 'h', id: tbNewCode() + tbNewCode(), name: mzName(), manual: $('#mz-manual').checked, set: { mode: mzPick.mode, start: mzPick.start, dout: mzPick.dout !== false }, peer: null });
+});
+$('#mz-join').addEventListener('click', () => {
+  const code = $('#mz-in').value.trim().toUpperCase();
+  if (!/^[A-Z2-9]{6}$/.test(code)) { toast(TR('Kod ma 6 znaków, np. ABC234.')); return; }
+  speak('');
+  mzBegin({ on: true, code, side: 'v', id: '', name: mzName(), manual: $('#mz-manual').checked, peer: null });
+});
+$('#mz-share').addEventListener('click', async () => {
+  const c = mzCfg(); if (!c) return;
+  const text = TR('Zagrajmy mecz w darta w Oko Tarczy. Kod meczu: ') + c.code;
+  try { if (navigator.share) { await navigator.share({ title: 'Oko Tarczy', text, url: mzUrl(c.code) }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + mzUrl(c.code)); toast(TR('Zaproszenie skopiowane. Wklej je rywalowi.')); } catch (e) { toast(TR('Podaj rywalowi kod: ') + c.code); }
+});
+$('#mz-back').addEventListener('click', () => { closeSheet('#sh-mz'); if (S.mode !== 'game') $('#home-continue').click(); });
+$('#mz-end').addEventListener('click', () => { const c = mzCfg(); mzEnd(true); if (c && c.peer) toast(TR('Mecz zakończony. Gra zostaje na tym telefonie.')); });
+$('#mz-close').addEventListener('click', () => closeSheet('#sh-mz'));
+$('#mz-rank').addEventListener('click', () => openRank());
+document.addEventListener('visibilitychange', () => { if (!document.hidden && MZ.line) { MZ.line.kick(); mzHi(); if (mzOn() && S.mode === 'game') keepAwake(); } });   // back from a locked screen: at once, not after the next retry
+
+/* ---- account server: who am I, results, ranking ---- */
+async function mzApi(name, data) {
+  try {
+    const r = await fetch('/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) });
+    let d = null; try { d = await r.json(); } catch (e) { /* not our server */ }
+    return { kod: r.status, d: d || {} };
+  } catch (e) { return { kod: 0, d: {} }; }
+}
+async function mzLogin() {
+  if (MZ.login && Date.now() - MZ.loginAt < 3600e3) return MZ.login;
+  const r = await mzApi('stan', {});
+  if (r.kod === 200 && typeof r.d.login === 'string') { MZ.login = r.d.login; MZ.loginAt = Date.now(); }
+  return MZ.login;
+}
+// A leg with a winner goes to the server from both phones; Cofnij that takes the win away sends "no winner" for the same leg.
+// Waiting reports stay in localStorage 'meczwyn' until the server has them.
+const mzRepLoad = () => { const q = store.get('meczwyn', {}); return q && typeof q === 'object' ? q : {}; };
+function mzReport() {
+  const c = mzCfg(), g = S.game, m = C.modeOf(g);
+  if (!mzOn() || !MZ.login || !c.peer.k || MZ.login === c.peer.k || (m !== 'x01' && m !== 'cricket')) return;
+  const q = mzRepLoad(), had = q[g.mz.mid], w = g.winner != null && !g.tie ? g.winner : null;
+  if (w == null && !had) return;
+  const st = w == null ? null : C.gameStats(g), r2 = (x) => Math.round((x || 0) * 100) / 100;
+  const v = JSON.stringify({ mid: g.mz.mid, gracze: g.mz.sides.map(x => x === c.side ? MZ.login : c.peer.k), w, tryb: m, start: m === 'x01' ? g.start : null,
+    s: st && st.map(o => r2(m === 'x01' ? o.avg : o.mpr)), lotki: st && st.map(o => o.darts) });
+  if (had && had.v === v) return;
+  q[g.mz.mid] = { v, t: Date.now(), ok: false };
+  const ks = Object.keys(q).sort((a, b) => q[a].t - q[b].t);
+  while (ks.length > 60) delete q[ks.shift()];
+  store.set('meczwyn', q);
+  mzRepSend();
+}
+async function mzRepSend(now) {
+  if (MZ.repBusy || (!now && Date.now() < MZ.repAt)) return;
+  const todo = Object.entries(mzRepLoad()).filter(e => !e[1].ok);
+  if (!todo.length) return;
+  MZ.repBusy = true;
+  try {
+    for (const [k, e] of todo) {
+      const r = await mzApi('wynik', JSON.parse(e.v));
+      if (r.kod !== 200 && r.kod !== 400) { MZ.repAt = Date.now() + 60e3; if (r.kod) logNote('!! mecz online: wynik nie zapisany (' + r.kod + ' ' + (r.d.blad || '') + ')'); break; }   // once more in a minute
+      const q = mzRepLoad();
+      if (q[k] && q[k].v === e.v) { q[k].ok = true; store.set('meczwyn', q); }
+    }
+  } finally { MZ.repBusy = false; }
+}
+async function openRank() {
+  openSheet('#sh-rank');
+  const b = $('#rank-body'), say = (t) => { b.innerHTML = '<p class="hint"></p>'; b.firstChild.textContent = t; };
+  say(TR('Wczytuję…'));
+  await mzRepSend(true);
+  const r = await mzApi('ranking', {});
+  if (r.kod !== 200 || !Array.isArray(r.d.gracze)) {
+    say(r.kod === 0 ? TR('Brak internetu. Ranking jest na serwerze kont.') : r.kod === 401 ? TR('Zaloguj się, żeby zobaczyć ranking.') : TR('Ranking działa na stronie z logowaniem (oko-tarczy.pages.dev).'));
+    return;
+  }
+  const d = r.d, big = (l) => escapeHtml(l ? l[0].toUpperCase() + l.slice(1) : '');
+  if (!d.gracze.length) { say(TR('Nikt jeszcze nie skończył legu w meczu online. Załóż mecz i zaproś znajomego.') + (d.czeka ? ' ' + TR('Czeka na potwierdzenie rywala: ') + d.czeka + '.' : '')); return; }
+  let h = '<table class="rank"><thead><tr><th>#</th><th>' + TR('Gracz') + '</th><th>' + TR('Pkt') + '</th><th>' + TR('Legi') + '</th><th>' + TR('Śr.') + '</th><th>MPR</th></tr></thead><tbody>';
+  d.gracze.forEach((p, i) => {
+    h += '<tr' + (p.ja ? ' class="me"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + big(p.login) + '</td><td class="num"><b>' + p.pkt + '</b></td><td class="num">' + p.wygrane + '/' + p.legi +
+      '</td><td class="num">' + (p.sr != null ? fmt1(p.sr) : '–') + '</td><td class="num">' + (p.mpr != null ? dec(p.mpr.toFixed(2)) : '–') + '</td></tr>';
+  });
+  h += '</tbody></table><p class="hint">' + TR('Legi: wygrane / rozegrane. Śr.: średnia trzech lotek w X01. Na start każdy ma 1000 pkt; wygrana z mocniejszym daje więcej.') + '</p>';
+  if (d.czeka) h += '<p class="hint">' + TR('Czeka na potwierdzenie rywala: ') + d.czeka + '.</p>';
+  if (Array.isArray(d.ostatnie) && d.ostatnie.length) {
+    h += '<p class="set-h">' + TR('Ostatnie legi') + '</p><ul class="rank-last">';
+    for (const L of d.ostatnie) {
+      const dt = new Date(L.t), z = (n) => String(n).padStart(2, '0');
+      h += '<li><span>' + big(L.gracze[L.w]) + ' ' + TR('wygrywa z') + ' ' + big(L.gracze[1 - L.w]) + '</span><small>' + (L.tryb === 'x01' ? (L.start || 501) : 'Cricket') + ' · ' + z(dt.getDate()) + '.' + z(dt.getMonth() + 1) + '</small></li>';
+    }
+    h += '</ul>';
+  }
+  b.innerHTML = h;
+}
+$('#rank-close').addEventListener('click', () => closeSheet('#sh-rank'));
+const mzHash = () => { const m = /mecz=([A-Za-z2-9]{6})/.exec(location.hash || ''); return m ? m[1].toUpperCase() : ''; };
+function mzFromLink() {
+  const code = mzHash(); if (!code) return false;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* stays in the address */ }
+  if (S.mode !== 'home') showScreen('home');
+  openMz(code);
+  return true;
+}
 
 /* ---------------- New version (2026.12.25c) ----------------
    Piotr: the installed app did not update. The page itself is never cached (the guard sends no-store), but the installed app
@@ -8232,10 +8845,13 @@ if (tbHash()) tbOpen(tbHash());   // this device is the scoreboard or the second
 else {
   showScreen('home');   // always the main menu first (Piotr, 2026-10-31); without calibration "play" calibrates first
   setTimeout(tbHostStart, 1500);   // the scoreboard link comes back by itself when it was on
+  mzFromLink();   // an invitation to an online match
+  if (mzCfg()) setTimeout(mzLineStart, 800);   // the match goes on after a reload
+  setTimeout(mzRepSend, 6000);   // results the server has not got yet
 }
 
 // Hooks for automated testing.
-window.OkoTarczy = { CAM, TB, onDart, handleEvent, S, C, DS, G, glRead, hiA, stabD, gridShot, bitsToPng, captureSnap, openFix, fix, fixSnap, fixMap, hiRefine, hiCaptureRef, setPoints(p) { S.pts = p.map(q => q.slice()); updateReadout(); }, finishCalibration() { $('#cal-done').click(); }, startCamera, screenMap, exportDataset, dsIdle: () => dsChain, version: APP_VERSION };
+window.OkoTarczy = { CAM, TB, MZ, onDart, handleEvent, S, C, DS, G, glRead, hiA, stabD, gridShot, bitsToPng, captureSnap, openFix, fix, fixSnap, fixMap, hiRefine, hiCaptureRef, setPoints(p) { S.pts = p.map(q => q.slice()); updateReadout(); }, finishCalibration() { $('#cal-done').click(); }, startCamera, screenMap, exportDataset, dsIdle: () => dsChain, version: APP_VERSION };
 // the AI model loads in the background a moment after start, so the first dart does not wait for it
 setTimeout(() => { if (!TB.viewer && (S.settings.ai || 'on') !== 'off') aiLoad().catch(() => {}); }, 4000);
 })();

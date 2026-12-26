@@ -1,4 +1,4 @@
-# Oko Tarczy – kontekst projektu (stan na 2026-12-25)
+# Oko Tarczy – kontekst projektu (stan na 2026-12-26)
 
 Aplikacja do automatycznego liczenia punktów w darta (501/301/701, Cricket, tryby treningowe) kamerą telefonu, w stylu Dartsmind.
 Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej tarczy i zgłasza wyniki.
@@ -278,6 +278,18 @@ Rozmawiamy po polsku, prosto, bez żargonu. Użytkownik testuje na prawdziwej ta
 - Plik z nagraniami i statystykami (`packSave`/`packLoad`, ZIP z `dane.json` i `nagrania/*.mp3`): zapis i wczytanie w Ustawieniach, a na starym adresie GitHub w menu głównym. Zastąpił „Przenieś dane i otwórz” (`moveOut`), które nadpisałoby nowsze gry pod nowym adresem.
 - Limity darmowego Cloudflare: 5 GB danych, 100 tys. zapytań i 100 tys. zapisanych wierszy dziennie; jedno nagranie to ok. 10–20 kB. Klasy `Dane` i `Nagrania` muszą być wdrożone w `oko-serwer` przed stroną (dwa osobne pushe na `main`).
 - Test: `bash narzedzia/test_logowania/uruchom.sh dane` (trzy przeglądarki właściciela, znajomy, udawany ElevenLabs). Prawdziwy ElevenLabs, brzmienie zdań z kawałków i telefony niesprawdzone. `znajomi.html` tego jeszcze nie ma.
+
+## Mecz online i ranking (2026.12.26a)
+- Piotr (2026-12-26): „Czy mozemy stworzyc rozgrywke online?”, potem „Dodaj tez ranking uzytkownikow”. Zrobiony etap 1: mecz 1 na 1 na kod lub link (`#mecz=KOD`, QR), 301/501/701 i Cricket, każdy przy swojej tarczy ze swoją kamerą albo ręcznie. Bez podglądu kamery rywala i bez szukania obcych graczy.
+- Kafelek „Mecz online” w menu głównym i pozycja w Menu gry (`#sh-mz`, `openMz`). Obaj muszą być zalogowani i mieć `oko-tarczy.html` (konto z „Wersją” najnowszą). `znajomi.html` meczu jeszcze nie ma, dostanie go przy odświeżeniu kopii.
+- Kod: `MZ` i funkcje `mz*` w 2. skrypcie, rdzeń bez zmian. Połączenie to ten sam przekaźnik i szyfrowanie co tablica (`tbLine` z `o.salt`/`o.link`).
+  Zasada: grę zmienia tylko telefon gracza, który rzuca. Po każdej zmianie wysyła całą grę z numerem (`seq`), drugi bierze tylko nowszą i potwierdza. Dzięki temu odświeżenie strony i przerwa w internecie niczego nie gubią. W turze rywala (`mzLocked`) wykrywanie stoi, klawiatura i „Dalej” są zablokowane, lotki widać i słychać na żywo.
+  „Cofnij” i „Następny leg” od drugiego gracza idą jako prośba (`do`); cofnąć można tylko własne lotki. Po końcu meczu gra zostaje na telefonie jako zwykła.
+  `mzClean`: gra rywala jest budowana u siebie od nowa (nazwy, pola, miejsca), a punkty liczy własny rdzeń. Na stronie leżą tokeny, więc nic z cudzej wiadomości nie może trafić wprost do `innerHTML`; nowe pole lotki trzeba dopisać i tam.
+- `S.game.mz` = {id, sides, mid} (`mid` = numer lega). `localStorage`: `mecz`, `mzdev`, `mzname`, `mzmanual`, `mzset`, `meczwyn` (wyniki do wysłania). Dopóki mecz trwa, `accTake` nie bierze z konta ostatniej gry z innego urządzenia.
+- Ranking (`serwer/serwer.js`, klasa `Konta`, tabela `wyniki`): `wynik` przysyłają oba telefony, leg liczy się dopiero, gdy oba konta podały tego samego zwycięzcę; `ranking` liczy Elo od nowa (start 1000, K = 32), legi, średnią X01, MPR i 10 ostatnich legów. Cofnięta wygrana znika. Widzi go każdy zalogowany. Dwa zmówione konta mogą nabijać punkty, na grę ze znajomymi to wystarcza.
+- Test: `bash narzedzia/test_logowania/uruchom.sh mecz` (ok. 50 s, trzy części naraz: tury i ranking, Cricket z przerzutem i złymi wiadomościami, kamera z nieruchomym zdjęciem). Niesprawdzone: dwa prawdziwe telefony, prawdziwa tarcza z kamerą, iPhone.
+- Dalej, gdy Piotr zechce: podgląd kamery rywala, więcej niż dwóch graczy, mecz do N wygranych legów.
 
 ## Przeprowadzka na Cloudflare (2026.12.04b–c, w toku)
 - Piotr (2026-12-04): „jak to zabezpieczyć przed kopiowaniem”. W 100% się nie da (przeglądarka pobiera cały kod). Wybrał (karta decyzji): repozytorium prywatne + strona na Cloudflare Pages (darmowo, nowy adres), zamiast GitHub Pro. APK odradzone: to ta sama strona w pliku ZIP, bez iPhone'a, ręczne aktualizacje, WebView Androida nie ma `speechSynthesis`.
